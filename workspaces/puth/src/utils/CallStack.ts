@@ -328,6 +328,11 @@ export class CallStack {
             return this.context.portalHandoff.enqueue(request, this);
         }
 
+        // a client with a portal socket answers at any time, so nothing waits for one of its calls
+        if (this.context.portalSocket !== undefined) {
+            return this.context.portalSocket.send(request);
+        }
+
         // queue active --> continue handling portal requests
         if (this.portal.queue.active.length > 0) {
             this.logger.debug('-> add portal request to active queue');
@@ -515,6 +520,10 @@ export class CallStack {
      * answer keeps the queue moving, but that answer goes nowhere.
      */
     public cancelPortalRequest(psuri: string) {
+        if (this.context.portalSocket !== undefined) {
+            return this.context.portalSocket.cancel(psuri);
+        }
+
         const { queue } = this.portal;
         const cached = this.context.psuriCache.get(psuri);
 

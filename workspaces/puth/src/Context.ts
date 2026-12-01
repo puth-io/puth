@@ -36,6 +36,7 @@ import { PageClosedError, isConnectionLost, isNavigationError, isPageClosed } fr
 import { CallAttempt, browserCallKind, runBrowserCall } from './utils/CallRetry';
 import { PageStability } from './utils/PageStability';
 import { PortalHandoff } from './utils/PortalHandoff';
+import { PortalSocket } from './utils/PortalSocket';
 import { DomRecorder, type DomFrameLink, type DomRecorderPacket } from './utils/DomRecorder';
 import { pruneSnapshots } from './utils/SnapshotRetention';
 import { compress } from './utils/Compression';
@@ -267,6 +268,7 @@ class Context extends Generic {
     private async teardown(options: any): Promise<boolean> {
         this.destroying = true;
         this.portalHandoff?.end('context-destroyed');
+        this.portalSocket?.close();
 
         if (this.test.status === ContextStatus.PENDING) { // succeed test if not defined by client
             this.testSuccess();
@@ -858,6 +860,30 @@ class Context extends Generic {
         let session = await page.createCDPSession();
         this.pageCDPSessions.set(page, new WeakRef<CDPSession>(session));
         return session;
+    }
+
+    public portalSocket?: PortalSocket;
+
+    /**
+     * Sends the portal requests of this context to the given connection from now on, see PortalSocket. Requests
+     * that waited for a call go there too.
+     */
+    public attachPortalSocket(peer: { send(data: string): unknown }): PortalSocket {
+        this.portalSocket?.close();
+        const socket = this.portalSocket = new PortalSocket(this, peer);
+
+        this.callStacks.forEach((stack) => {
+            stack.portal.queue.backlog.splice(0).forEach((request: PortalRequest) => socket.send(request));
+        });
+
+        return socket;
+    }
+
+    public detachPortalSocket(socket: PortalSocket) {
+        socket.close();
+        if (this.portalSocket === socket) {
+            this.portalSocket = undefined;
+        }
     }
 
     public portalHandoff?: PortalHandoff;
