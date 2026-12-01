@@ -8,6 +8,7 @@ import {
     ProtocolError,
     TargetCloseError,
 } from 'puppeteer-core';
+import { STATUS_CODES } from 'node:http';
 import Context from '../Context';
 import { Return } from '../context/Return';
 import { Call } from './Call';
@@ -269,6 +270,8 @@ export class CallStack {
                         requestId: event.requestId,
                         body: data,
                         responseCode: status,
+                        // Chrome rejects a code it has no phrase for, like the 419 of Laravel.
+                        responsePhrase: STATUS_CODES[status] ?? 'Unknown Status',
                         responseHeaders: headers,
                     }))
                     .catch((error) => {
