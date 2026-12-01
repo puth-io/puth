@@ -51,7 +51,10 @@ impl Drop for Socket {
 }
 
 fn failed(message: String) -> Error {
-    ErrorKind::Portal(format!("the portal socket could not be connected: {message}")).into()
+    ErrorKind::Portal(format!(
+        "the portal socket could not be connected, which needs a Puth instance with the portal-socket capability: {message}"
+    ))
+    .into()
 }
 
 async fn serve(mut socket: WebSocketStream<MaybeTlsStream<TcpStream>>, handler: Handler) {
@@ -95,7 +98,7 @@ async fn serve(mut socket: WebSocketStream<MaybeTlsStream<TcpStream>>, handler: 
 /// Answers one request. A handler that panics fails the request in the browser instead of leaving it waiting.
 async fn handle(handler: Handler, message: Value, psuri: String, answer: mpsc::UnboundedSender<(String, Value)>) {
     let response = match portal::request(&message["request"]) {
-        Ok((_, request)) => match tokio::spawn(async move { handler.handle(request).await }).await {
+        Ok(request) => match tokio::spawn(async move { handler.handle(request).await }).await {
             Ok(response) => portal::response(&psuri, response),
             Err(error) => portal::failure(&psuri, &format!("The portal handler panicked: {error}")),
         },

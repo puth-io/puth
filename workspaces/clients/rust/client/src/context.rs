@@ -5,7 +5,7 @@ use std::sync::atomic::{AtomicU64, Ordering};
 use serde::Serialize;
 use serde_json::{Map, Value, json};
 
-use crate::portal::{self, Handler, Transport};
+use crate::portal::Handler;
 use crate::socket::Socket;
 use crate::remote::{self, Representation, Resolved};
 use crate::{Browser, Error, Pending, Result};
@@ -34,7 +34,6 @@ impl Context {
             base_url: base_url.into(),
             options: Map::new(),
             application: None,
-            transport: Transport::default(),
             location: Location::caller(),
         }
     }
@@ -107,58 +106,30 @@ impl Context {
     }
 
     pub(crate) async fn call(&self, on: &Representation, function: &str, parameters: Vec<Value>) -> Result<Resolved> {
-        let mut reply = self
-            .patch("context/call", json!({
-                "context": self.inner.representation,
-                "type": on.kind,
-                "id": on.id,
-                "function": function,
-                "parameters": parameters,
-            }))
-            .await?;
+        let packet = json!({
+            "context": self.inner.representation,
+            "type": on.kind,
+            "id": on.id,
+            "function": function,
+            "parameters": parameters,
+        });
 
-        // While a call is open, the server answers it with the requests of the browser. The answer to each
-        // response is the next request, or what the call returned.
-        loop {
-            let generic = match reply {
-                Reply::Bytes(bytes) => return Ok(Resolved::Bytes(bytes)),
-                Reply::Json(generic) => generic,
-            };
-            self.inner.assertions.fetch_add(remote::assertions(&generic), Ordering::Relaxed);
-
-            if generic.get("type").and_then(Value::as_str) != Some("ServerRequest") {
-                return remote::resolve(generic);
-            }
-
-            let Some((_, handler)) = &self.inner.application else {
-                return Err(Error::protocol("the server sent a request of the browser, but the context has no portal"));
-            };
-            let (psuri, request) = portal::request(&generic["value"]["request"])?;
-            let response = portal::response(&psuri, handler.handle(request).await);
-
-            reply = self.patch("portal/response", json!({ "context": self.inner.representation, "response": response })).await?;
-        }
-    }
-
-    async fn patch(&self, path: &str, body: Value) -> Result<Reply> {
-        let request = self.inner.http.patch(format!("{}/{path}", self.inner.base_url)).json(&body);
+        let request = self.inner.http.patch(format!("{}/context/call", self.inner.base_url)).json(&packet);
         let response = checked(request.send().await?)?;
 
         let binary = response
             .headers()
             .get(reqwest::header::CONTENT_TYPE)
             .is_some_and(|value| value.as_bytes().starts_with(b"application/octet-stream"));
+        if binary {
+            return Ok(Resolved::Bytes(response.bytes().await?.to_vec()));
+        }
 
-        Ok(match binary {
-            true => Reply::Bytes(response.bytes().await?.to_vec()),
-            false => Reply::Json(response.json().await?),
-        })
+        let generic: Value = response.json().await?;
+        self.inner.assertions.fetch_add(remote::assertions(&generic), Ordering::Relaxed);
+
+        remote::resolve(generic)
     }
-}
-
-enum Reply {
-    Json(Value),
-    Bytes(Vec<u8>),
 }
 
 /// A context that is created once it is awaited. Awaiting panics when the instance can't be reached;
@@ -168,7 +139,6 @@ pub struct CreateContext {
     base_url: String,
     options: Map<String, Value>,
     application: Option<(String, Handler)>,
-    transport: Transport,
     location: &'static Location<'static>,
 }
 
@@ -195,17 +165,14 @@ impl CreateContext {
 
     /// Answers the requests of the browser to the given URL with the handler instead of sending them to the
     /// network. Paths like `visit("/login")` are resolved against that URL.
+    ///
+    /// The handler is asked on the runtime the context is created on, whenever that runtime is free: while the
+    /// test awaits, not while it blocks its thread.
     pub fn portal(mut self, url: impl Into<String>, handler: Handler) -> Self {
         let url = url.into().trim_end_matches('/').to_owned();
         self.application = Some((url.clone(), handler));
 
         self.option("portal", true).option("supports", json!({ "portal": { "urlPrefixes": [url] } }))
-    }
-
-    /// How the requests of the browser reach the handler of [`portal`](Self::portal).
-    pub fn portal_transport(mut self, transport: Transport) -> Self {
-        self.transport = transport;
-        self
     }
 
     /// Returns the error instead of panicking.
@@ -219,10 +186,8 @@ impl CreateContext {
             let representation: Representation = remote::from_value(response.json().await?)?;
 
             let socket = match &self.application {
-                Some((_, handler)) if self.transport == Transport::Socket => {
-                    Some(Socket::connect(&base_url, &representation.id, handler.clone()).await?)
-                }
-                _ => None,
+                Some((_, handler)) => Some(Socket::connect(&base_url, &representation.id, handler.clone()).await?),
+                None => None,
             };
 
             Ok(Context {
