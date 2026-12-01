@@ -61,7 +61,8 @@ export class BrowserHandler extends BaseHandler implements IBrowserHandler {
         }
 
         // Pages that are not a secure context may not request loopback. Detoured portal requests do, so their
-        // listener alone counts as public. Every other local address stays protected.
+        // listener alone counts as public. Every other local address stays protected. Don't disable
+        // LocalNetworkAccessChecks instead: with --disable-cors any page could then reach the API and the websocket.
         const detourUrl = await this.puth.detourUrl();
         const detourAddressSpace = detourUrl ? [`--ip-address-space-overrides=${new URL(detourUrl).host}=public`] : [];
 
