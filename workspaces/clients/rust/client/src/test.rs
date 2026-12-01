@@ -8,7 +8,7 @@ use std::sync::Arc;
 
 use tokio::sync::OnceCell;
 
-use crate::portal::{Handler, Transport};
+use crate::portal::Handler;
 use crate::{Browser, Context, Pending, Result};
 
 tokio::task_local! {
@@ -21,7 +21,6 @@ pub struct Test {
     group: String,
     instance: String,
     application: Option<(String, Handler)>,
-    transport: Transport,
 }
 
 impl Test {
@@ -34,11 +33,6 @@ impl Test {
             group: group.to_owned(),
             instance: std::env::var("PUTH_INSTANCE_URL").unwrap_or_else(|_| "http://127.0.0.1:7345".to_owned()),
             application: None,
-            // For comparing both while the socket is new.
-            transport: match std::env::var("PUTH_PORTAL").as_deref() {
-                Ok("calls") => Transport::Calls,
-                _ => Transport::Socket,
-            },
         }
     }
 
@@ -63,9 +57,7 @@ impl Scope {
                 let context = Context::create(&self.test.instance).test(&self.test.name, &self.test.group);
 
                 match &self.test.application {
-                    Some((url, handler)) => {
-                        context.portal(url, handler.clone()).portal_transport(self.test.transport).result().await
-                    }
+                    Some((url, handler)) => context.portal(url, handler.clone()).result().await,
                     None => context.result().await,
                 }
             })

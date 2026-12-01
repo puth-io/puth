@@ -35,19 +35,8 @@ impl Handler {
     }
 }
 
-/// How the requests of the browser reach the handler.
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
-pub enum Transport {
-    /// Over a socket of their own, at any time.
-    #[default]
-    Socket,
-    /// As the answer to a call of the test, so only while the test waits for a browser. Every Puth instance
-    /// supports this.
-    Calls,
-}
-
-/// Reads a request as the server sends it: `{psuri, method, url, headers, data}` with the body as base64.
-pub(crate) fn request(wire: &Value) -> Result<(String, Request)> {
+/// Reads a request as the server sends it: `{method, url, headers, data}` with the body as base64.
+pub(crate) fn request(wire: &Value) -> Result<Request> {
     let invalid = |what: &str| Error::protocol(format!("the portal request has no valid {what}: {wire}"));
     let text = |key: &str| wire.get(key).and_then(Value::as_str).ok_or_else(|| invalid(key));
 
@@ -65,7 +54,7 @@ pub(crate) fn request(wire: &Value) -> Result<(String, Request)> {
 
     let body = BASE64.decode(wire.get("data").and_then(Value::as_str).unwrap_or_default()).map_err(|_| invalid("data"))?;
 
-    Ok((text("psuri")?.to_owned(), request.uri(url).body(body).map_err(|_| invalid("headers"))?))
+    request.uri(url).body(body).map_err(|_| invalid("headers"))
 }
 
 /// Writes a response as the server reads it, with the body as base64 and every value of a repeated header.
