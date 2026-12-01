@@ -1,0 +1,28 @@
+[package]
+name = "puth"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+description = "Browser testing with Puth"
+repository = "https://github.com/puth-io/puth"
+publish = false
+
+[features]
+## Answers the requests of the browser with a Laravel application inside its test.
+laravel = ["dep:laravel-rust", "dep:tower"]
+
+[dependencies]
+base64 = "0.22"
+futures-util = { version = "0.3", default-features = false, features = ["sink", "std"] }
+http = "1"
+laravel-rust = { version = "0.1", default-features = false, optional = true }
+puth-macros = { version = "0.1.0", path = "../macros" }
+reqwest = { version = "0.13", default-features = false, features = ["json"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tokio = { version = "1", features = ["macros", "net", "rt", "sync", "time"] }
+tokio-tungstenite = "0.30"
+tower = { version = "0.5", features = ["util"], optional = true }
+
+[dev-dependencies]
+tokio = { version = "1", features = ["macros", "rt-multi-thread"] }

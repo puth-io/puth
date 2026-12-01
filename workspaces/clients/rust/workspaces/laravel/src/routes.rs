@@ -1,0 +1,79 @@
+use std::collections::HashMap;
+use std::sync::Mutex;
+
+use laravel::prelude::*;
+use laravel::view::Html;
+use serde_json::json;
+
+static TICKS: Mutex<Option<HashMap<String, u64>>> = Mutex::new(None);
+
+/// How often the page with the given id asked for `/api/tick`, which it does on its own every 100ms. The id of a
+/// page is its `#page` element.
+pub fn ticks(page: &str) -> u64 {
+    TICKS.lock().unwrap().as_ref().and_then(|ticks| ticks.get(page).copied()).unwrap_or(0)
+}
+
+#[laravel::query]
+struct Tick {
+    page: String,
+}
+
+pub fn web(route: &mut Router) {
+    route.get("/", home);
+    route.post("/name", store);
+}
+
+pub fn api(route: &mut Router) {
+    route.get("/greeting", async || Json(json!({ "greeting": "Hello from the API" })));
+    route.get("/tick", async |Query(Tick { page }): Query<Tick>| {
+        let mut ticks = TICKS.lock().unwrap();
+        let ticks = ticks.get_or_insert_default().entry(page).or_default();
+        *ticks += 1;
+
+        Json(json!({ "ticks": *ticks }))
+    });
+}
+
+async fn home(session: Session) -> Html {
+    let status = session.get::<String>("status").unwrap_or_default();
+    let token = session.token();
+
+    Html::raw(format!(
+        r#"<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Laravel Rust</title></head>
+<body>
+  <h1>Laravel Rust</h1>
+  <p id="status">{status}</p>
+  <p id="greeting"></p>
+  <p id="ticks"></p>
+  <p id="page"></p>
+  <form method="post" action="/name">
+    <input type="hidden" name="_token" value="{token}">
+    <input name="name">
+    <button type="submit">Save</button>
+  </form>
+  <script>
+    fetch('/api/greeting').then(response => response.json()).then(data => {{
+      document.querySelector('#greeting').textContent = data.greeting;
+    }});
+    const page = document.querySelector('#page').textContent = crypto.randomUUID();
+    setInterval(() => fetch('/api/tick?page=' + page).then(response => response.json()).then(data => {{
+      document.querySelector('#ticks').textContent = 'Ticks: ' + data.ticks;
+    }}), 100);
+  </script>
+</body>
+</html>"#
+    ))
+}
+
+#[laravel::input]
+struct Name {
+    name: String,
+}
+
+async fn store(request: Request) -> laravel::Result<Redirect> {
+    let Name { name } = request.parse()?;
+
+    Ok(Redirect::to("/").with("status", format!("Hello {name}")))
+}
