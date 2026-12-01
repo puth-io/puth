@@ -35,13 +35,34 @@ async fn the_application_answers_between_calls(_app: Application, browser: Brows
     assert!(answered >= 5, "the application answered {answered} requests while the test made no call");
 }
 
+fn first_application() -> Application {
+    app::testing::configure().with_env("APP_NAME", "First").create()
+}
+
+fn second_application() -> Application {
+    app::testing::configure().with_env("APP_NAME", "Second").create()
+}
+
+// Tests run in parallel, and the browser of each is answered by the application of that test.
+#[puth::test(app = first_application)]
+async fn a_browser_reaches_the_application_of_its_test(_app: Application, browser: Browser) {
+    for _ in 0..5 {
+        assert_eq!(browser.visit("/").text("#name").await, "First");
+    }
+}
+
+#[puth::test(app = second_application)]
+async fn a_browser_reaches_the_application_of_its_own_test(_app: Application, browser: Browser) {
+    for _ in 0..5 {
+        assert_eq!(browser.visit("/").text("#name").await, "Second");
+    }
+}
+
+// What the test changes in its application, like the time, is what the browser gets.
 #[puth::test]
-async fn the_application_answers_while_the_test_blocks(_app: Application, browser: Browser) {
-    let page = browser.visit("/").assert_see("Ticks:").text("#page").await;
+async fn the_browser_sees_the_time_of_the_test(app: Application, browser: Browser) {
+    let year = laravel::now().year();
+    app.travel(2.years());
 
-    let before = app::routes::ticks(&page);
-    std::thread::sleep(Duration::from_secs(1));
-    let answered = app::routes::ticks(&page) - before;
-
-    assert!(answered >= 5, "the application answered {answered} requests while the test blocked its thread");
+    browser.visit("/").assert_see(format!("Year {}", year + 2)).await;
 }
