@@ -10,10 +10,17 @@ publish = false
 name = "app"
 
 [dependencies]
-laravel-rust = { version = "0.1", default-features = false, features = ["minijinja"] }
+laravel-rust = { version = "0.1", default-features = false, features = ["minijinja", "database-sqlite"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 
 [dev-dependencies]
 puth = { path = "../../client", features = ["laravel"] }
 tokio = { version = "1", features = ["time"] }
+
+# As in Laravel's skeleton: line tables keep panic locations while builds stay faster and much smaller.
+[profile.dev]
+debug = "line-tables-only"
+
+[profile.dev.package."*"]
+debug = false
