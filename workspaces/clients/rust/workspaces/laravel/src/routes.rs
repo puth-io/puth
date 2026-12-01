@@ -2,8 +2,11 @@ use std::collections::HashMap;
 use std::sync::Mutex;
 
 use laravel::prelude::*;
+use laravel::model::create;
 use laravel::view::Html;
 use serde_json::json;
+
+use crate::models::Note;
 
 static TICKS: Mutex<Option<HashMap<String, u64>>> = Mutex::new(None);
 
@@ -21,6 +24,8 @@ struct Tick {
 pub fn web(route: &mut Router) {
     route.get("/", home);
     route.post("/name", store);
+    route.get("/notes", notes);
+    route.post("/notes", store_note);
 }
 
 pub fn api(route: &mut Router) {
@@ -83,4 +88,37 @@ async fn store(request: Request) -> laravel::Result<Redirect> {
     let Name { name } = request.parse()?;
 
     Ok(Redirect::to("/").with("status", format!("Hello {name}")))
+}
+
+async fn notes(session: Session) -> laravel::Result<Html> {
+    let token = session.token();
+    let notes: String = Note::all().await?.iter().map(|note| format!("<li>{}</li>", note.body)).collect();
+
+    Ok(Html::raw(format!(
+        r#"<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Notes</title></head>
+<body>
+  <h1>Notes</h1>
+  <ul>{notes}</ul>
+  <form method="post" action="/notes">
+    <input type="hidden" name="_token" value="{token}">
+    <input name="body">
+    <button type="submit">Add</button>
+  </form>
+</body>
+</html>"#
+    )))
+}
+
+#[laravel::input]
+struct NewNote {
+    body: String,
+}
+
+async fn store_note(request: Request) -> laravel::Result<Redirect> {
+    let NewNote { body } = request.parse()?;
+    create!(Note { body }).await?;
+
+    Ok(Redirect::to("/notes"))
 }
