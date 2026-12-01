@@ -24,6 +24,7 @@ pub fn web(route: &mut Router) {
 }
 
 pub fn api(route: &mut Router) {
+    route.get("/year", async || Json(json!({ "year": laravel::now().year() })));
     route.get("/greeting", async || Json(json!({ "greeting": "Hello from the API" })));
     route.get("/tick", async |Query(Tick { page }): Query<Tick>| {
         let mut ticks = TICKS.lock().unwrap();
@@ -37,6 +38,7 @@ pub fn api(route: &mut Router) {
 async fn home(session: Session) -> Html {
     let status = session.get::<String>("status").unwrap_or_default();
     let token = session.token();
+    let name = laravel::config().app.name.clone();
 
     Html::raw(format!(
         r#"<!doctype html>
@@ -44,9 +46,11 @@ async fn home(session: Session) -> Html {
 <head><meta charset="utf-8"><title>Laravel Rust</title></head>
 <body>
   <h1>Laravel Rust</h1>
+  <p id="name">{name}</p>
   <p id="status">{status}</p>
   <p id="greeting"></p>
   <p id="ticks"></p>
+  <p id="year"></p>
   <p id="page"></p>
   <form method="post" action="/name">
     <input type="hidden" name="_token" value="{token}">
@@ -56,6 +60,9 @@ async fn home(session: Session) -> Html {
   <script>
     fetch('/api/greeting').then(response => response.json()).then(data => {{
       document.querySelector('#greeting').textContent = data.greeting;
+    }});
+    fetch('/api/year').then(response => response.json()).then(data => {{
+      document.querySelector('#year').textContent = 'Year ' + data.year;
     }});
     const page = document.querySelector('#page').textContent = crypto.randomUUID();
     setInterval(() => fetch('/api/tick?page=' + page).then(response => response.json()).then(data => {{
