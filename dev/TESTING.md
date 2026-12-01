@@ -2,7 +2,7 @@
 
 Run commands from the repository root. Docker Engine and Docker Compose are the
 only host prerequisites for the full runner; Node, Chrome libraries, PHP, Composer,
-and Maven run in containers. npm builds and tests may also run directly on the host
+Maven, and Cargo run in containers. npm builds and tests may also run directly on the host
 when a compatible Node version and the required dependencies are available. For
 example, run `npm -w puth run test -- test/utils/cy.test.ts`. Browser tests also
 require a usable Chrome installation and its system libraries; use Compose when
@@ -31,7 +31,7 @@ container dependencies separate from host installations. Laravel screenshots,
 console logs, and page sources use shared named volumes to preserve existing
 host artifacts and avoid permission conflicts; PHPUnit's cache is temporary.
 
-This runs the active Node, docs, PHP client, Java client, Spring Boot, and Laravel
+This runs the active Node, docs, PHP client, Java client, Spring Boot, Rust client, Laravel Rust example, and Laravel
 suites. It does not reproduce CI's PHP/Laravel version matrix or Docker
 release-image smoke tests.
 
@@ -52,6 +52,8 @@ Then run any suite without restarting setup or its dependencies:
 | `docs-test` | Documentation tests | `docker compose run --rm --no-deps docs-test` |
 | `php-test` | Standalone PHP client | `docker compose run --rm --no-deps php-test` |
 | `java-test` | Java client | `docker compose run --rm --no-deps java-test` |
+| `rust-test` | Rust client | `docker compose run --rm --no-deps rust-test` |
+| `rust-laravel-test` | Laravel Rust example and its browser tests | `docker compose run --rm --no-deps rust-laravel-test` |
 | `spring-test` | Spring Boot example and its portal tests | `docker compose run --rm --no-deps spring-test` |
 | `laravel-test` | Laravel unit and browser tests | `docker compose run --rm --no-deps laravel-test` |
 
@@ -64,7 +66,7 @@ docker compose run --rm --no-deps java-test mvn --batch-mode --no-transfer-progr
 ```
 
 The Node suite creates its own local and HTTP servers, including ephemeral fixture
-origins. Java, Spring Boot and Laravel connect to `http://puth:7345`. The Spring
+origins. Java, Spring Boot, Rust and Laravel connect to `http://puth:7345`. The Spring
 Boot example installs the Java client from the checkout into the shared Maven
 cache before it runs, so it always tests the current client. Its portal tests run
 every browser scenario twice, answered by MockMvc and by a server on a random

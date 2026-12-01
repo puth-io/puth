@@ -206,6 +206,41 @@ services:
       puth:
         condition: service_healthy
 
+  rust-test:
+    image: rust:1-slim-trixie
+    profiles: ["test"]
+    working_dir: /workspace/workspaces/clients/rust/client
+    command: cargo test --locked
+    environment:
+      <<: *fixture-environment
+      PUTH_INSTANCE_URL: http://puth:7345
+      # Build output stays out of the checkout, which the container would write to as root.
+      CARGO_TARGET_DIR: /target
+    volumes:
+      - .:/workspace
+      - cargo-cache:/usr/local/cargo/registry
+      - rust-target:/target
+    depends_on:
+      puth:
+        condition: service_healthy
+
+  # The Laravel Rust example. Its application answers the browser inside the tests, so it needs no server.
+  rust-laravel-test:
+    image: rust:1-slim-trixie
+    profiles: ["test"]
+    working_dir: /workspace/workspaces/clients/rust/workspaces/laravel
+    command: cargo test --locked
+    environment:
+      PUTH_INSTANCE_URL: http://puth:7345
+      CARGO_TARGET_DIR: /target/laravel
+    volumes:
+      - .:/workspace
+      - cargo-cache:/usr/local/cargo/registry
+      - rust-target:/target
+    depends_on:
+      puth:
+        condition: service_healthy
+
 volumes:
   node-modules:
   puth-node-modules:
@@ -213,6 +248,8 @@ volumes:
   docs-node-modules:
   npm-cache:
   maven-cache:
+  cargo-cache:
+  rust-target:
   laravel-console:
   laravel-screenshots:
   laravel-source:
