@@ -8,7 +8,8 @@
  *
  * Consistency: the keyframe is taken in the same task that clears the observer's queue, so no change can fall
  * between them. Batches carry the current state of what changed, not the records' history, because records arrive
- * after the fact.
+ * after the fact. Keep both, or replays drift from the page. test/dom-recorder.test.ts replays random changes and
+ * compares, extend it with every new kind of change.
  *
  * Shadow roots: open ones are recorded with their host and observed like the document. Nothing reports attaching a
  * shadow root later, so on every flush custom elements without one and elements that changed are checked for one.

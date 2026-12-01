@@ -1235,7 +1235,8 @@ class Context extends Generic {
 
         // Where the page's DOM stands when the command starts. The GUI shows it as the command's Before, and as the
         // After of the command before it. The flush is a round trip to the page, so it also receives a navigation the
-        // last action announced, and page stability doesn't need one of its own.
+        // last action announced, and page stability doesn't need one of its own. Every command waits for it, so it
+        // must not get slower.
         let before = await recorder?.flush();
         if (before !== undefined) {
             stability?.flushed();
