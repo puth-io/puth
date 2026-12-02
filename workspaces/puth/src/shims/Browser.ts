@@ -1040,9 +1040,10 @@ export class Browser {
         return this._waitForTextIn(selector, text, { timeout: timeout, ignoreCase, missing: true });
     }
 
-    public waitUntil(pageFunction, args: any[] = [], message: string|null = null, options: {} = {}) {
+    public waitUntil(pageFunction, args: any[] = [], message: string|null = null, options: { timeout?: int|null } = {}) {
+        // The timeout is in the unit of the client like that of every other wait, seconds for PHP.
         return this.site
-            .waitForFunction(pageFunction, options, ...args)
+            .waitForFunction(pageFunction, { ...options, timeout: this.resolveTimeout(options?.timeout) }, ...args)
             .catch((error) => {
                 if (error instanceof TimeoutError) {
                     throw new ExpectationFailed(message ?? `Failed to wait for function to be truthy.`);

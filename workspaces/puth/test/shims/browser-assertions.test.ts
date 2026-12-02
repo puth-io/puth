@@ -70,3 +70,15 @@ describe('Browser assertCount', () => {
         );
     });
 });
+
+describe('Browser waitUntil', () => {
+    it('takes its timeout in the unit of the client', async () => {
+        const waitForFunction = vi.fn().mockResolvedValue(undefined);
+        const browser = new Browser({} as any, {waitForFunction} as any, {timeoutMultiplier: 1000});
+
+        await browser.waitUntil('window.ready', [], null, {timeout: 3});
+        await browser.waitUntil('window.ready');
+
+        expect(waitForFunction.mock.calls.map(call => call[1].timeout)).toEqual([3000, browser.timeout]);
+    });
+});
