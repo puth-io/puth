@@ -152,19 +152,19 @@ async fn pages_are_listed_and_switched_to(_app: Application) {
     browser.visit("/shim/elements").click("#new-tab").await;
     let pages = loop {
         let pages = browser.open_pages().await;
-        if pages.as_array().is_some_and(|pages| pages.len() == 2) {
+        if pages.as_array().is_some_and(|pages| pages.len() == 2 && pages[1]["title"] != "") {
             break pages;
         }
         browser.pause(50).await;
     };
     assert_eq!(pages[0], json!({ "index": 0, "url": browser.url().await, "title": "Elements - Puth" }));
 
-    // A page that the page opened is not answered by the application: the portal is attached to a new page some
-    // time after it was created, which its first request and a visit right after it can both be ahead of.
+    // The page that the page opened is answered by the application too.
+    assert_eq!(pages[1]["title"], "Frame");
     let second = browser.on_page(1).await;
-    second.set_content("<h1>Second page</h1>").assert_see("Second page").await;
+    second.assert_path_is("/shim/frame").assert_see("Inside the frame").visit("/shim/forms").assert_title("Forms - Puth").await;
     assert!(second.is_page().await);
-    browser.assert_path_is("/shim/elements").assert_dont_see("Second page").await;
+    browser.assert_path_is("/shim/elements").await;
 
     fails!(browser.on_page(5), "There is no open page with index [5]");
 }

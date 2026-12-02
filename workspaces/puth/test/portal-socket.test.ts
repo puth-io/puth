@@ -62,6 +62,47 @@ describe('Portal socket', () => {
         assert.strictEqual(await page.$eval('h1', (heading) => heading.textContent), 'From the socket');
     });
 
+    it('answers the first request of a page that a page opened', async () => {
+        const { context, socket, page, next } = await attached();
+        const answer = (request: any, body: string) => socket.receive(JSON.stringify({ type: 'response', response: {
+            psuri: request.psuri,
+            type: 'PortalResponse',
+            status: 200,
+            headers: { 'Content-Type': 'text/html' },
+            body: btoa(body),
+        } }));
+
+        const navigation = page.goto(fixtureUrl('/opener'));
+        await answer((await next()).request, '<a href="/opened" target="_blank">Open</a>');
+        await navigation;
+
+        const opened = new Promise<any>((resolve) => page.browserContext().once('targetcreated', resolve));
+        await page.click('a');
+        // The opener also asks for its icon.
+        let { request } = await next();
+        while (request.url.endsWith('/favicon.ico')) {
+            await answer(request, '');
+            ({ request } = await next());
+        }
+        assert.strictEqual(request.url, fixtureUrl('/opened'));
+        await answer(request, '<h1>Opened</h1>');
+        // The opened page asks for its icon too.
+        void next().then(({ request }) => answer(request, ''));
+
+        const popup = await (await opened).page();
+        await popup.waitForSelector('h1');
+        assert.strictEqual(await popup.$eval('h1', (heading: Element) => heading.textContent), 'Opened');
+        assert.isTrue(context.callStacks.has(popup));
+    });
+
+    it('does not pause requests to other URLs', async () => {
+        const { page } = await attached();
+
+        // No peer answers, so this would hang if the request went through the portal.
+        await page.goto('data:text/html,<h1>Direct</h1>');
+        assert.strictEqual(await page.$eval('h1', (heading) => heading.textContent), 'Direct');
+    });
+
     it('answers requests in any order', async () => {
         const { socket, page, next } = await attached();
 
@@ -79,7 +120,14 @@ describe('Portal socket', () => {
         const texts = page.evaluate(() => Promise.all(
             ['first', 'second'].map((name) => fetch('/' + name).then((response) => response.text())),
         ));
-        const requests = [(await next()).request, (await next()).request];
+        // The page also asks for its icon, at any time.
+        const requests: any[] = [];
+        while (requests.length < 2) {
+            const { request } = await next();
+            if (! request.url.endsWith('/favicon.ico')) {
+                requests.push(request);
+            }
+        }
         for (const request of requests.reverse()) {
             await socket.receive(JSON.stringify({ type: 'response', response: {
                 psuri: request.psuri,
