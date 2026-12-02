@@ -45,6 +45,11 @@ const RETURNS = {
 // the selector stays in the method without the optional parameters.
 const SELECTOR_STAYS = ['click', 'clickAndHold', 'doubleClick', 'rightClick', 'controlClick'];
 
+// Parameters that have a default on the server, but without which the call does nothing.
+const REQUIRED = {
+    keys: ['keys'],
+};
+
 // Objects on the server that the crate has no type for.
 const HANDLES = ['Page', 'Frame', 'ElementHandle', 'RemoteObject'];
 
@@ -62,7 +67,7 @@ function isHandle(type) {
     return HANDLES.includes(type.replace(/\[\]$/u, ''));
 }
 
-function isOptional(parameter) {
+function hasDefault(parameter) {
     return parameter.isOptional || parameter.initializer != null;
 }
 
@@ -147,6 +152,7 @@ function variants(method) {
         return {skipped: 'returns an element handle'};
     }
 
+    const isOptional = parameter => hasDefault(parameter) && !REQUIRED[method.name]?.includes(parameter.name);
     const optionalFrom = method.parameters.findIndex(isOptional);
     const split = optionalFrom === -1 ? method.parameters.length : optionalFrom;
     if (method.parameters.slice(split).some(parameter => !isOptional(parameter))) {
