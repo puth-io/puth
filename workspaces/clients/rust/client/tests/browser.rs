@@ -172,3 +172,11 @@ async fn a_test_takes_its_browsers_as_arguments(first: Browser, second: Browser)
 
     assert_eq!(first.title().await, "Puth fixture");
 }
+
+#[puth::test]
+async fn a_browser_is_created_with_its_options(first: Browser) {
+    let second = puth::test::browser().headless(true).viewport(1024, 600).await;
+
+    assert_eq!(second.viewport().await, serde_json::json!({ "width": 1024, "height": 600 }));
+    assert_ne!(first.viewport().await["width"], 1024);
+}

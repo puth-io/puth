@@ -20,7 +20,7 @@ use tower::ServiceExt;
 
 use crate::portal::{Handler, Request, Response};
 use crate::test::Test;
-use crate::{Browser, Pending};
+use crate::CreateBrowser;
 
 pub mod prelude {
     pub use super::BrowserExt;
@@ -28,18 +28,19 @@ pub mod prelude {
 }
 
 pub trait BrowserExt {
-    /// Starts another browser for the test, for example for a second user.
+    /// Starts another browser for the test, for example for a second user. Options go before the await:
+    /// `app.browser().viewport(1280, 720).await`.
     ///
     /// # Panics
     ///
     /// Panics outside of a `#[puth::test]`.
     #[track_caller]
-    fn browser(&self) -> Pending<Browser>;
+    fn browser(&self) -> CreateBrowser;
 }
 
 impl BrowserExt for Application {
     #[track_caller]
-    fn browser(&self) -> Pending<Browser> {
+    fn browser(&self) -> CreateBrowser {
         crate::test::browser()
     }
 }

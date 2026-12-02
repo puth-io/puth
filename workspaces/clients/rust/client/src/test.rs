@@ -9,7 +9,7 @@ use std::sync::Arc;
 use tokio::sync::OnceCell;
 
 use crate::portal::Handler;
-use crate::{Browser, Context, Pending, Result};
+use crate::{Context, CreateBrowser, Result};
 
 tokio::task_local! {
     static CURRENT: Arc<Scope>;
@@ -122,23 +122,19 @@ async fn unwinding<F: Future>(future: F) -> std::result::Result<F::Output, Box<d
     .await
 }
 
-/// Starts a browser for the test that is running.
+/// Starts a browser for the test that is running: `browser().viewport(1280, 720).await`.
 ///
 /// # Panics
 ///
 /// Panics outside of a `#[puth::test]`.
 #[track_caller]
-pub fn browser() -> Pending<Browser> {
+pub fn browser() -> CreateBrowser {
     let location = Location::caller();
     let scope = CURRENT.try_with(Arc::clone).unwrap_or_else(|_| {
         panic!("a browser needs the test to be a #[puth::test], which ends the browser with the test\n\nat {location}")
     });
 
-    Pending::new(async move {
-        async { scope.context().await?.create_browser().result().await }
-            .await
-            .map_err(|error| error.at("browser()".to_owned(), location))
-    })
+    CreateBrowser::new(async move { scope.context().await.cloned() }, "browser()", location)
 }
 
 /// Runs a test that has no runtime of its own.

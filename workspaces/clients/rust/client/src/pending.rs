@@ -4,7 +4,7 @@ use std::task::{Context, Poll};
 
 use crate::Result;
 
-type BoxFuture<T> = Pin<Box<dyn Future<Output = T> + Send>>;
+pub(crate) type BoxFuture<T> = Pin<Box<dyn Future<Output = T> + Send>>;
 
 /// Work that starts once it is awaited. Awaiting panics when it fails; [`result`](Self::result) returns the error.
 #[must_use = "this does nothing until it is awaited"]
