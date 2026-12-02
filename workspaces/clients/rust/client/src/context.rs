@@ -105,6 +105,11 @@ impl Context {
         &self.inner.representation
     }
 
+    #[cfg_attr(not(feature = "laravel"), allow(dead_code))]
+    pub(crate) fn handler(&self) -> Option<&Handler> {
+        self.inner.application.as_ref().map(|(_, handler)| handler)
+    }
+
     /// How many assertions passed on the server for this context.
     pub fn assertion_count(&self) -> u64 {
         self.inner.assertions.load(Ordering::Relaxed)

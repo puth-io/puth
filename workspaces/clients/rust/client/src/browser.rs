@@ -69,6 +69,11 @@ impl Chain {
         self.run().await.map(drop)
     }
 
+    #[cfg_attr(not(feature = "laravel"), allow(dead_code))]
+    pub(crate) fn context(&self) -> &Context {
+        &self.browser.context
+    }
+
     #[track_caller]
     pub(crate) fn step(mut self, name: &'static str, function: &'static str, parameters: Vec<Value>) -> Self {
         self.steps.push(Step { name, function, parameters, location: Location::caller() });

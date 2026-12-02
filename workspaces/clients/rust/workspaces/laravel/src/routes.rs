@@ -1,12 +1,13 @@
 use std::collections::HashMap;
 use std::sync::Mutex;
 
+use laravel::auth::{Auth, Authenticated};
 use laravel::prelude::*;
 use laravel::model::create;
 use laravel::view::Html;
 use serde_json::json;
 
-use crate::models::Note;
+use crate::models::{Note, User};
 
 static TICKS: Mutex<Option<HashMap<String, u64>>> = Mutex::new(None);
 
@@ -26,6 +27,8 @@ pub fn web(route: &mut Router) {
     route.post("/name", store);
     route.get("/notes", notes);
     route.post("/notes", store_note);
+    route.get("/dashboard", dashboard);
+    route.post("/logout", logout);
 }
 
 pub fn api(route: &mut Router) {
@@ -121,4 +124,30 @@ async fn store_note(request: Request) -> laravel::Result<Redirect> {
     create!(Note { body }).await?;
 
     Ok(Redirect::to("/notes"))
+}
+
+/// Guests get a 401, since the application has no login page.
+async fn dashboard(user: Authenticated<User>, session: Session) -> Html {
+    let token = session.token();
+    let name = &user.name;
+
+    Html::raw(format!(
+        r#"<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Dashboard</title></head>
+<body>
+  <h1>Dashboard of {name}</h1>
+  <form method="post" action="/logout">
+    <input type="hidden" name="_token" value="{token}">
+    <button type="submit">Log out</button>
+  </form>
+</body>
+</html>"#
+    ))
+}
+
+async fn logout(auth: Auth<User>) -> laravel::Result<Redirect> {
+    auth.logout().await?;
+
+    Ok(Redirect::to("/dashboard"))
 }

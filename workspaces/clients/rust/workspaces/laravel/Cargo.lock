@@ -2607,6 +2607,7 @@ dependencies = [
  "futures-util",
  "http",
  "laravel-rust",
+ "laravel-rust-http",
  "puth-macros",
  "reqwest",
  "serde",
