@@ -15,7 +15,7 @@ public class MakesAssertionsTest extends BaseTest {
     @Test
     void test_assert_missing_exception() {
         assertThrows(AssertionError.class, () -> {
-            browser.setContent("<body><div></div></body>")
+            browser.setContent("<body><div>Seen</div></body>")
                     .assertMissing("div");
         });
     }
