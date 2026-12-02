@@ -5,7 +5,7 @@ use serde::de::DeserializeOwned;
 use serde_json::{Value, json};
 
 use crate::remote::{self, Representation, Resolved};
-use crate::{Context, OrPanic, Pending, Result};
+use crate::{Context, Error, OrPanic, Pending, Result};
 
 /// A page of a browser.
 ///
@@ -26,7 +26,7 @@ impl Browser {
         &self.representation
     }
 
-    fn chain(&self) -> Chain {
+    pub(crate) fn chain(&self) -> Chain {
         Chain { browser: self.clone(), steps: Vec::new() }
     }
 }
@@ -70,24 +70,54 @@ impl Chain {
     }
 
     #[track_caller]
-    fn step(mut self, name: &'static str, function: &'static str, parameters: Vec<Value>) -> Self {
+    pub(crate) fn step(mut self, name: &'static str, function: &'static str, parameters: Vec<Value>) -> Self {
         self.steps.push(Step { name, function, parameters, location: Location::caller() });
         self
     }
 
     /// Ends the chain with a step that returns a value.
     #[track_caller]
-    fn value<T: DeserializeOwned>(self, name: &'static str, function: &'static str, parameters: Vec<Value>) -> Pending<T> {
+    pub(crate) fn returns<T: DeserializeOwned + 'static>(
+        self,
+        name: &'static str,
+        function: &'static str,
+        parameters: Vec<Value>,
+    ) -> Pending<T> {
+        self.end(name, function, parameters, |_, resolved| resolved.into_value().and_then(remote::from_value))
+    }
+
+    /// Ends the chain with a step that returns binary data, like a screenshot.
+    #[track_caller]
+    pub(crate) fn returns_bytes(self, name: &'static str, function: &'static str, parameters: Vec<Value>) -> Pending<Vec<u8>> {
+        self.end(name, function, parameters, |_, resolved| match resolved {
+            Resolved::Bytes(bytes) => Ok(bytes),
+            other => Err(Error::protocol(format!("expected binary data, got {other:?}"))),
+        })
+    }
+
+    /// Ends the chain with a step that returns another page or frame.
+    #[track_caller]
+    pub(crate) fn returns_browser(self, name: &'static str, function: &'static str, parameters: Vec<Value>) -> Pending<Browser> {
+        self.end(name, function, parameters, |context, resolved| match resolved {
+            Resolved::Object(representation) => Ok(Browser::new(context, representation)),
+            other => Err(Error::protocol(format!("expected a browser, got {other:?}"))),
+        })
+    }
+
+    #[track_caller]
+    fn end<T: 'static>(
+        self,
+        name: &'static str,
+        function: &'static str,
+        parameters: Vec<Value>,
+        convert: fn(Context, Resolved) -> Result<T>,
+    ) -> Pending<T> {
         let chain = self.step(name, function, parameters);
         let (label, location) = chain.steps.last().map(|step| (step.label(), step.location)).expect("just added");
+        let context = chain.browser.context.clone();
 
         Pending::new(async move {
-            chain
-                .run()
-                .await
-                .and_then(Resolved::into_value)
-                .and_then(remote::from_value)
-                .map_err(|error| error.at(label, location))
+            chain.run().await.and_then(|resolved| convert(context, resolved)).map_err(|error| error.at(label, location))
         })
     }
 
@@ -118,63 +148,27 @@ impl IntoFuture for Chain {
     }
 }
 
-// The methods below are written by hand until the client generator covers Rust. Each one exists on Browser, where
-// it starts a chain, and on Chain, where it continues one.
+// Most methods are generated from the server into generated/browser.rs, which lists the ones it leaves out. The
+// methods below need more than a call. Each one exists on Browser, where it starts a chain, and on Chain, where it
+// continues one.
 
 impl Browser {
+    /// Opens a URL, or a path of the application under test.
     #[track_caller]
     pub fn visit(&self, url: impl Into<String>) -> Chain {
         self.chain().visit(url)
     }
 
+    /// The value of an input, textarea or select.
     #[track_caller]
-    pub fn type_(&self, selector: impl Into<String>, text: impl Into<String>) -> Chain {
-        self.chain().type_(selector, text)
+    pub fn value(&self, selector: impl Into<String>) -> Pending<String> {
+        self.chain().value(selector)
     }
 
+    /// Sets the value of an input, textarea or select without typing.
     #[track_caller]
-    pub fn press(&self, button: impl Into<String>) -> Chain {
-        self.chain().press(button)
-    }
-
-    #[track_caller]
-    pub fn set_content(&self, html: impl Into<String>) -> Chain {
-        self.chain().set_content(html)
-    }
-
-    #[track_caller]
-    pub fn click(&self, selector: impl Into<String>) -> Chain {
-        self.chain().click(selector)
-    }
-
-    #[track_caller]
-    pub fn assert_title(&self, title: impl Into<String>) -> Chain {
-        self.chain().assert_title(title)
-    }
-
-    #[track_caller]
-    pub fn assert_see(&self, text: impl Into<String>) -> Chain {
-        self.chain().assert_see(text)
-    }
-
-    #[track_caller]
-    pub fn quit(&self) -> Chain {
-        self.chain().quit()
-    }
-
-    #[track_caller]
-    pub fn url(&self) -> Pending<String> {
-        self.chain().url()
-    }
-
-    #[track_caller]
-    pub fn title(&self) -> Pending<String> {
-        self.chain().title()
-    }
-
-    #[track_caller]
-    pub fn text(&self, selector: impl Into<String>) -> Pending<String> {
-        self.chain().text(selector)
+    pub fn set_value(&self, selector: impl Into<String>, value: impl Into<String>) -> Chain {
+        self.chain().set_value(selector, value)
     }
 }
 
@@ -191,53 +185,15 @@ impl Chain {
         self.step("visit", "visit", vec![json!(url)])
     }
 
+    /// The value of an input, textarea or select.
     #[track_caller]
-    pub fn type_(self, selector: impl Into<String>, text: impl Into<String>) -> Self {
-        self.step("type_", "type", vec![json!(selector.into()), json!(text.into())])
+    pub fn value(self, selector: impl Into<String>) -> Pending<String> {
+        self.returns("value", "value", vec![json!(selector.into())])
     }
 
+    /// Sets the value of an input, textarea or select without typing.
     #[track_caller]
-    pub fn press(self, button: impl Into<String>) -> Self {
-        self.step("press", "press", vec![json!(button.into())])
-    }
-
-    #[track_caller]
-    pub fn set_content(self, html: impl Into<String>) -> Self {
-        self.step("set_content", "setContent", vec![json!(html.into())])
-    }
-
-    #[track_caller]
-    pub fn click(self, selector: impl Into<String>) -> Self {
-        self.step("click", "click", vec![json!(selector.into())])
-    }
-
-    #[track_caller]
-    pub fn assert_title(self, title: impl Into<String>) -> Self {
-        self.step("assert_title", "assertTitle", vec![json!(title.into())])
-    }
-
-    #[track_caller]
-    pub fn assert_see(self, text: impl Into<String>) -> Self {
-        self.step("assert_see", "assertSee", vec![json!(text.into())])
-    }
-
-    #[track_caller]
-    pub fn quit(self) -> Self {
-        self.step("quit", "quit", vec![])
-    }
-
-    #[track_caller]
-    pub fn url(self) -> Pending<String> {
-        self.value("url", "url", vec![])
-    }
-
-    #[track_caller]
-    pub fn title(self) -> Pending<String> {
-        self.value("title", "title", vec![])
-    }
-
-    #[track_caller]
-    pub fn text(self, selector: impl Into<String>) -> Pending<String> {
-        self.value("text", "text", vec![json!(selector.into())])
+    pub fn set_value(self, selector: impl Into<String>, value: impl Into<String>) -> Self {
+        self.step("set_value", "value", vec![json!(selector.into()), json!(value.into())])
     }
 }

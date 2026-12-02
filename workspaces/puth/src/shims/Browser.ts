@@ -574,7 +574,9 @@ export class Browser {
             .finally(() => void handle.dispose().catch(() => {})));
     }
 
-    // Waits on the server, so the portal keeps answering the requests of the page meanwhile.
+    /**
+     * Waits on the server, so the portal keeps answering the requests of the page meanwhile.
+     */
     public pause(milliseconds: int): Promise<this> {
         return new Promise(resolve => setTimeout(resolve, milliseconds)).then(this.self);
     }

@@ -43,6 +43,81 @@ async fn a_value_ends_the_chain() {
     context.destroy().await;
 }
 
+const FORM: &str = "<input id='name' value='Taylor'><input type='checkbox' name='terms' value='yes'>\
+    <select name='size'><option value='s'>Small</option><option value='l'>Large</option></select>\
+    <p id='greeting'>Hello World</p>";
+
+#[tokio::test]
+async fn generated_methods_take_and_return_the_types_of_the_server() {
+    let (context, browser) = browser("generated_methods_take_and_return_the_types_of_the_server").await;
+
+    browser
+        .set_content(FORM)
+        .check_with("terms", Some("yes"))
+        .assert_checked("terms")
+        .select_with("size", "l")
+        .assert_selected("size", "l")
+        .assert_select_has_options("size", ["s", "l"])
+        .assert_see_with("hello world", true)
+        .wait_for_text_with("hello world", Some(1000), true)
+        .await;
+
+    assert_eq!(browser.evaluate("1 + 2").await, 3);
+    assert_eq!(browser.evaluate_with("(a, b) => a + b", [1, 2]).await, 3);
+    assert_eq!(browser.resolve_select_options("size").await, ["s", "l"]);
+    assert!(browser.is_page().await);
+    assert!(browser.viewport().await["width"].is_u64());
+
+    context.destroy().await;
+}
+
+#[tokio::test]
+async fn an_optional_parameter_that_is_left_out_gets_the_default_of_the_server() {
+    let (context, browser) = browser("an_optional_parameter_that_is_left_out_gets_the_default_of_the_server").await;
+
+    let error = browser.set_content(FORM).assert_see("hello world").result().await.unwrap_err();
+    assert!(matches!(error.kind(), ErrorKind::Expectation { .. }), "{error:?}");
+
+    let error = browser.assert_see_with("hello world", false).result().await.unwrap_err();
+    assert_eq!(error.step(), Some(r#"assert_see_with("hello world", false)"#));
+
+    context.destroy().await;
+}
+
+#[tokio::test]
+async fn value_reads_and_set_value_writes() {
+    let (context, browser) = browser("value_reads_and_set_value_writes").await;
+
+    assert_eq!(browser.set_content(FORM).value("#name").await, "Taylor");
+    assert_eq!(browser.set_value("#name", "Abigail").value("#name").await, "Abigail");
+
+    context.destroy().await;
+}
+
+#[tokio::test]
+async fn a_screenshot_is_returned_as_bytes() {
+    let (context, browser) = browser("a_screenshot_is_returned_as_bytes").await;
+
+    let screenshot = browser.set_content(FORM).screenshot().await;
+    assert!(screenshot.starts_with(b"\x89PNG"), "{:?}", &screenshot[..8.min(screenshot.len())]);
+
+    context.destroy().await;
+}
+
+#[tokio::test]
+async fn a_method_that_returns_a_browser_ends_the_chain_with_it() {
+    let (context, browser) = browser("a_method_that_returns_a_browser_ends_the_chain_with_it").await;
+
+    let frame = browser.set_content("<h1>Outside</h1><iframe srcdoc='<h1>Inside</h1>'></iframe>").within_iframe("iframe").await;
+    assert_eq!(frame.text("h1").await, "Inside");
+    assert_eq!(browser.text("h1").await, "Outside");
+
+    let page = browser.on_page(0).await;
+    assert_eq!(page.text("h1").await, "Outside");
+
+    context.destroy().await;
+}
+
 #[tokio::test]
 async fn a_failed_step_stops_the_chain_and_names_its_line() {
     let (context, browser) = browser("a_failed_step_stops_the_chain_and_names_its_line").await;

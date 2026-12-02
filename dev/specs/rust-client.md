@@ -1,8 +1,7 @@
 # Rust client and Laravel Rust
 
-Handover written on 2026-12-02, at `6ad472a` on branch `feat/rust-client`. The work started on 2026-12-01, the day
-Laravel Rust was announced. Everything below is committed; nothing is pushed. Paused before the next step, the
-generator.
+Handover written on 2026-12-02 on branch `feat/rust-client`, updated the same day after the generator. The work
+started on 2026-12-01, the day Laravel Rust was announced. Everything below is committed; nothing is pushed.
 
 Goal: one crate, `puth`, for plain Rust and for Rust frameworks, with Laravel Rust first. Ease of setup and ease of
 use decide. Puth is a testing tool, so failures panic.
@@ -14,18 +13,19 @@ use decide. Puth is a testing tool, so failures panic.
 | `workspaces/clients/rust/client` | The `puth` crate. `publish = false` and no license field, because the repository is "all rights reserved"; publishing is undecided. |
 | `workspaces/clients/rust/macros` | `puth-macros`, the `#[puth::test]` attribute. Syntax only, the logic is in `puth::test`. |
 | `workspaces/clients/rust/workspaces/laravel` | A minimal Laravel Rust application (SQLite, database sessions) with the tests that drive the design. |
+| `bin/codegen/rust.js` | Generates `client/src/generated/browser.rs` from the server's `Browser`; its header lists what it leaves out. `visit`, `value` and `set_value` are by hand in `client/src/browser.rs`. |
 | `workspaces/puth/src/utils/PortalSocket.ts` | The server side of the portal socket. Its header has the rules and the messages. |
 
 Run from the repository root:
 
 ```sh
 docker compose up --wait puth
-docker compose run --rm --no-deps rust-test            # the crate, 6 tests
+docker compose run --rm --no-deps rust-test            # the crate, 11 tests
 docker compose run --rm --no-deps rust-laravel-test    # the example: 7 browser, 4 database, 2 HTTP tests
 ```
 
-Both are in `docker/dev/test.sh` and `dev/TESTING.md`. All of them passed at `6ad472a`, the example three runs in a
-row. Of the server, only the portal test files were run (65 tests), not the whole Node suite, and not PHP or Java.
+Both are in `docker/dev/test.sh` and `dev/TESTING.md`. Both passed after the generator was added. Of the server, only
+the portal test files were run (65 tests, at `6ad472a`), not the whole Node suite, and not PHP or Java.
 
 ## Decisions, all made with Sebastian
 
@@ -49,6 +49,10 @@ row. Of the server, only the portal test files were run (65 tests), not the whol
   client, so CSRF, cookies and sessions behave as in production.
 - **Optional parameters**: the plain method takes the required ones, a generated `<name>_with` takes all.
 - **Keywords**: `type_`, `move_`, and `clone_browser` for `clone`.
+- **Generated types** (built as planned, not yet reviewed by Sebastian): `string` is `impl Into<String>`, `int` is
+  `i64`, `string[]` an iterator of strings, everything else `impl Into<serde_json::Value>`. A nullable string or
+  number is `Option<&str>` or `Option<i64>`, so a plain `None` compiles. The click methods keep their selector in
+  the plain method; `click_with(None, options)` clicks where the mouse is.
 - **`login_as(&user)` goes through the portal**: Puth marks the requests of that browser as the user, like
   `acting_as`. No setup in the application. It is not a session login, so the application's own logout does not log
   the browser out. `browser.logout()` stops it.
@@ -66,31 +70,7 @@ row. Of the server, only the portal test files were run (65 tests), not the whol
 
 ## Next steps
 
-### 1. Generate the `Browser` API
-
-Eleven methods are written by hand at the end of `client/src/browser.rs`; the server has 185. Add
-`bin/codegen/rust.js` next to `java.js` and `typescript.js`, called from `bin/codegen-clients.js`, writing
-`client/src/generated/browser.rs` with one `impl Browser` (starts a chain) and one `impl Chain` (continues it). Run it
-with Node, keep only the intended diff. The plan, not yet built:
-
-- A method that returns `this` or nothing is a step (`Chain::step`). One that returns a value ends the chain
-  (`Chain::value`): `string` as `String`, `Uint8Array` as `Vec<u8>`, objects and `any` as `serde_json::Value`. One
-  that returns a `Browser` (`onPage`, `clone`, `withinIframe`) ends it with a `Pending<Browser>`.
-- Parameters: `string` as `impl Into<String>`, `number` as `i64`, `boolean` as `bool`, `string[]` as an iterator of
-  strings, objects, `any` and unions like `string[]|string` as `impl Into<serde_json::Value>`. A nullable parameter of
-  a `_with` method is an `Option`.
-- The plain method sends only the required parameters, so the server applies its defaults. `click`, `clickAndHold`,
-  `doubleClick`, `rightClick` and `controlClick` have a nullable selector as first parameter; keep it in the plain
-  method, because `click("#save")` is the common call.
-- Leave out the methods that start with `_`. `value` returns the browser or a string depending on its arguments, so
-  write `value(selector)` and `set_value(selector, value)` by hand.
-- `find`, `findAll`, `findOrFail`, `firstOrFail`, `_waitFor` and `resolveForButtonPress` return element handles,
-  which the crate has no type for. Leave them out for now and say so.
-- `visit` resolves paths against the URL of the application; that stays by hand.
-- Emit the comments of the server methods as doc comments, and `#[track_caller]` on every method.
-- `Resolved::Bytes` in `client/src/remote.rs` has a dead-code warning until `screenshot` uses it.
-
-### 2. Browser options and login
+### 1. Browser options and login
 
 - `puth::test::browser()` and `app.browser()` return a `Pending<Browser>` today. Make them a builder that is
   awaited: `app.browser().headless(false).viewport(1280, 720).await`. Browsers taken as arguments use the defaults.
@@ -102,13 +82,23 @@ with Node, keep only the intended diff. The plan, not yet built:
   map from id to user in the test scope. Untested; if the cookie is not reliable, the server could add the browser to
   the portal request instead.
 
-### 3. Afterwards
+### 2. Afterwards
 
 - Docs (`workspaces/docs`), CI in `.github/workflows/test.yml`, a `package.json` for Changesets as the Java client
   has, and the decision about publishing to crates.io.
 - The browser tests of the example took 5.6 to 13.6 seconds once the database was added, against about 3 before.
   Not investigated.
 - A request also fails after the portal timeout if the handler never answers. Not covered by a test.
+
+### Open after the generator
+
+- Element handles have no type, so `find`, `findAll`, `findOrFail`, `firstOrFail` and the `resolveFor…` methods are
+  left out, as is `clone_browser_with`, which takes a page or frame.
+- `attribute` is declared as `string` on the server but reads a property, which can be a boolean or missing. The
+  Rust method returns a `String` and fails for those. Either declare it honestly on the server or return a `Value`.
+- Nine server methods declare no return type; `UNDECLARED` in `bin/codegen/rust.js` says what they return. The PHP,
+  Java and TypeScript clients still see them as `void`.
+- Only JSDoc blocks become doc comments, so most methods have none.
 
 ## Good to know
 
