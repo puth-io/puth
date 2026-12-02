@@ -1,6 +1,7 @@
 //! The portal lets the test process answer the requests of the browser, so the application under test needs no
 //! server of its own and shares its state with the test.
 
+use std::any::Any;
 use std::future::Future;
 use std::pin::Pin;
 use std::sync::Arc;
@@ -19,7 +20,11 @@ type Answer = Pin<Box<dyn Future<Output = Response> + Send>>;
 
 /// Answers the requests of the browser.
 #[derive(Clone)]
-pub struct Handler(Arc<dyn Fn(Request) -> Answer + Send + Sync>);
+pub struct Handler {
+    handle: Arc<dyn Fn(Request) -> Answer + Send + Sync>,
+    /// What the handler shares with the calls of the test, like the users its browsers are logged in as.
+    state: Option<Arc<dyn Any + Send + Sync>>,
+}
 
 impl Handler {
     pub fn new<F, Fut>(handle: F) -> Self
@@ -27,11 +32,22 @@ impl Handler {
         F: Fn(Request) -> Fut + Send + Sync + 'static,
         Fut: Future<Output = Response> + Send + 'static,
     {
-        Self(Arc::new(move |request| Box::pin(handle(request))))
+        Self { handle: Arc::new(move |request| Box::pin(handle(request))), state: None }
+    }
+
+    #[cfg_attr(not(feature = "laravel"), allow(dead_code))]
+    pub(crate) fn with_state(mut self, state: Arc<dyn Any + Send + Sync>) -> Self {
+        self.state = Some(state);
+        self
+    }
+
+    #[cfg_attr(not(feature = "laravel"), allow(dead_code))]
+    pub(crate) fn state<T: Any + Send + Sync>(&self) -> Option<Arc<T>> {
+        self.state.clone()?.downcast().ok()
     }
 
     pub(crate) fn handle(&self, request: Request) -> Answer {
-        (self.0)(request)
+        (self.handle)(request)
     }
 }
 

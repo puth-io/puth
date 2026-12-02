@@ -12,7 +12,7 @@ use decide. Puth is a testing tool, so failures panic.
 | --- | --- |
 | `workspaces/clients/rust/client` | The `puth` crate. `publish = false` and no license field, because the repository is "all rights reserved"; publishing is undecided. |
 | `workspaces/clients/rust/macros` | `puth-macros`, the `#[puth::test]` attribute. Syntax only, the logic is in `puth::test`. |
-| `workspaces/clients/rust/workspaces/laravel` | A minimal Laravel Rust application (SQLite, database sessions) with the tests that drive the design. |
+| `workspaces/clients/rust/workspaces/laravel` | A minimal Laravel Rust application (SQLite, database sessions, a `User` with the session guard) with the tests that drive the design. |
 | `bin/codegen/rust.js` | Generates `client/src/generated/browser.rs` from the server's `Browser`; its header lists what it leaves out. `visit`, `value` and `set_value` are by hand in `client/src/browser.rs`. |
 | `workspaces/puth/src/utils/PortalSocket.ts` | The server side of the portal socket. Its header has the rules and the messages. |
 
@@ -21,7 +21,7 @@ Run from the repository root:
 ```sh
 docker compose up --wait puth
 docker compose run --rm --no-deps rust-test            # the crate, 12 tests
-docker compose run --rm --no-deps rust-laravel-test    # the example: 7 browser, 4 database, 2 HTTP tests
+docker compose run --rm --no-deps rust-laravel-test    # the example: 7 browser, 4 database, 4 login, 2 HTTP tests
 ```
 
 Both are in `docker/dev/test.sh` and `dev/TESTING.md`. Both passed after the generator was added. Of the server, only
@@ -60,7 +60,19 @@ the portal test files were run (65 tests, at `6ad472a`), not the whole Node suit
   the plain method; `click_with(None, options)` clicks where the mouse is.
 - **`login_as(&user)` goes through the portal**: Puth marks the requests of that browser as the user, like
   `acting_as`. No setup in the application. It is not a session login, so the application's own logout does not log
-  the browser out. `browser.logout()` stops it.
+  the browser out. `browser.logout()` stops it. Both are steps of a chain, from the `LoginAs` trait in
+  `puth::laravel::prelude`.
+
+## How the login works
+
+`login_as` gives the browser an HTTP-only cookie, `puth_login`, whose value names the call. The handler in
+`client/src/laravel.rs` takes the cookie off each request and inserts the user of that call as a `RequestUser`, so
+the application never sees the cookie. The users are kept per test, in the state of the portal handler.
+
+`RequestUser` is not exported by `laravel-rust`, other than the first handover said. It is public but hidden from
+the docs in `laravel-rust-http`, which the crate now depends on directly under the `laravel` feature. That is an
+internal of a beta framework: if it moves, `login_as` stops compiling. Sebastian has not seen this yet. The
+alternative without internals is a real session login, which needs a route or middleware in the application.
 
 ## What the prototype showed
 
@@ -75,20 +87,10 @@ the portal test files were run (65 tests, at `6ad472a`), not the whole Node suit
 
 ## Next steps
 
-### 1. Login
-
-- `login_as`: `laravel::auth::RequestUser::insert(&mut extensions, user)` is public, it is what `acting_as` calls.
-  The handler in `client/src/laravel.rs` has to know which browser a request is from, since all browsers of a context
-  share it. Planned: give each browser a cookie with its id (`setCookie` with the URL of the application) and keep a
-  map from id to user in the test scope. Untested; if the cookie is not reliable, the server could add the browser to
-  the portal request instead.
-
-### 2. Afterwards
-
 - Docs (`workspaces/docs`), CI in `.github/workflows/test.yml`, a `package.json` for Changesets as the Java client
   has, and the decision about publishing to crates.io.
-- The browser tests of the example took 5.6 to 13.6 seconds once the database was added, against about 3 before.
-  Not investigated.
+- The browser tests of the example took 5.6 to 13.6 seconds once the database was added. On 2026-12-02 they took
+  about 2 seconds in every run, so this did not reproduce.
 - A request also fails after the portal timeout if the handler never answers. Not covered by a test.
 
 ### Open after the generator
