@@ -195,6 +195,11 @@ export class Puth {
         // [Middleware] CORS
         if (this.options?.cors?.enabled !== false) {
             h3.use((event) => {
+                // The headers that handleCors adds make h3 build a new response, which loses the hooks of a websocket
+                // route. Those check the origin themselves when the connection is upgraded.
+                if (event.req.headers.get('upgrade')?.toLowerCase() === 'websocket') {
+                    return;
+                }
                 if (H3.handleCors(event, cors)) {
                     return;
                 }

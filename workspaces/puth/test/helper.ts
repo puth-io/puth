@@ -75,6 +75,7 @@ export function makeLocalPuthClient(options = {}) {
 
 export function makePuthServer(port, address, options = {}) {
     let instance = new Puth({
+        cors: { enabled: false },
         ...options,
         installedBrowser,
         logger: {
@@ -83,7 +84,6 @@ export function makePuthServer(port, address, options = {}) {
             warn: () => {},
             debug: () => {},
         },
-        cors: { enabled: false },
     });
     instance.use(PuthStandardPlugin);
     instance.serve(port, address);
