@@ -50,6 +50,6 @@ Add a Changeset for every user-facing change to a publishable package. Run
 ## Client code generation
 
 `@codegen` above a public `Context`/shim method exposes it to the generated PHP,
-Java and TypeScript clients; use explicit parameter and return types. After
+Java, TypeScript and Rust clients; use explicit parameter and return types. After
 changing one, run `node bin/codegen-clients.js` (with Node, not Bun), keep only the
 intended diff, and never edit generated methods by hand.

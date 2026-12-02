@@ -317,6 +317,22 @@ function nodeComments(node) {
     }).flat();
 }
 
+// The JSDoc block directly above a node, with its tags. Line comments are notes for whoever works on the server.
+function docComment(node) {
+    const src = node.getSourceFile().text;
+    const range = (ts.getLeadingCommentRanges(src, node.pos) || []).at(-1);
+    const text = range ? src.slice(range.pos, range.end) : '';
+    if (!text.startsWith('/**')) {
+        return [];
+    }
+
+    const lines = text.slice(3, -2).split('\n').map(line => line.trim().replace(/^\* ?/u, ''));
+    while (lines.length && lines[0] === '') lines.shift();
+    while (lines.length && lines.at(-1) === '') lines.pop();
+
+    return lines;
+}
+
 function ensureClassEntry(name, isExternal, comments) {
     if (visitedNames.has(name)) {
         return classes.find(c => c.name === name);
@@ -402,7 +418,10 @@ function addMemberToClass(entry, member, includeAll) {
         isAsync,
         parameters,
         comments,
+        doc: docComment(member),
         returns,
+        // Without a declared return type the extracted one is 'void', whatever the method returns.
+        returnsDeclared: member.type != null || foundReturnOverwrite != null,
         multiDef: [],
     };
 
@@ -668,10 +687,12 @@ function emitPHPClass(cls) {
 
 import {generate as generateJava} from './codegen/java.js';
 import {generate as generateTypeScript} from './codegen/typescript.js';
+import {generate as generateRust} from './codegen/rust.js';
 
 classes.forEach(c => emitPHPClass(c));
 
 generateJava();
 generateTypeScript();
+generateRust();
 
 console.log(`Generated ${classes.length} PHP shim classes.`);

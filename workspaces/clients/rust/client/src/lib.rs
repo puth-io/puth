@@ -23,6 +23,10 @@
 mod browser;
 mod context;
 mod error;
+#[rustfmt::skip]
+mod generated {
+    mod browser;
+}
 #[cfg(feature = "laravel")]
 pub mod laravel;
 mod pending;
