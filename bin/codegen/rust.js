@@ -36,6 +36,11 @@ const UNDECLARED = {
     resolveForField: 'ElementHandle',
 };
 
+// Where the server declares less than it returns. `attribute` reads a property, which can be a boolean or missing.
+const RETURNS = {
+    attribute: 'any',
+};
+
 // Their selector is optional on the server, to click where the mouse is. `click("#save")` is the common call, so
 // the selector stays in the method without the optional parameters.
 const SELECTOR_STAYS = ['click', 'clickAndHold', 'doubleClick', 'rightClick', 'controlClick'];
@@ -106,7 +111,8 @@ function mapReturn(method) {
         throw new Error(`Browser.${method.name} declares no return type. Declare it, or add it to UNDECLARED in bin/codegen/rust.js.`);
     }
 
-    const all = (method.returnsDeclared ? method.returns : [UNDECLARED[method.name]]).flatMap(types);
+    const declared = method.returnsDeclared ? method.returns : [UNDECLARED[method.name]];
+    const all = (RETURNS[method.name] ? [RETURNS[method.name]] : declared).flatMap(types);
     const given = [...new Set(all.filter(type => type !== 'null'))];
     const optional = type => (given.length !== all.length ? `Option<${type}>` : type);
 

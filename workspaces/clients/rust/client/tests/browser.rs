@@ -66,7 +66,9 @@ async fn generated_methods_take_and_return_the_types_of_the_server() {
     assert_eq!(browser.evaluate_with("(a, b) => a + b", [1, 2]).await, 3);
     assert_eq!(browser.resolve_select_options("size").await, ["s", "l"]);
     assert!(browser.is_page().await);
-    assert!(browser.viewport().await["width"].is_u64());
+    assert_eq!(browser.attribute("#name", "value").await, "Taylor");
+    assert_eq!(browser.attribute("[name=terms]", "checked").await, true);
+    assert!(browser.attribute("#name", "missing").await.is_null());
 
     context.destroy().await;
 }
@@ -178,5 +180,5 @@ async fn a_browser_is_created_with_its_options(first: Browser) {
     let second = puth::test::browser().headless(true).viewport(1024, 600).await;
 
     assert_eq!(second.viewport().await, serde_json::json!({ "width": 1024, "height": 600 }));
-    assert_ne!(first.viewport().await["width"], 1024);
+    assert_eq!(first.viewport().await, serde_json::json!({ "width": 1280, "height": 720 }));
 }

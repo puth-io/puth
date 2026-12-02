@@ -347,7 +347,7 @@ impl Browser {
     }
 
     #[track_caller]
-    pub fn attribute(&self, selector: impl Into<String>, attribute: impl Into<String>) -> Pending<String> {
+    pub fn attribute(&self, selector: impl Into<String>, attribute: impl Into<String>) -> Pending<Value> {
         self.chain().attribute(selector, attribute)
     }
 
@@ -1539,7 +1539,7 @@ impl Chain {
     }
 
     #[track_caller]
-    pub fn attribute(self, selector: impl Into<String>, attribute: impl Into<String>) -> Pending<String> {
+    pub fn attribute(self, selector: impl Into<String>, attribute: impl Into<String>) -> Pending<Value> {
         self.returns("attribute", "attribute", vec![Value::String(selector.into()), Value::String(attribute.into())])
     }
 
