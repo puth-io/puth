@@ -115,6 +115,7 @@ describe('portal detour HTTP responses', () => {
         expect(commands).toEqual([['Fetch.fulfillRequest', {
             requestId: 'fetch-direct',
             responseCode: 200,
+            responsePhrase: 'OK',
             responseHeaders: [],
             body: body.toString('base64'),
         }]]);
