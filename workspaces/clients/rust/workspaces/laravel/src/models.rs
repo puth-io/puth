@@ -24,3 +24,13 @@ pub struct User {
     pub created_at: Timestamp,
     pub updated_at: Timestamp,
 }
+
+#[model]
+pub struct Member {
+    pub id: i64,
+    pub name: String,
+    pub email: String,
+    pub age: i32,
+    pub created_at: Timestamp,
+    pub updated_at: Timestamp,
+}

@@ -53,9 +53,14 @@ Then run any suite without restarting setup or its dependencies:
 | `php-test` | Standalone PHP client | `docker compose run --rm --no-deps php-test` |
 | `java-test` | Java client | `docker compose run --rm --no-deps java-test` |
 | `rust-test` | Rust client | `docker compose run --rm --no-deps rust-test` |
+| `rust-laravel-assets` | Builds the Inertia pages of the Laravel Rust example | `docker compose run --rm --no-deps rust-laravel-assets` |
 | `rust-laravel-test` | Laravel Rust example and its browser tests | `docker compose run --rm --no-deps rust-laravel-test` |
 | `spring-test` | Spring Boot example and its portal tests | `docker compose run --rm --no-deps spring-test` |
 | `laravel-test` | Laravel unit and browser tests | `docker compose run --rm --no-deps laravel-test` |
+
+The Laravel Rust example serves Inertia pages from its `public/build`, which Git
+ignores. Run `rust-laravel-assets` once before `rust-laravel-test`, and again after
+a change under the example's `resources/`.
 
 Focused Node and Laravel examples:
 
