@@ -241,7 +241,7 @@ impl CreateBrowser {
         step: &'static str,
         location: &'static Location<'static>,
     ) -> Self {
-        Self { context: Box::pin(context), options: Map::new(), step, location }
+        Self { context: Box::pin(context), options: Map::new(), step, location }.viewport(1280, 720)
     }
 
     /// Whether the browser runs without a window. On by default.
@@ -249,7 +249,7 @@ impl CreateBrowser {
         self.option("headless", headless)
     }
 
-    /// The size of the page in pixels.
+    /// The size of the page in pixels, 1280x720 by default.
     pub fn viewport(self, width: u32, height: u32) -> Self {
         self.option("defaultViewport", json!({ "width": width, "height": height }))
     }

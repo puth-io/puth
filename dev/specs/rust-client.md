@@ -49,12 +49,11 @@ the portal test files were run (65 tests, at `6ad472a`), not the whole Node suit
   client, so CSRF, cookies and sessions behave as in production.
 - **Browser options** go before the await: `app.browser().headless(false).viewport(1280, 720).await`, the same for
   `puth::test::browser()` and `context.create_browser()`. `.option(key, value)` sets any other launch option.
-  Browsers taken as arguments use the defaults of the server (an 800x600 viewport, not the 1280x720 of the PHP
-  client). The options of the shim, like `timeout`, have no builder method yet; `Context::create_browser_with`
-  takes them.
+  Every browser has a 1280x720 viewport by default, like those of the PHP client. The options of the shim, like
+  `timeout`, have no builder method yet; `Context::create_browser_with` takes them, and sets no viewport.
 - **Optional parameters**: the plain method takes the required ones, a generated `<name>_with` takes all.
 - **Keywords**: `type_`, `move_`, and `clone_browser` for `clone`.
-- **Generated types** (built as planned, not yet reviewed by Sebastian): `string` is `impl Into<String>`, `int` is
+- **Generated types**: `string` is `impl Into<String>`, `int` is
   `i64`, `string[]` an iterator of strings, everything else `impl Into<serde_json::Value>`. A nullable string or
   number is `Option<&str>` or `Option<i64>`, so a plain `None` compiles. The click methods keep their selector in
   the plain method; `click_with(None, options)` clicks where the mouse is.
@@ -71,8 +70,8 @@ the application never sees the cookie. The users are kept per test, in the state
 
 `RequestUser` is not exported by `laravel-rust`, other than the first handover said. It is public but hidden from
 the docs in `laravel-rust-http`, which the crate now depends on directly under the `laravel` feature. That is an
-internal of a beta framework: if it moves, `login_as` stops compiling. Sebastian has not seen this yet. The
-alternative without internals is a real session login, which needs a route or middleware in the application.
+internal of a beta framework: if it moves, `login_as` stops compiling. Sebastian decided to keep the dependency,
+because it is what needs no setup in the application.
 
 ## What the prototype showed
 
@@ -98,7 +97,7 @@ alternative without internals is a real session login, which needs a route or mi
 - Element handles have no type, so `find`, `findAll`, `findOrFail`, `firstOrFail` and the `resolveFor…` methods are
   left out, as is `clone_browser_with`, which takes a page or frame.
 - `attribute` is declared as `string` on the server but reads a property, which can be a boolean or missing. The
-  Rust method returns a `String` and fails for those. Either declare it honestly on the server or return a `Value`.
+  Rust method returns a `Value` (`RETURNS` in `bin/codegen/rust.js`); the other clients still see a string.
 - Nine server methods declare no return type; `UNDECLARED` in `bin/codegen/rust.js` says what they return. The PHP,
   Java and TypeScript clients still see them as `void`.
 - Only JSDoc blocks become doc comments, so most methods have none.
