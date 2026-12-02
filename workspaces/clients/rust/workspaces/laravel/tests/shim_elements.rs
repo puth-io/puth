@@ -62,16 +62,19 @@ async fn links_are_asserted(_app: Application) {
 
     browser
         .visit("/shim/elements")
-        .assert_see_link("/shim/forms")
-        .assert_see_link_with("/", "#home-link", json!({ "timeout": 100 }))
-        .assert_dont_see_link("/shim/missing")
-        .assert_dont_see_link_with("/shim/forms", "#home-link", json!({ "timeout": 100 }))
+        // A link is seen by a part of its text, as in Dusk.
+        .assert_see_link("Forms")
+        .assert_see_link("New")
+        .assert_see_link_with("Home", "#home-link", json!({ "timeout": 100 }))
+        .assert_dont_see_link("Missing")
+        .assert_dont_see_link("/shim/forms")
+        .assert_dont_see_link_with("Forms", "#home-link", json!({ "timeout": 100 }))
         .await;
 
-    fails!(browser.assert_see_link("/shim/missing"), "for selector [body a[href='/shim/missing']]");
-    fails!(browser.assert_see_link_with("/shim/forms", "#home-link", json!({ "timeout": 100 })), "Waited 100ms");
-    fails!(browser.assert_dont_see_link("/shim/forms"), "Saw unexpected element [a[href='/shim/forms']]");
-    fails!(browser.assert_dont_see_link_with("/", "#home-link", json!({ "timeout": 100 })), "Saw unexpected element");
+    fails!(browser.assert_see_link("Missing"), "Did not see expected link [Missing] within [body].");
+    fails!(browser.assert_see_link_with("Forms", "#home-link", json!({ "timeout": 100 })), "Did not see expected link [Forms]");
+    fails!(browser.assert_dont_see_link("Forms"), "Saw unexpected link [Forms] within [body].");
+    fails!(browser.assert_dont_see_link_with("Home", "#home-link", json!({ "timeout": 100 })), "Saw unexpected link [Home]");
 }
 
 #[puth::test]

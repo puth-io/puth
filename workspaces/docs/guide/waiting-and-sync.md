@@ -104,7 +104,7 @@ Use CSS selectors for `$browser->waitFor()` and `$browser->waitUntilMissing()`: 
 
 ## Other waits
 
-- `$browser->waitForLink(href, timeout?)` waits for a link with matching `href`.
+- `$browser->waitForLink(text, timeout?)` waits for a displayed link that contains the text.
 - `$browser->waitForInput(name, timeout?)` waits for input/select/textarea by name.
 - `$browser->waitForLocation(url, timeout?)` waits until the URL matches.
 - `$browser->waitForEvent(type, target?, timeout?)` waits for a DOM event.

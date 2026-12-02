@@ -34,7 +34,7 @@ public class WaitsForElementsTest extends BaseTest {
     @Test
     void test_wait_for_link() {
         browser.setContent("<a href=\"" + alt() + "\">Alternate origin</a><input name=\"properties-value-input\">")
-                .waitForLink(alt())
+                .waitForLink("Alternate origin")
                 .waitForInput("properties-value-input");
     }
 

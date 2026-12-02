@@ -172,8 +172,8 @@ public class AllMethodsTest extends BaseTest {
                 .assertSourceHas("<title>Assertions | Puth</title>")
                 .assertSourceMissing("<div>__not in dom__</div>")
                 // Link assertions
-                .assertSeeLink(alt())
-                .assertDontSeeLink("https://notalink.io")
+                .assertSeeLink("Alternate origin")
+                .assertDontSeeLink("Not a link")
                 // Presence / absence
                 .assertVisible(".navbar")
                 .assertPresent(".navbar")
@@ -235,8 +235,10 @@ public class AllMethodsTest extends BaseTest {
         expectFailContains("Found unexpected source code [<title>Assertions | Puth</title>]",
                 () -> browser.assertSourceMissing("<title>Assertions | Puth</title>"));
 
-        expectFailContains("Waited 500ms for selector [body a[href='https://notalink.io/']]",
-                () -> browser.assertSeeLink("https://notalink.io/"));
+        expectFailContains("Did not see expected link [Not a link] within [body].",
+                () -> browser.assertSeeLink("Not a link"));
+        expectFailContains("Saw unexpected link [Alternate origin] within [body].",
+                () -> browser.assertDontSeeLink("Alternate origin"));
         expectFailContains("Waited 500ms for selector [body #not-existing-element]",
                 () -> browser.assertVisible("body #not-existing-element"));
     }

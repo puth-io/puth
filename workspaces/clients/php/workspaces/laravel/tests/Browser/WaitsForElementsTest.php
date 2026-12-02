@@ -80,7 +80,7 @@ class WaitsForElementsTest extends PuthTestCase
     {
         $this->browse(function (Browser $browser) {
             $browser->setContent('<a href="'.config('puth.alt').'">Alternate origin</a><input type="text" name="name">')
-                ->waitForLink(config('puth.alt'))
+                ->waitForLink('Alternate origin')
                 ->waitForInput('name');
         });
     }

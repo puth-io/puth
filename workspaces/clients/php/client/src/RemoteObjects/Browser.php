@@ -867,12 +867,12 @@ class Browser extends RemoteObject
      * @debug-gen-original-name "waitForLink"
      * @debug-gen-original-is-async false
      * @debug-gen-original-returns ["this"]
-     * @debug-gen-original-parameter selector {"type":"string","isOptional":false}
+     * @debug-gen-original-parameter link {"type":"string","isOptional":false}
      * @debug-gen-original-parameter timeout {"type":"int|null","isOptional":false,"initializer":{"type":"null"}}
      */
-    public function waitForLink(string $selector, mixed $timeout = null): Browser
+    public function waitForLink(string $link, mixed $timeout = null): Browser
     {
-        return $this->callFunc('waitForLink', [$selector, $timeout]);
+        return $this->callFunc('waitForLink', [$link, $timeout]);
     }
 
     /**
@@ -1316,7 +1316,7 @@ class Browser extends RemoteObject
     }
 
     /**
-     * Assert that the given link is present on the page
+     * Assert that a link with the given text is displayed on the page
      * 
      * @debug-gen-original-name "assertSeeLink"
      * @debug-gen-original-is-async false
@@ -1331,7 +1331,7 @@ class Browser extends RemoteObject
     }
 
     /**
-     * Assert that the given link is not present on the page
+     * Assert that no link with the given text is displayed on the page
      * 
      * @debug-gen-original-name "assertDontSeeLink"
      * @debug-gen-original-is-async false
