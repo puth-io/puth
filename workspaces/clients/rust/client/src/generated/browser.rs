@@ -389,14 +389,8 @@ impl Browser {
     }
 
     #[track_caller]
-    pub fn keys(&self, selector: impl Into<String>) -> Chain {
-        self.chain().keys(selector)
-    }
-
-    /// [`keys`](Self::keys) with its optional parameters.
-    #[track_caller]
-    pub fn keys_with(&self, selector: impl Into<String>, keys: impl IntoIterator<Item = impl Into<String>>) -> Chain {
-        self.chain().keys_with(selector, keys)
+    pub fn keys(&self, selector: impl Into<String>, keys: impl IntoIterator<Item = impl Into<String>>) -> Chain {
+        self.chain().keys(selector, keys)
     }
 
     #[track_caller]
@@ -1581,14 +1575,8 @@ impl Chain {
     }
 
     #[track_caller]
-    pub fn keys(self, selector: impl Into<String>) -> Self {
-        self.step("keys", "keys", vec![Value::String(selector.into())])
-    }
-
-    /// [`keys`](Self::keys) with its optional parameters.
-    #[track_caller]
-    pub fn keys_with(self, selector: impl Into<String>, keys: impl IntoIterator<Item = impl Into<String>>) -> Self {
-        self.step("keys_with", "keys", vec![Value::String(selector.into()), keys.into_iter().map(|item| Value::String(item.into())).collect()])
+    pub fn keys(self, selector: impl Into<String>, keys: impl IntoIterator<Item = impl Into<String>>) -> Self {
+        self.step("keys", "keys", vec![Value::String(selector.into()), keys.into_iter().map(|item| Value::String(item.into())).collect()])
     }
 
     #[track_caller]
