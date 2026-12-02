@@ -12,7 +12,8 @@ use decide. Puth is a testing tool, so failures panic.
 | --- | --- |
 | `workspaces/clients/rust/client` | The `puth` crate. `publish = false` and no license field, because the repository is "all rights reserved"; publishing is undecided. |
 | `workspaces/clients/rust/macros` | `puth-macros`, the `#[puth::test]` attribute. Syntax only, the logic is in `puth::test`. |
-| `workspaces/clients/rust/workspaces/laravel` | A minimal Laravel Rust application (SQLite, database sessions, a `User` with the session guard) with the tests that drive the design. |
+| `workspaces/clients/rust/workspaces/laravel` | A Laravel Rust application (SQLite, database sessions, a `User` with the session guard, Inertia with Vue). It has a registration form with validation and the pages under `/shim` that the tests of the browser methods run against. |
+| `…/laravel/tests/shim_*.rs` | Every method of the browser, called once so that it passes and, where it can fail, once so that it fails. `shim_coverage.rs` fails when no test calls a method. |
 | `bin/codegen/rust.js` | Generates `client/src/generated/browser.rs` from the server's `Browser`; its header lists what it leaves out. `visit`, `value` and `set_value` are by hand in `client/src/browser.rs`. |
 | `workspaces/puth/src/utils/PortalSocket.ts` | The server side of the portal socket. Its header has the rules and the messages. |
 
@@ -20,8 +21,9 @@ Run from the repository root:
 
 ```sh
 docker compose up --wait puth
-docker compose run --rm --no-deps rust-test            # the crate, 12 tests
-docker compose run --rm --no-deps rust-laravel-test    # the example: 7 browser, 4 database, 4 login, 2 HTTP tests
+docker compose run --rm --no-deps rust-test            # the crate, 13 tests
+docker compose run --rm --no-deps rust-laravel-assets  # the Inertia pages of the example, once
+docker compose run --rm --no-deps rust-laravel-test    # the example, 64 tests
 ```
 
 Both are in `docker/dev/test.sh` and `dev/TESTING.md`. Both passed after the generator was added. Of the server, only
@@ -49,8 +51,9 @@ the portal test files were run (65 tests, at `6ad472a`), not the whole Node suit
   client, so CSRF, cookies and sessions behave as in production.
 - **Browser options** go before the await: `app.browser().headless(false).viewport(1280, 720).await`, the same for
   `puth::test::browser()` and `context.create_browser()`. `.option(key, value)` sets any other launch option.
-  Every browser has a 1280x720 viewport by default, like those of the PHP client. The options of the shim, like
-  `timeout`, have no builder method yet; `Context::create_browser_with` takes them, and sets no viewport.
+  Every browser has a 1280x720 viewport by default, like those of the PHP client. The options of its calls are
+  `timeout`, `timeout_multiplier`, `resolver_prefix`, `fit_on_failure`, `actionability` and
+  `browser_option(key, value)`. `Context::create_browser_with` takes raw options and sets no viewport.
 - **Optional parameters**: the plain method takes the required ones, a generated `<name>_with` takes all.
 - **Keywords**: `type_`, `move_`, and `clone_browser` for `clone`.
 - **Generated types**: `string` is `impl Into<String>`, `int` is
@@ -101,6 +104,23 @@ because it is what needs no setup in the application.
 - Nine server methods declare no return type; `UNDECLARED` in `bin/codegen/rust.js` says what they return. The PHP,
   Java and TypeScript clients still see them as `void`.
 - Only JSDoc blocks become doc comments, so most methods have none.
+
+### Found by the tests of the browser methods
+
+Fixed on the server in `5b80234`, each with a changeset: `inputValue` threw for every field, `dragOffset` and the
+four directions moved the mouse to the offset as a point of the page and kept it pressed, and `doubleClick` without
+a selector sent two clicks but no double click.
+
+Not fixed:
+
+- A page that the page opens (`target="_blank"`, `window.open`) is not answered by the portal. The portal is attached
+  in `Context.trackPage` after the page was created, so the first request of the page is ahead of it, and so can a
+  `visit` right after `on_page`. The browser shows a connection error.
+- `assertMissing` fails for an element that is in the page but hidden (`display: none`), where Dusk passes. The PHP
+  suite expects this for an empty `<div>`, which Puppeteer also counts as hidden, so changing it is a decision.
+  `assertDontSeeLink` and `assertInputMissing` behave the same.
+
+`keys(selector)` without keys did nothing, so the Rust method requires them (`REQUIRED` in `bin/codegen/rust.js`).
 
 ## Good to know
 
