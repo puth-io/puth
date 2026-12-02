@@ -204,8 +204,8 @@ async fn values_focus_and_presence_of_fields_are_asserted(_app: Application) {
     fails!(browser.assert_not_focused("name"), "Expected element [name] not to be focused, but it was");
     fails!(browser.assert_input_present("phone"), "for selector");
     fails!(browser.assert_input_present_with("phone", Some(100)), "Waited 100ms");
-    fails!(browser.assert_input_missing("bio"), "for selector");
-    fails!(browser.assert_input_missing_with("bio", Some(100)), "Waited 100ms");
+    fails!(browser.assert_input_missing("bio"), "Saw unexpected element");
+    fails!(browser.assert_input_missing_with("bio", Some(100)), "Saw unexpected element");
 }
 
 #[puth::test]

@@ -1763,10 +1763,19 @@ export class Browser {
     }
 
     public async assertMissing(selector: string, options: {} = {}): Promise<Return<this>> {
+        // As in Dusk, an element that is in the page but not displayed is missing. Waiting for a hidden element
+        // resolves with it then, and with null when it is not in the page.
         return this._waitFor(this.resolver(selector), { ...options, state: 'hidden' })
-            .then((element) => expects(element, isNull, undefined, `Saw unexpected element [${selector}].`))
+            .catch((error) => {
+                if (error instanceof ExpectationFailed) {
+                    throw new ExpectationFailed(`Saw unexpected element [${selector}].`);
+                }
+                throw error;
+            })
+            .then(() => expects(null, isNull, undefined, `Saw unexpected element [${selector}].`))
             .then(this.selfWithAsserts());
     }
+
     public async assertPresent(selector: string, options: {} = {}): Promise<Return<this>> {
         return this._waitFor(this.resolver(selector), options).then(this.selfWithAsserts());
     }

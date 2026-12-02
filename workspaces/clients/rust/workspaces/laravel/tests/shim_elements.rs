@@ -70,8 +70,8 @@ async fn links_are_asserted(_app: Application) {
 
     fails!(browser.assert_see_link("/shim/missing"), "for selector [body a[href='/shim/missing']]");
     fails!(browser.assert_see_link_with("/shim/forms", "#home-link", json!({ "timeout": 100 })), "Waited 100ms");
-    fails!(browser.assert_dont_see_link("/shim/forms"), "for selector [body a[href='/shim/forms']]");
-    fails!(browser.assert_dont_see_link_with("/", "#home-link", json!({ "timeout": 100 })), "Waited 100ms");
+    fails!(browser.assert_dont_see_link("/shim/forms"), "Saw unexpected element [a[href='/shim/forms']]");
+    fails!(browser.assert_dont_see_link_with("/", "#home-link", json!({ "timeout": 100 })), "Saw unexpected element");
 }
 
 #[puth::test]
@@ -105,6 +105,8 @@ async fn presence_and_visibility_are_asserted(_app: Application) {
         .assert_visible("#box")
         .assert_visible_with("#box", json!({ "timeout": 100 }))
         .assert_missing("#nowhere")
+        // As in Dusk, an element that is in the page but not displayed is missing.
+        .assert_missing("#hidden")
         .assert_missing_with("#nowhere", json!({ "timeout": 100 }))
         .assert_present("#hidden")
         .assert_present_with("#box", json!({ "timeout": 100 }))
@@ -114,10 +116,8 @@ async fn presence_and_visibility_are_asserted(_app: Application) {
 
     fails!(browser.assert_visible("#hidden"), "for selector [body #hidden]");
     fails!(browser.assert_visible_with("#hidden", json!({ "timeout": 100 })), "Waited 100ms for selector [body #hidden]");
-    fails!(browser.assert_missing("#box"), "for selector [body #box]");
-    // An element that is in the page counts as seen, also when it is hidden.
-    fails!(browser.assert_missing("#hidden"), "Saw unexpected element [#hidden]");
-    fails!(browser.assert_missing_with("#box", json!({ "timeout": 100 })), "Waited 100ms for selector [body #box]");
+    fails!(browser.assert_missing("#box"), "Saw unexpected element [#box]");
+    fails!(browser.assert_missing_with("#box", json!({ "timeout": 100 })), "Saw unexpected element [#box]");
     fails!(browser.assert_present("#nowhere"), "for selector [body #nowhere]");
     fails!(browser.assert_present_with("#nowhere", json!({ "timeout": 100 })), "Waited 100ms for selector [body #nowhere]");
     fails!(browser.assert_not_present("#hidden"), "");
