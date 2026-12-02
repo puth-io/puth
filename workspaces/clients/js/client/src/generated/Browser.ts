@@ -298,8 +298,8 @@ export class Browser extends RemoteObject {
         return this.callFunc('waitUntilMissing', [selector, timeout]);
     }
 
-    waitForLink(selector: string, timeout: number|null = null): Chain<this> {
-        return this.callFunc('waitForLink', [selector, timeout]);
+    waitForLink(link: string, timeout: number|null = null): Chain<this> {
+        return this.callFunc('waitForLink', [link, timeout]);
     }
 
     waitForInput(selector: string, timeout: number|null = null): Chain<this> {

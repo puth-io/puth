@@ -25,8 +25,8 @@ async fn elements_are_waited_for(_app: Application) {
     waiting(true).await.wait_until_missing_with("#fading", Some(700)).assert_present("#fading").await;
     waiting(true).await.wait_for_not_present("#early").await;
     waiting(true).await.wait_for_not_present_with("#early", json!({ "timeout": 700 })).await;
-    waiting(true).await.wait_for_link("/shim/elements").await;
-    waiting(true).await.wait_for_link_with("/shim/elements", Some(700)).await;
+    waiting(true).await.wait_for_link("Late link").await;
+    waiting(true).await.wait_for_link_with("Late", Some(700)).await;
     waiting(true).await.wait_for_input("late_input").await;
     waiting(true).await.wait_for_input_with("late_input", Some(700)).await;
 
@@ -37,8 +37,8 @@ async fn elements_are_waited_for(_app: Application) {
     fails!(browser.wait_until_missing_with("#early", Some(100)), "Waited 100ms for selector [#early]");
     fails!(browser.wait_for_not_present("#fading"), "");
     fails!(browser.wait_for_not_present_with("#fading", json!({ "timeout": 100 })), "");
-    fails!(browser.wait_for_link("/shim/elements"), "for selector [body a[href='/shim/elements']]");
-    fails!(browser.wait_for_link_with("/shim/elements", Some(100)), "Waited 100ms");
+    fails!(browser.wait_for_link("Late link"), "Did not see expected link [Late link] within [body].");
+    fails!(browser.wait_for_link_with("Late link", Some(100)), "Did not see expected link");
     fails!(browser.wait_for_input("late_input"), "Waited 750ms for selector");
     fails!(browser.wait_for_input_with("late_input", Some(100)), "Waited 100ms for selector");
 }

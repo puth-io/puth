@@ -926,8 +926,8 @@ export class Browser {
         return this._waitFor(selector, {state: 'hidden', timeout}).then(this.self);
     }
 
-    public waitForLink(selector: string, timeout: int|null = null): Promise<Return<this>> {
-        return this.assertSeeLink(selector, 'a', {timeout});
+    public waitForLink(link: string, timeout: int|null = null): Promise<Return<this>> {
+        return this.assertSeeLink(link, 'a', {timeout});
     }
 
     public waitForInput(selector: string, timeout: int|null = null): Promise<this> {
@@ -1332,16 +1332,39 @@ export class Browser {
         ).then(this.selfWithAsserts());
     }
 
-    // Assert that the given link is present on the page
-    public assertSeeLink(link: string, selector: string = 'a', options: {} = {}): Promise<Return<this>> {
-        link = link.replace("'", "\\'");
-        return this.assertVisible(`${selector}[href='${link}']`, options);
+    // As in Dusk, a link is seen when an element of the selector contains the text and is displayed.
+    private seeLink(link: string, selector: string, options: { timeout?: int|null }, seen: boolean, message: string) {
+        const prefix = this.options.resolver.prefix;
+        message = prefix ? `${message} within [${prefix}].` : `${message}.`;
+
+        return this.site
+            .waitForFunction(
+                (selector, text, seen) => seen === [...document.querySelectorAll(selector)].some(
+                    (element) => (element.textContent ?? '').includes(text) && element.getClientRects().length > 0,
+                ),
+                { timeout: this.resolveTimeout(options?.timeout) },
+                this.resolver(selector),
+                link,
+                seen,
+            )
+            .catch((error) => {
+                if (error instanceof TimeoutError) {
+                    throw new ExpectationFailed(message);
+                }
+                throw error;
+            })
+            .then(() => expects(true, isEqualTo, true, message))
+            .then(this.selfWithAsserts());
     }
 
-    // Assert that the given link is not present on the page
+    // Assert that a link with the given text is displayed on the page
+    public assertSeeLink(link: string, selector: string = 'a', options: {} = {}): Promise<Return<this>> {
+        return this.seeLink(link, selector, options, true, `Did not see expected link [${link}]`);
+    }
+
+    // Assert that no link with the given text is displayed on the page
     public assertDontSeeLink(link: string, selector: string = 'a', options: {} = {}): Promise<Return<this>> {
-        link = link.replace("'", "\\'");
-        return this.assertMissing(`${selector}[href='${link}']`, options);
+        return this.seeLink(link, selector, options, false, `Saw unexpected link [${link}]`);
     }
 
     public assertInputValue(field: any, value: string): Promise<Return<this>> {

@@ -484,14 +484,14 @@ impl Browser {
     }
 
     #[track_caller]
-    pub fn wait_for_link(&self, selector: impl Into<String>) -> Chain {
-        self.chain().wait_for_link(selector)
+    pub fn wait_for_link(&self, link: impl Into<String>) -> Chain {
+        self.chain().wait_for_link(link)
     }
 
     /// [`wait_for_link`](Self::wait_for_link) with its optional parameters.
     #[track_caller]
-    pub fn wait_for_link_with(&self, selector: impl Into<String>, timeout: Option<i64>) -> Chain {
-        self.chain().wait_for_link_with(selector, timeout)
+    pub fn wait_for_link_with(&self, link: impl Into<String>, timeout: Option<i64>) -> Chain {
+        self.chain().wait_for_link_with(link, timeout)
     }
 
     #[track_caller]
@@ -1670,14 +1670,14 @@ impl Chain {
     }
 
     #[track_caller]
-    pub fn wait_for_link(self, selector: impl Into<String>) -> Self {
-        self.step("wait_for_link", "waitForLink", vec![Value::String(selector.into())])
+    pub fn wait_for_link(self, link: impl Into<String>) -> Self {
+        self.step("wait_for_link", "waitForLink", vec![Value::String(link.into())])
     }
 
     /// [`wait_for_link`](Self::wait_for_link) with its optional parameters.
     #[track_caller]
-    pub fn wait_for_link_with(self, selector: impl Into<String>, timeout: Option<i64>) -> Self {
-        self.step("wait_for_link_with", "waitForLink", vec![Value::String(selector.into()), Value::from(timeout)])
+    pub fn wait_for_link_with(self, link: impl Into<String>, timeout: Option<i64>) -> Self {
+        self.step("wait_for_link_with", "waitForLink", vec![Value::String(link.into()), Value::from(timeout)])
     }
 
     #[track_caller]

@@ -112,7 +112,7 @@ Timeouts use milliseconds. `$browser->waitFor()` and `$browser->waitUntilMissing
 - `$browser->_waitFor(selector, options?)` internal wait helper.
 - `$browser->waitFor(selector, timeout?)` wait for visible.
 - `$browser->waitUntilMissing(selector, timeout?)` wait for hidden.
-- `$browser->waitForLink(href, timeout?)` wait for a visible link with this href.
+- `$browser->waitForLink(text, timeout?)` wait for a displayed link that contains this text.
 - `$browser->waitForInput(name, timeout?)` wait for input by name.
 - `$browser->waitForLocation(url, timeout?)` wait for URL.
 - `$browser->waitForEvent(type, target?, timeout?)` wait for DOM event.
@@ -143,7 +143,7 @@ Timeouts use milliseconds. `$browser->waitFor()` and `$browser->waitUntilMissing
 - `$browser->assertSeeAnythingIn(selector)` / `$browser->assertSeeNothingIn(selector)`.
 - `$browser->assertScript(expression, expected?)`.
 - `$browser->assertSourceHas(code)` / `$browser->assertSourceMissing(code)`.
-- `$browser->assertSeeLink(link, selector?, options?)` / `$browser->assertDontSeeLink(link, selector?, options?)`.
+- `$browser->assertSeeLink(text, selector?, options?)` / `$browser->assertDontSeeLink(text, selector?, options?)` a displayed link that contains this text.
 - `$browser->assertInputValue(field, value)` / `$browser->assertInputValueIsNot(field, value)`.
 - `$browser->assertInputPresent(field, timeout?)` / `$browser->assertInputMissing(field, timeout?)`.
 - `$browser->assertChecked(field, value?)` / `$browser->assertNotChecked(field, value?)` / `$browser->assertIndeterminate(field, value?)`.
