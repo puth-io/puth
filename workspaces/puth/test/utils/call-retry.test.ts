@@ -68,6 +68,17 @@ describe('runBrowserCall', () => {
         await expect(run(browser, 'assertion', fn)).rejects.toThrow('text is missing');
     });
 
+    it('does not report the failure of an attempt that had no time to pass', async () => {
+        const browser = browserOn({}, { timeout: 120 });
+        // Fails at once, so an attempt with little time left fails before the deadline.
+        const fn = vi.fn(async () => {
+            const left = browser.attempt!.timeout(120);
+            throw new ExpectationFailed(left < 50 ? `Waited ${left}ms` : 'text is missing');
+        });
+
+        await expect(run(browser, 'assertion', fn)).rejects.toThrow('text is missing');
+    });
+
     it.each(['read', 'action'])('does not retry a failed expectation of a %s', async (kind) => {
         const fn = vi.fn().mockRejectedValue(new ExpectationFailed('not found'));
 

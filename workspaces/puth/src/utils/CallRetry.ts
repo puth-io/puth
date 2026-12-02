@@ -134,6 +134,10 @@ export async function runBrowserCall<T>(
 
     try {
         while (true) {
+            // An attempt gets the time that is left. With next to none it can still pass, but when it fails it does
+            // so for lack of time, possibly just before the deadline.
+            const short = attempt.deadline !== undefined && attempt.deadline - Date.now() < RETRY_DELAY;
+
             try {
                 return await fn();
             } catch (error: any) {
@@ -155,7 +159,7 @@ export async function runBrowserCall<T>(
                     ));
                 }
 
-                if (expectationFailed) {
+                if (expectationFailed && ! (short && lastFailure !== undefined)) {
                     lastFailure = error;
                 }
                 attempt.retried = true;
