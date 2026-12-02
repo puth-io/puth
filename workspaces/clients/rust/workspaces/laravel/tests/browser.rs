@@ -15,7 +15,8 @@ async fn a_saved_name_is_flashed(_app: Application, browser: Browser) {
 
 #[puth::test]
 async fn every_browser_has_its_own_session(app: Application, taylor: Browser) {
-    let abigail = app.browser().await;
+    let abigail = app.browser().viewport(1024, 600).await;
+    assert_eq!(abigail.viewport().await["width"], 1024);
 
     taylor.visit("/").type_("name", "Taylor").press("Save").assert_see("Hello Taylor").await;
     abigail.visit("/").type_("name", "Abigail").press("Save").assert_see("Hello Abigail").await;

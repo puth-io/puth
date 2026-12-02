@@ -36,7 +36,7 @@ mod socket;
 pub mod test;
 
 pub use browser::{Browser, Chain};
-pub use context::{Context, CreateContext};
+pub use context::{Context, CreateBrowser, CreateContext};
 pub use error::{Error, ErrorKind, Result};
 pub use pending::{OrPanic, Pending};
 pub use puth_macros::test;

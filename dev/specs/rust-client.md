@@ -20,7 +20,7 @@ Run from the repository root:
 
 ```sh
 docker compose up --wait puth
-docker compose run --rm --no-deps rust-test            # the crate, 11 tests
+docker compose run --rm --no-deps rust-test            # the crate, 12 tests
 docker compose run --rm --no-deps rust-laravel-test    # the example: 7 browser, 4 database, 2 HTTP tests
 ```
 
@@ -47,6 +47,11 @@ the portal test files were run (65 tests, at `6ad472a`), not the whole Node suit
   tagged `prototype/rust-portal-socket-thread`.
 - **Requests enter the application through its Axum router** (`app.clone().into_router()`), not Laravel's test
   client, so CSRF, cookies and sessions behave as in production.
+- **Browser options** go before the await: `app.browser().headless(false).viewport(1280, 720).await`, the same for
+  `puth::test::browser()` and `context.create_browser()`. `.option(key, value)` sets any other launch option.
+  Browsers taken as arguments use the defaults of the server (an 800x600 viewport, not the 1280x720 of the PHP
+  client). The options of the shim, like `timeout`, have no builder method yet; `Context::create_browser_with`
+  takes them.
 - **Optional parameters**: the plain method takes the required ones, a generated `<name>_with` takes all.
 - **Keywords**: `type_`, `move_`, and `clone_browser` for `clone`.
 - **Generated types** (built as planned, not yet reviewed by Sebastian): `string` is `impl Into<String>`, `int` is
@@ -70,12 +75,8 @@ the portal test files were run (65 tests, at `6ad472a`), not the whole Node suit
 
 ## Next steps
 
-### 1. Browser options and login
+### 1. Login
 
-- `puth::test::browser()` and `app.browser()` return a `Pending<Browser>` today. Make them a builder that is
-  awaited: `app.browser().headless(false).viewport(1280, 720).await`. Browsers taken as arguments use the defaults.
-  The PHP client passes a 1280x720 viewport and `headless`; `Context::create_browser_with` already takes both option
-  objects.
 - `login_as`: `laravel::auth::RequestUser::insert(&mut extensions, user)` is public, it is what `acting_as` calls.
   The handler in `client/src/laravel.rs` has to know which browser a request is from, since all browsers of a context
   share it. Planned: give each browser a cookie with its id (`setCookie` with the URL of the application) and keep a

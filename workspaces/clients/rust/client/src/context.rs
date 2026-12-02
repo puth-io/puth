@@ -8,6 +8,7 @@ use serde_json::{Map, Value, json};
 use crate::portal::Handler;
 use crate::socket::Socket;
 use crate::remote::{self, Representation, Resolved};
+use crate::pending::BoxFuture;
 use crate::{Browser, Error, Pending, Result};
 
 /// A test on a Puth instance. It owns the browsers the test creates and what the test recorded.
@@ -38,10 +39,12 @@ impl Context {
         }
     }
 
-    /// Starts a browser and returns its first page.
+    /// Starts a browser and returns its first page: `context.create_browser().viewport(1280, 720).await`.
     #[track_caller]
-    pub fn create_browser(&self) -> Pending<Browser> {
-        self.create_browser_with(json!({}), json!({}))
+    pub fn create_browser(&self) -> CreateBrowser {
+        let context = self.clone();
+
+        CreateBrowser::new(async move { Ok(context) }, "create_browser()", Location::caller())
     }
 
     /// Starts a browser with launch options, like `headless` and `defaultViewport`, and options for the returned
@@ -52,13 +55,15 @@ impl Context {
         let location = Location::caller();
 
         Pending::new(async move {
-            match context.call(context.representation(), "createBrowserShim", vec![options, browser_options]).await {
-                Ok(Resolved::Object(representation)) => Ok(Browser::new(context, representation)),
-                Ok(other) => Err(Error::protocol(format!("expected a browser, got {other:?}"))),
-                Err(error) => Err(error),
-            }
-            .map_err(|error| error.at("create_browser()".to_owned(), location))
+            context.start_browser(options, browser_options).await.map_err(|error| error.at("create_browser()".to_owned(), location))
         })
+    }
+
+    async fn start_browser(&self, options: Value, browser_options: Value) -> Result<Browser> {
+        match self.call(self.representation(), "createBrowserShim", vec![options, browser_options]).await? {
+            Resolved::Object(representation) => Ok(Browser::new(self.clone(), representation)),
+            other => Err(Error::protocol(format!("expected a browser, got {other:?}"))),
+        }
     }
 
     /// Closes the browsers of the context and ends its recording.
@@ -209,6 +214,60 @@ impl CreateContext {
 impl IntoFuture for CreateContext {
     type Output = Context;
     type IntoFuture = crate::OrPanic<Context>;
+
+    fn into_future(self) -> Self::IntoFuture {
+        Pending::new(self.result()).into_future()
+    }
+}
+
+/// A browser that is started once it is awaited. Awaiting panics when it can't be started;
+/// [`result`](Self::result) returns the error.
+#[must_use = "the browser is started once this is awaited"]
+pub struct CreateBrowser {
+    context: BoxFuture<Result<Context>>,
+    options: Map<String, Value>,
+    step: &'static str,
+    location: &'static Location<'static>,
+}
+
+impl CreateBrowser {
+    pub(crate) fn new(
+        context: impl Future<Output = Result<Context>> + Send + 'static,
+        step: &'static str,
+        location: &'static Location<'static>,
+    ) -> Self {
+        Self { context: Box::pin(context), options: Map::new(), step, location }
+    }
+
+    /// Whether the browser runs without a window. On by default.
+    pub fn headless(self, headless: bool) -> Self {
+        self.option("headless", headless)
+    }
+
+    /// The size of the page in pixels.
+    pub fn viewport(self, width: u32, height: u32) -> Self {
+        self.option("defaultViewport", json!({ "width": width, "height": height }))
+    }
+
+    /// Sets a launch option of the browser, as Puppeteer names it.
+    pub fn option(mut self, key: impl Into<String>, value: impl Serialize) -> Self {
+        // Values that can't be JSON are a mistake in the test, and the builder has no error to return them in.
+        let value = serde_json::to_value(value).expect("the option can't be sent as JSON");
+        self.options.insert(key.into(), value);
+        self
+    }
+
+    /// Returns the error instead of panicking.
+    pub async fn result(self) -> Result<Browser> {
+        async { self.context.await?.start_browser(Value::Object(self.options), json!({})).await }
+            .await
+            .map_err(|error| error.at(self.step.to_owned(), self.location))
+    }
+}
+
+impl IntoFuture for CreateBrowser {
+    type Output = Browser;
+    type IntoFuture = crate::OrPanic<Browser>;
 
     fn into_future(self) -> Self::IntoFuture {
         Pending::new(self.result()).into_future()
