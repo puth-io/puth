@@ -413,8 +413,9 @@ export class Browser {
             this.dispatched();
             await this.page.mouse.down();
             await this.page.mouse.up();
-            await this.page.mouse.down();
-            await this.page.mouse.up();
+            // Without the count the page gets two clicks, but no dblclick.
+            await this.page.mouse.down({ clickCount: 2 });
+            await this.page.mouse.up({ clickCount: 2 });
         }
 
         return this.self();
@@ -841,7 +842,15 @@ export class Browser {
     }
 
     public dragOffset(selector: string, x: int, y: int): Promise<this> {
-        return this.act(() => this.firstOrFail(selector), selector, element => element.drag({x, y}), { pointer: true })
+        // Puppeteer's drag takes a point of the page, not an offset, and leaves the mouse pressed.
+        return this.act(() => this.firstOrFail(selector), selector, async (element) => {
+            await element.scrollIntoView();
+            const point = await element.clickablePoint();
+            await this.page.mouse.move(point.x, point.y);
+            await this.page.mouse.down();
+            await this.page.mouse.move(point.x + x, point.y + y);
+            await this.page.mouse.up();
+        }, { pointer: true })
             .then(this.self);
     }
 
@@ -1500,8 +1509,8 @@ export class Browser {
         return this.attempt?.timeout(resolved) ?? resolved;
     }
 
-    public inputValue(field: any): string {
-        return this.resolveForTyping(field).value();
+    public inputValue(field: any): Promise<string> {
+        return this.resolveForTyping(field).then((element) => PuthStandardPlugin.its(element, 'value'));
     }
 
     public assertInputPresent(field: string, timeout: int|null = null): Promise<Return<this>> {
@@ -1758,7 +1767,6 @@ export class Browser {
             .then((element) => expects(element, isNull, undefined, `Saw unexpected element [${selector}].`))
             .then(this.selfWithAsserts());
     }
-
     public async assertPresent(selector: string, options: {} = {}): Promise<Return<this>> {
         return this._waitFor(this.resolver(selector), options).then(this.selfWithAsserts());
     }
