@@ -189,6 +189,81 @@ jobs:
             workspaces/puth/puth.cdp.log
             workspaces/puth/storage
 
+  rust:
+    name: ${{ matrix.name }}
+    needs: [ test-puth-node ]
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # The rust-version of the crate and the current release.
+          - name: rust-client | 1.85
+            dir: workspaces/clients/rust/client
+            toolchain: '1.85'
+          - name: rust-client | stable
+            dir: workspaces/clients/rust/client
+            toolchain: stable
+          # The example needs a newer Rust than the crate, for Laravel Rust.
+          - name: rust-laravel | stable
+            dir: workspaces/clients/rust/workspaces/laravel
+            toolchain: stable
+            assets: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - id: cache-npm
+        uses: actions/cache@v4
+        with:
+          key: node-${{ hashFiles('**/package-lock.json') }}
+          path: |
+            /home/runner/.npm
+            workspaces/puth/.cache
+      - name: npm install & build
+        run: |
+          npm ci
+          npm run build
+      - name: download browser
+        run: npm run ci:browser:install --workspace workspaces/puth
+      # The runner comes with rustup.
+      - name: Set up Rust ${{ matrix.toolchain }}
+        run: |
+          rustup toolchain install ${{ matrix.toolchain }} --profile minimal --no-self-update
+          rustup default ${{ matrix.toolchain }}
+      - id: cache-cargo
+        uses: actions/cache@v4
+        with:
+          key: cargo-${{ matrix.toolchain }}-${{ hashFiles(format('{0}/Cargo.lock', matrix.dir)) }}
+          path: |
+            /home/runner/.cargo/registry
+            /home/runner/.cargo/git
+            ${{ matrix.dir }}/target
+      # The Inertia pages of the example, which its tests serve from public/build.
+      - name: build assets
+        if: ${{ matrix.assets }}
+        working-directory: ${{ matrix.dir }}
+        run: |
+          npm ci
+          npm run build
+      - name: test
+        run: |
+          node dev/fixtures/server.mjs &
+          npm -w puth run ci:server &
+          timeout 10 bash -c 'until $(curl --output /dev/null --silent --fail http://127.0.0.1:7345); do printf "." && sleep 1; done'
+          cd ${{ matrix.dir }} && cargo test --locked
+      - name: Upload artifacts
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          # Artifact names must not contain "|", which the job names use.
+          name: ${{ matrix.assets && 'rust-laravel' || 'rust-client' }}-${{ matrix.toolchain }}
+          path: |
+            workspaces/puth/puth.log
+            workspaces/puth/puth.cdp.log
+            workspaces/puth/storage
+
   docker:
     needs: [ test-puth-node ]
     name: test image
