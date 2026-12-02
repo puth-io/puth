@@ -231,6 +231,7 @@ impl IntoFuture for CreateContext {
 pub struct CreateBrowser {
     context: BoxFuture<Result<Context>>,
     options: Map<String, Value>,
+    browser_options: Map<String, Value>,
     step: &'static str,
     location: &'static Location<'static>,
 }
@@ -241,7 +242,8 @@ impl CreateBrowser {
         step: &'static str,
         location: &'static Location<'static>,
     ) -> Self {
-        Self { context: Box::pin(context), options: Map::new(), step, location }.viewport(1280, 720)
+        Self { context: Box::pin(context), options: Map::new(), browser_options: Map::new(), step, location }
+            .viewport(1280, 720)
     }
 
     /// Whether the browser runs without a window. On by default.
@@ -262,9 +264,43 @@ impl CreateBrowser {
         self
     }
 
+    /// How long a call waits for what it needs, like an element or a text, in milliseconds. 3000 by default.
+    pub fn timeout(self, milliseconds: u64) -> Self {
+        self.browser_option("timeout", milliseconds)
+    }
+
+    /// What a timeout that is passed to a call, like `wait_for_with("#done", Some(5))`, is multiplied with to get
+    /// milliseconds. 1 by default; 1000 makes those timeouts seconds.
+    pub fn timeout_multiplier(self, multiplier: u64) -> Self {
+        self.browser_option("timeoutMultiplier", multiplier)
+    }
+
+    /// The selector that every selector of a call is searched in. `body` by default.
+    pub fn resolver_prefix(self, prefix: impl Into<String>) -> Self {
+        // The server replaces the resolver as a whole, so this repeats its other defaults.
+        self.browser_option("resolver", json!({ "prefix": prefix.into(), "finder": "puth", "elements": {} }))
+    }
+
+    /// Whether the window grows to the size of the page before the screenshot of a failed test. On by default.
+    pub fn fit_on_failure(self, fit: bool) -> Self {
+        self.browser_option("fitOnFailure", fit)
+    }
+
+    /// Whether a call waits until its element can be used, for example until nothing covers it. On by default.
+    pub fn actionability(self, actionability: bool) -> Self {
+        self.browser_option("actionability", actionability)
+    }
+
+    /// Sets an option of the returned [`Browser`], as the server names it.
+    pub fn browser_option(mut self, key: impl Into<String>, value: impl Serialize) -> Self {
+        let value = serde_json::to_value(value).expect("the option can't be sent as JSON");
+        self.browser_options.insert(key.into(), value);
+        self
+    }
+
     /// Returns the error instead of panicking.
     pub async fn result(self) -> Result<Browser> {
-        async { self.context.await?.start_browser(Value::Object(self.options), json!({})).await }
+        async { self.context.await?.start_browser(Value::Object(self.options), Value::Object(self.browser_options)).await }
             .await
             .map_err(|error| error.at(self.step.to_owned(), self.location))
     }
