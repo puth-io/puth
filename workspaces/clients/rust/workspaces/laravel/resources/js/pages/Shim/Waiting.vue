@@ -13,8 +13,11 @@ function start() {
     setTimeout(() => {
         late.value = true;
         window.ready = true;
-        window.dispatchEvent(new CustomEvent('ready-now'));
-        emitter.value.dispatchEvent(new CustomEvent('pinged', { bubbles: true }));
+        // The events repeat, so a test that starts to wait late still gets one.
+        setInterval(() => {
+            window.dispatchEvent(new CustomEvent('ready-now'));
+            emitter.value?.dispatchEvent(new CustomEvent('pinged', { bubbles: true }));
+        }, DELAY);
     }, DELAY);
 }
 
