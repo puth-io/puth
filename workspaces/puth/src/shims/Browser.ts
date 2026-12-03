@@ -835,8 +835,15 @@ export class Browser {
         let first = await this.actionable(() => this._waitFor(this.resolver(from)) as Promise<ElementHandle>, from, { pointer: true });
         let second = await this.actionable(() => this._waitFor(this.resolver(to)) as Promise<ElementHandle>, to, { target: false });
         this.dispatched();
-        // @ts-ignore
-        await second.drop(first);
+        // One gesture: press on the source, move to the target, release. The move takes several steps because Chrome
+        // starts the drag with the first move of the pressed mouse, and only a move after that enters the target.
+        // Released after a single move, the drag drops nothing whenever the release comes before it has started.
+        await first.hover();
+        await this.page.mouse.down();
+        await second.scrollIntoView();
+        const point = await second.clickablePoint();
+        await this.page.mouse.move(point.x, point.y, { steps: 5 });
+        await this.page.mouse.up();
 
         return this.self();
     }
