@@ -53,7 +53,12 @@ async fn home(session: Session) -> Html {
     Html::raw(format!(
         r#"<!doctype html>
 <html lang="en">
-<head><meta charset="utf-8"><title>Laravel Rust</title></head>
+<head>
+  <meta charset="utf-8">
+  <title>Laravel Rust</title>
+  <!-- The lines that are filled after the load keep their height, so that they don't move the form under a click. -->
+  <style>p {{ min-height: 1.2em; }}</style>
+</head>
 <body>
   <h1>Laravel Rust</h1>
   <p id="name">{name}</p>

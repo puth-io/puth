@@ -185,14 +185,14 @@ async fn a_browser_is_created_with_its_options(first: Browser) {
 
 #[puth::test]
 async fn a_browser_is_created_with_the_options_of_its_calls() {
-    let browser = puth::test::browser().timeout(200).timeout_multiplier(10).resolver_prefix("main").await;
+    let browser = puth::test::browser().timeout(500).timeout_multiplier(10).resolver_prefix("main").await;
     browser.set_content("<p>Outside</p><main><p>Inside</p></main>").await;
 
     assert_eq!(browser.text("p").await, "Inside");
 
     let started = std::time::Instant::now();
     browser.wait_for("#missing").result().await.unwrap_err();
-    assert!(started.elapsed() < std::time::Duration::from_secs(2), "the timeout of 200ms was not used");
+    assert!(started.elapsed() < std::time::Duration::from_secs(2), "the timeout of 500ms was not used");
 
     let error = browser.wait_for_with("#missing", Some(30)).result().await.unwrap_err();
     assert!(error.to_string().contains("300"), "{error}");
