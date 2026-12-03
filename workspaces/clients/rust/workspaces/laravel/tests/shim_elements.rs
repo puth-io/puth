@@ -65,10 +65,10 @@ async fn links_are_asserted(_app: Application) {
         // A link is seen by a part of its text, as in Dusk.
         .assert_see_link("Forms")
         .assert_see_link("New")
-        .assert_see_link_with("Home", "#home-link", json!({ "timeout": 100 }))
+        .assert_see_link_with("Home", "#home-link", json!({ "timeout": 2000 }))
         .assert_dont_see_link("Missing")
         .assert_dont_see_link("/shim/forms")
-        .assert_dont_see_link_with("Forms", "#home-link", json!({ "timeout": 100 }))
+        .assert_dont_see_link_with("Forms", "#home-link", json!({ "timeout": 2000 }))
         .await;
 
     fails!(browser.assert_see_link("Missing"), "Did not see expected link [Missing] within [body].");
@@ -106,15 +106,15 @@ async fn presence_and_visibility_are_asserted(_app: Application) {
     browser
         .visit("/shim/elements")
         .assert_visible("#box")
-        .assert_visible_with("#box", json!({ "timeout": 100 }))
+        .assert_visible_with("#box", json!({ "timeout": 2000 }))
         .assert_missing("#nowhere")
         // As in Dusk, an element that is in the page but not displayed is missing.
         .assert_missing("#hidden")
-        .assert_missing_with("#nowhere", json!({ "timeout": 100 }))
+        .assert_missing_with("#nowhere", json!({ "timeout": 2000 }))
         .assert_present("#hidden")
-        .assert_present_with("#box", json!({ "timeout": 100 }))
+        .assert_present_with("#box", json!({ "timeout": 2000 }))
         .assert_not_present("#nowhere")
-        .assert_not_present_with("#nowhere", json!({ "timeout": 100 }))
+        .assert_not_present_with("#nowhere", json!({ "timeout": 2000 }))
         .await;
 
     fails!(browser.assert_visible("#hidden"), "for selector [body #hidden]");

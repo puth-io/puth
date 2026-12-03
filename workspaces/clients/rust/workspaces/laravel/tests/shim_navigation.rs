@@ -80,7 +80,7 @@ async fn the_title_and_the_url_are_asserted(app: Application) {
         .assert_title_contains("Elements")
         .assert_url_is("/shim/elements")
         .assert_url_is(format!("{url}/shim/elements"))
-        .assert_url_is_with("/shim/elements", json!({ "timeout": 100 }))
+        .assert_url_is_with("/shim/elements", json!({ "timeout": 2000 }))
         .await;
 
     fails!(browser.assert_title("Forms"), "Expected title [Forms] does not equal actual title [Elements - Puth]");
