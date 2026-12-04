@@ -47,8 +47,7 @@
     "bin/",
     "browser/",
     "dist/",
-    "static/",
-    "LICENCE"
+    "static/"
   ],
   "scripts": {
     "benchmark": "node --expose-gc --import tsx ../../dev/benchmarks/recording.ts",
@@ -77,5 +76,5 @@
     "directory": "workspaces/puth"
   },
   "homepage": "https://puth.io",
-  "license": "SEE LICENSE IN LICENCE"
+  "license": "FSL-1.1-MIT"
 }

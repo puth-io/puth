@@ -8,6 +8,8 @@ const RETRY_DELAY = 50;
  * - assertion: runs again until it passes or its timeout ran out.
  * - read: only observes the page, so it can run again when the page changes under it.
  * - action: finds its target like a read, but never runs again once it acted on the page.
+ *
+ * Every Browser shim method that touches the page belongs in one of the lists below.
  */
 export type CallKind = 'assertion'|'read'|'action';
 
@@ -132,6 +134,10 @@ export async function runBrowserCall<T>(
 
     try {
         while (true) {
+            // An attempt gets the time that is left. With next to none it can still pass, but when it fails it does
+            // so for lack of time, possibly just before the deadline.
+            const short = attempt.deadline !== undefined && attempt.deadline - Date.now() < RETRY_DELAY;
+
             try {
                 return await fn();
             } catch (error: any) {
@@ -153,7 +159,7 @@ export async function runBrowserCall<T>(
                     ));
                 }
 
-                if (expectationFailed) {
+                if (expectationFailed && ! (short && lastFailure !== undefined)) {
                     lastFailure = error;
                 }
                 attempt.retried = true;

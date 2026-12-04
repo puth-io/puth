@@ -17,7 +17,7 @@ class MakesAssertionsTest extends PuthTestCase
     {
         $this->expectException(ExpectationFailedException::class);
         $this->browse(function (Browser $browser) {
-            $browser->setContent('<body><div></div></body>');
+            $browser->setContent('<body><div>Seen</div></body>');
             $browser->assertMissing('div');
         });
     }
@@ -25,7 +25,7 @@ class MakesAssertionsTest extends PuthTestCase
     function test_stores_source_logs()
     {
         $fileName = Browser::$storeSourceAt . '/' . $this->getCallerName() . '-0.txt';
-        $html = '<html><head></head><body><div></div></body></html>';
+        $html = '<html><head></head><body><div>Seen</div></body></html>';
         
         if (file_exists($fileName)) {
             unlink($fileName); // remove old test file outputs

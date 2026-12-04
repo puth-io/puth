@@ -36,6 +36,7 @@ import { PageClosedError, isConnectionLost, isNavigationError, isPageClosed } fr
 import { CallAttempt, browserCallKind, runBrowserCall } from './utils/CallRetry';
 import { PageStability } from './utils/PageStability';
 import { PortalHandoff } from './utils/PortalHandoff';
+import { PortalSocket } from './utils/PortalSocket';
 import { DomRecorder, type DomFrameLink, type DomRecorderPacket } from './utils/DomRecorder';
 import { pruneSnapshots } from './utils/SnapshotRetention';
 import { compress } from './utils/Compression';
@@ -93,6 +94,8 @@ type ContextCaches = {
 // Closing a page usually rejects whatever runs on it, and calls such as Browser.quit() close their own page and
 // succeed. Only calls that are still pending after this delay are settled as failed.
 const PAGE_CLOSED_SETTLE_DELAY = 1000;
+// How long a new tab is held at most until the portal is enabled on its page.
+const PORTAL_NEW_PAGE_HOLD = 2000;
 
 const DEFAULT_PORTAL_TIMEOUT = 120 * 1000;
 
@@ -267,6 +270,7 @@ class Context extends Generic {
     private async teardown(options: any): Promise<boolean> {
         this.destroying = true;
         this.portalHandoff?.end('context-destroyed');
+        this.portalSocket?.close();
 
         if (this.test.status === ContextStatus.PENDING) { // succeed test if not defined by client
             this.testSuccess();
@@ -415,6 +419,9 @@ class Context extends Generic {
         return await browserContext.pages()
             .then(async pages => {
                 let page0 = pages[0];
+                if (this.options?.supports?.portal != null && this.isPortalEnabled) {
+                    this.portalNewPages(browserContext, (await this.cdps(page0)).connection());
+                }
                 if (await this.trackPage(page0, browserContext)) {
                     this.emitter.emit('page:created', { browserContext, page: page0});
                 }
@@ -489,13 +496,20 @@ class Context extends Generic {
         });
 
         if (this.options?.supports?.portal != null && this.isPortalEnabled) {
-            let cdp: CDPSession = await this.cdps(page);
-            this.registerEventListenerOn(
-                cdp,
-                'Fetch.requestPaused',
-                event => void this.handleRequestPaused(stack, event, cdp),
-            );
-            await cdp.send('Fetch.enable');
+            // A page that was created after its browser was tracked already has the portal, see portalNewPages.
+            // @ts-ignore
+            const session = [...this.portalSessions.keys()].find(session => session.target() === page.target());
+            if (session != null) {
+                this.portalSessions.set(session, stack);
+            } else {
+                let cdp: CDPSession = await this.cdps(page);
+                this.registerEventListenerOn(
+                    cdp,
+                    'Fetch.requestPaused',
+                    event => void this.handleRequestPaused(stack, event, cdp),
+                );
+                await cdp.send('Fetch.enable', { patterns: this.portalPatterns() });
+            }
         }
         
         this.registerEventListenerOn(page, 'pageerror', (error: Error) => {
@@ -678,6 +692,135 @@ class Context extends Generic {
         return stack;
     }
 
+    // The sessions that portalNewPages enabled the portal on, with the stack of their page once it is tracked.
+    private portalSessions: Map<CDPSession, CallStack|undefined> = new Map();
+
+    /**
+     * Enables the portal on the pages that are created in the browser context from now on, before they request
+     * anything. Puppeteer reports a page (`targetcreated`) some time after it exists, which is too late for one
+     * that a page opened: it requests its document right away.
+     *
+     * Chrome holds a new tab until Puppeteer resumes it, but not the page in it, and Puppeteer resumes the tab in
+     * the turn in which it learns of it. There is no hook for this, so `send` of the tab's session is wrapped: the
+     * resume waits until the portal is enabled on the page, which is attached in between.
+     *
+     * `sessionattached` comes without the target. The event of the protocol that follows it in the same turn says
+     * whether the session is a tab of this browser context; browsers are pooled, so the connection also reports the
+     * tabs of other contexts.
+     */
+    private portalNewPages(browserContext: BrowserContext, connection: any) {
+        if (connection == null) {
+            return;
+        }
+
+        // By the id of the tab's session. Resolved when the tab may be resumed.
+        const tabs = new Map<string, PromiseWithResolvers<void>>();
+        const release = (id: string) => {
+            tabs.get(id)?.resolve();
+            tabs.delete(id);
+        };
+
+        this.registerEventListenerOn(connection, 'sessionattached', (session: CDPSession) => {
+            if (this.destroying) {
+                return;
+            }
+
+            // @ts-ignore
+            const parent: CDPSession = session.parentSession();
+            if (parent === session) {
+                const hold = Promise.withResolvers<void>();
+                tabs.set(session.id(), hold);
+                // A tab without a page, or one whose page does not answer, is not held forever.
+                setTimeout(() => release(session.id()), PORTAL_NEW_PAGE_HOLD).unref();
+
+                const send = session.send.bind(session);
+                session.send = ((method: string, ...rest: any[]) => method === 'Runtime.runIfWaitingForDebugger'
+                    // @ts-ignore
+                    ? hold.promise.then(() => send(method, ...rest))
+                    // @ts-ignore
+                    : send(method, ...rest)) as typeof session.send;
+
+                return;
+            }
+            if (parent == null || ! tabs.has(parent.id())) {
+                return;
+            }
+
+            this.portalSessions.set(session, undefined);
+            this.registerEventListenerOn(
+                session,
+                'Fetch.requestPaused',
+                event => void this.handleNewPageRequestPaused(event, session),
+            );
+            session.send('Fetch.enable', { patterns: this.portalPatterns() })
+                .catch((error) => {
+                    if (! (error instanceof TargetCloseError || error instanceof ConnectionClosedError)) {
+                        this.puth.logger.error({error}, 'Could not enable the portal on a new page');
+                    }
+                })
+                .finally(() => release(parent.id()));
+        });
+        this.registerEventListenerOn(connection, 'Target.attachedToTarget', (event: Protocol.Target.AttachedToTargetEvent) => {
+            if (event.targetInfo.type !== 'tab' || event.targetInfo.browserContextId !== browserContext.id) {
+                release(event.sessionId);
+            }
+        });
+        this.registerEventListenerOn(connection, 'sessiondetached', (session: CDPSession) => {
+            release(session.id());
+            if (this.portalSessions.delete(session)) {
+                this.removeEventListenersFrom(session);
+            }
+        });
+    }
+
+    /**
+     * The first requests of a page come before the page: Puppeteer has no Page for it while its document is paused.
+     * Until the page is tracked they go to the stack of the page that opened it, which has the call that did so.
+     */
+    private async handleNewPageRequestPaused(event: Protocol.Fetch.RequestPausedEvent, cdp: CDPSession) {
+        let stack = this.portalSessions.get(cdp);
+        if (stack == null) {
+            // @ts-ignore
+            const opener = cdp.target().opener();
+            const page = opener && [...this.callStacks.keys()].find(page => page.target() === opener);
+            stack = page && this.callStacks.get(page);
+        }
+        if (stack == null) {
+            // Not opened by a page, so nothing holds its document back.
+            let page: Page|null = null;
+            try {
+                // @ts-ignore
+                page = await cdp.target().page();
+            } catch (error) {
+                // The page closed.
+            }
+            if (page == null) {
+                await cdp.send('Fetch.failRequest', { requestId: event.requestId, errorReason: 'Aborted' }).catch(() => {});
+                return;
+            }
+
+            stack = this.callStacks.get(page);
+            if (stack == null) {
+                stack = new CallStack(this, page);
+                this.callStacks.set(page, stack);
+            }
+        }
+
+        return this.handleRequestPaused(stack, event, cdp);
+    }
+
+    /**
+     * Only the requests to the application are paused. Everything else never waits for Puth.
+     */
+    private portalPatterns(): Protocol.Fetch.RequestPattern[] {
+        let prefixes = this.options?.supports?.portal?.urlPrefixes;
+        if (prefixes == null || ! Array.isArray(prefixes)) {
+            return [];
+        }
+
+        return prefixes.map((prefix: string) => ({ urlPattern: prefix.replace(/[\\*?]/g, '\\$&') + '*' }));
+    }
+
     private async handleRequestPaused(
         stack: CallStack,
         event: Protocol.Fetch.RequestPausedEvent,
@@ -858,6 +1001,30 @@ class Context extends Generic {
         let session = await page.createCDPSession();
         this.pageCDPSessions.set(page, new WeakRef<CDPSession>(session));
         return session;
+    }
+
+    public portalSocket?: PortalSocket;
+
+    /**
+     * Sends the portal requests of this context to the given connection from now on, see PortalSocket. Requests
+     * that waited for a call go there too.
+     */
+    public attachPortalSocket(peer: { send(data: string): unknown }): PortalSocket {
+        this.portalSocket?.close();
+        const socket = this.portalSocket = new PortalSocket(this, peer);
+
+        this.callStacks.forEach((stack) => {
+            stack.portal.queue.backlog.splice(0).forEach((request: PortalRequest) => socket.send(request));
+        });
+
+        return socket;
+    }
+
+    public detachPortalSocket(socket: PortalSocket) {
+        socket.close();
+        if (this.portalSocket === socket) {
+            this.portalSocket = undefined;
+        }
     }
 
     public portalHandoff?: PortalHandoff;
@@ -1235,7 +1402,8 @@ class Context extends Generic {
 
         // Where the page's DOM stands when the command starts. The GUI shows it as the command's Before, and as the
         // After of the command before it. The flush is a round trip to the page, so it also receives a navigation the
-        // last action announced, and page stability doesn't need one of its own.
+        // last action announced, and page stability doesn't need one of its own. Every command waits for it, so it
+        // must not get slower.
         let before = await recorder?.flush();
         if (before !== undefined) {
             stability?.flushed();

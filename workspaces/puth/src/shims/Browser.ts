@@ -413,8 +413,9 @@ export class Browser {
             this.dispatched();
             await this.page.mouse.down();
             await this.page.mouse.up();
-            await this.page.mouse.down();
-            await this.page.mouse.up();
+            // Without the count the page gets two clicks, but no dblclick.
+            await this.page.mouse.down({ clickCount: 2 });
+            await this.page.mouse.up({ clickCount: 2 });
         }
 
         return this.self();
@@ -574,7 +575,9 @@ export class Browser {
             .finally(() => void handle.dispose().catch(() => {})));
     }
 
-    // Waits on the server, so the portal keeps answering the requests of the page meanwhile.
+    /**
+     * Waits on the server, so the portal keeps answering the requests of the page meanwhile.
+     */
     public pause(milliseconds: int): Promise<this> {
         return new Promise(resolve => setTimeout(resolve, milliseconds)).then(this.self);
     }
@@ -832,14 +835,29 @@ export class Browser {
         let first = await this.actionable(() => this._waitFor(this.resolver(from)) as Promise<ElementHandle>, from, { pointer: true });
         let second = await this.actionable(() => this._waitFor(this.resolver(to)) as Promise<ElementHandle>, to, { target: false });
         this.dispatched();
-        // @ts-ignore
-        await second.drop(first);
+        // One gesture: press on the source, move to the target, release. The move takes several steps because Chrome
+        // starts the drag with the first move of the pressed mouse, and only a move after that enters the target.
+        // Released after a single move, the drag drops nothing whenever the release comes before it has started.
+        await first.hover();
+        await this.page.mouse.down();
+        await second.scrollIntoView();
+        const point = await second.clickablePoint();
+        await this.page.mouse.move(point.x, point.y, { steps: 5 });
+        await this.page.mouse.up();
 
         return this.self();
     }
 
     public dragOffset(selector: string, x: int, y: int): Promise<this> {
-        return this.act(() => this.firstOrFail(selector), selector, element => element.drag({x, y}), { pointer: true })
+        // Puppeteer's drag takes a point of the page, not an offset, and leaves the mouse pressed.
+        return this.act(() => this.firstOrFail(selector), selector, async (element) => {
+            await element.scrollIntoView();
+            const point = await element.clickablePoint();
+            await this.page.mouse.move(point.x, point.y);
+            await this.page.mouse.down();
+            await this.page.mouse.move(point.x + x, point.y + y);
+            await this.page.mouse.up();
+        }, { pointer: true })
             .then(this.self);
     }
 
@@ -915,8 +933,8 @@ export class Browser {
         return this._waitFor(selector, {state: 'hidden', timeout}).then(this.self);
     }
 
-    public waitForLink(selector: string, timeout: int|null = null): Promise<Return<this>> {
-        return this.assertSeeLink(selector, 'a', {timeout});
+    public waitForLink(link: string, timeout: int|null = null): Promise<Return<this>> {
+        return this.assertSeeLink(link, 'a', {timeout});
     }
 
     public waitForInput(selector: string, timeout: int|null = null): Promise<this> {
@@ -1029,9 +1047,10 @@ export class Browser {
         return this._waitForTextIn(selector, text, { timeout: timeout, ignoreCase, missing: true });
     }
 
-    public waitUntil(pageFunction, args: any[] = [], message: string|null = null, options: {} = {}) {
+    public waitUntil(pageFunction, args: any[] = [], message: string|null = null, options: { timeout?: int|null } = {}) {
+        // The timeout is in the unit of the client like that of every other wait, seconds for PHP.
         return this.site
-            .waitForFunction(pageFunction, options, ...args)
+            .waitForFunction(pageFunction, { ...options, timeout: this.resolveTimeout(options?.timeout) }, ...args)
             .catch((error) => {
                 if (error instanceof TimeoutError) {
                     throw new ExpectationFailed(message ?? `Failed to wait for function to be truthy.`);
@@ -1321,16 +1340,39 @@ export class Browser {
         ).then(this.selfWithAsserts());
     }
 
-    // Assert that the given link is present on the page
-    public assertSeeLink(link: string, selector: string = 'a', options: {} = {}): Promise<Return<this>> {
-        link = link.replace("'", "\\'");
-        return this.assertVisible(`${selector}[href='${link}']`, options);
+    // As in Dusk, a link is seen when an element of the selector contains the text and is displayed.
+    private seeLink(link: string, selector: string, options: { timeout?: int|null }, seen: boolean, message: string) {
+        const prefix = this.options.resolver.prefix;
+        message = prefix ? `${message} within [${prefix}].` : `${message}.`;
+
+        return this.site
+            .waitForFunction(
+                (selector, text, seen) => seen === [...document.querySelectorAll(selector)].some(
+                    (element) => (element.textContent ?? '').includes(text) && element.getClientRects().length > 0,
+                ),
+                { timeout: this.resolveTimeout(options?.timeout) },
+                this.resolver(selector),
+                link,
+                seen,
+            )
+            .catch((error) => {
+                if (error instanceof TimeoutError) {
+                    throw new ExpectationFailed(message);
+                }
+                throw error;
+            })
+            .then(() => expects(true, isEqualTo, true, message))
+            .then(this.selfWithAsserts());
     }
 
-    // Assert that the given link is not present on the page
+    // Assert that a link with the given text is displayed on the page
+    public assertSeeLink(link: string, selector: string = 'a', options: {} = {}): Promise<Return<this>> {
+        return this.seeLink(link, selector, options, true, `Did not see expected link [${link}]`);
+    }
+
+    // Assert that no link with the given text is displayed on the page
     public assertDontSeeLink(link: string, selector: string = 'a', options: {} = {}): Promise<Return<this>> {
-        link = link.replace("'", "\\'");
-        return this.assertMissing(`${selector}[href='${link}']`, options);
+        return this.seeLink(link, selector, options, false, `Saw unexpected link [${link}]`);
     }
 
     public assertInputValue(field: any, value: string): Promise<Return<this>> {
@@ -1498,8 +1540,8 @@ export class Browser {
         return this.attempt?.timeout(resolved) ?? resolved;
     }
 
-    public inputValue(field: any): string {
-        return this.resolveForTyping(field).value();
+    public inputValue(field: any): Promise<string> {
+        return this.resolveForTyping(field).then((element) => PuthStandardPlugin.its(element, 'value'));
     }
 
     public assertInputPresent(field: string, timeout: int|null = null): Promise<Return<this>> {
@@ -1752,8 +1794,16 @@ export class Browser {
     }
 
     public async assertMissing(selector: string, options: {} = {}): Promise<Return<this>> {
+        // As in Dusk, an element that is in the page but not displayed is missing. Waiting for a hidden element
+        // resolves with it then, and with null when it is not in the page.
         return this._waitFor(this.resolver(selector), { ...options, state: 'hidden' })
-            .then((element) => expects(element, isNull, undefined, `Saw unexpected element [${selector}].`))
+            .catch((error) => {
+                if (error instanceof ExpectationFailed) {
+                    throw new ExpectationFailed(`Saw unexpected element [${selector}].`);
+                }
+                throw error;
+            })
+            .then(() => expects(null, isNull, undefined, `Saw unexpected element [${selector}].`))
             .then(this.selfWithAsserts());
     }
 

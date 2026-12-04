@@ -403,12 +403,12 @@ public class Browser extends RemoteObject {
         return (Browser) this.callFunc("waitUntilMissing", new Object[]{selector, timeout});
     }
 
-    public Browser waitForLink(String selector) {
-        return this.waitForLink(selector, null);
+    public Browser waitForLink(String link) {
+        return this.waitForLink(link, null);
     }
 
-    public Browser waitForLink(String selector, Object timeout) {
-        return (Browser) this.callFunc("waitForLink", new Object[]{selector, timeout});
+    public Browser waitForLink(String link, Object timeout) {
+        return (Browser) this.callFunc("waitForLink", new Object[]{link, timeout});
     }
 
     public Browser waitForInput(String selector) {

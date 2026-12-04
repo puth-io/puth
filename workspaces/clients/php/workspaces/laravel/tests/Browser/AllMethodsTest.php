@@ -187,8 +187,8 @@ HTML;
                 ->assertScript('1+1', 2)
                 ->assertSourceHas('<title>Assertions | Puth</title>')
                 ->assertSourceMissing('<div>__not in dom__</div>')
-                ->assertSeeLink(config('puth.alt'))
-                ->assertDontSeeLink('https://notalink.io')
+                ->assertSeeLink('Alternate origin')
+                ->assertDontSeeLink('Not a link')
                 ->assertVisible('.navbar')
                 ->assertPresent('.navbar')
                 ->assertNotPresent('#not-existing-element')
@@ -253,7 +253,8 @@ HTML;
             $inverse('Did not find expected source code [<div>__not in dom__</div>]', fn() => $browser->assertSourceHas('<div>__not in dom__</div>'));
             $inverse('Found unexpected source code [<title>Assertions | Puth</title>]', fn() => $browser->assertSourceMissing('<title>Assertions | Puth</title>'));
 
-            $inverse("Waited 500ms for selector [body a[href='https://notalink.io/']]", fn() => $browser->assertSeeLink('https://notalink.io/'));
+            $inverse('Did not see expected link [Not a link] within [body].', fn() => $browser->assertSeeLink('Not a link'));
+            $inverse('Saw unexpected link [Alternate origin] within [body].', fn() => $browser->assertDontSeeLink('Alternate origin'));
             $inverse('Waited 500ms for selector [body #not-existing-element]', fn() => $browser->assertVisible('body #not-existing-element'));
         });
     }

@@ -56,6 +56,20 @@ describe('Portal failures in Chrome', () => {
 
         assert.strictEqual((await navigation).status(), 503);
     });
+
+    it('delivers a response with a status code that has no standard phrase', async () => {
+        const { stack, navigation, psuri } = await portalRequest();
+
+        await stack.handlePortalResponse({
+            psuri,
+            type: 'PortalResponse',
+            status: 419,
+            headers: { 'Content-Type': 'text/plain' },
+            body: btoa('expired'),
+        }, { resolve: vi.fn() });
+
+        assert.strictEqual((await navigation).status(), 419);
+    });
 });
 
 describe('Portal failures over HTTP', () => {

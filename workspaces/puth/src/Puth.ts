@@ -18,6 +18,7 @@ import { createRequire } from 'node:module';
 import { randomUUID } from 'node:crypto';
 import { encode } from '@msgpack/msgpack';
 import { type PortalFailure } from './utils/CallStack';
+import { type PortalSocket } from './utils/PortalSocket';
 import { DEFAULT_SNAPSHOT_RETENTION, type SnapshotRetention } from './utils/SnapshotRetention';
 
 declare global {
@@ -51,7 +52,7 @@ export type PuthOptions = {
 };
 
 // Lets clients check what an instance supports before relying on it.
-const CAPABILITIES = ['context-snapshot', 'network-events', 'context-list', 'handoff'];
+const CAPABILITIES = ['context-snapshot', 'network-events', 'context-list', 'handoff', 'portal-socket'];
 
 const NULL_BODY_STATUSES = [101, 204, 205, 304];
 
@@ -194,6 +195,11 @@ export class Puth {
         // [Middleware] CORS
         if (this.options?.cors?.enabled !== false) {
             h3.use((event) => {
+                // The headers that handleCors adds make h3 build a new response, which loses the hooks of a websocket
+                // route. Those check the origin themselves when the connection is upgraded.
+                if (event.req.headers.get('upgrade')?.toLowerCase() === 'websocket') {
+                    return;
+                }
                 if (H3.handleCors(event, cors)) {
                     return;
                 }
@@ -341,6 +347,39 @@ export class Puth {
                 },
             }),
         )
+
+        // The portal socket of a client: /portal/socket?context=<id>, see PortalSocket.
+        const portalSockets = new WeakMap<object, { context: Context, socket: PortalSocket }>();
+        const portalSocketContext = (url: string) => this.#contexts[new URL(url).searchParams.get('context') ?? ''];
+        h3.get(
+            '/portal/socket',
+            H3.defineWebSocketHandler({
+                upgrade: (req) => {
+                    // Clients are not pages, so they send no origin. A page must not answer for the application.
+                    const origin = req.headers.get('origin');
+                    if (origin != null && ! H3.isCorsOriginAllowed(origin, cors)) {
+                        return new Response('Request blocked - Origin not in CORS allowlist.', {status: 401});
+                    }
+                    if (portalSocketContext(req.url) === undefined) {
+                        return new Response('Context does not exist or was destroyed.', {status: 404});
+                    }
+                },
+                open: (peer) => {
+                    const context = portalSocketContext(peer.request.url);
+                    if (context === undefined) {
+                        return peer.close(1008, 'Context does not exist or was destroyed.');
+                    }
+                    portalSockets.set(peer, { context, socket: context.attachPortalSocket(peer) });
+                    peer.send(JSON.stringify({ type: 'ready' }));
+                },
+                message: (peer, message) => void portalSockets.get(peer)?.socket.receive(message.text())
+                    .catch(error => this.logger.error({ error }, '[PortalSocket] Could not deliver a response')),
+                close: (peer) => {
+                    const attached = portalSockets.get(peer);
+                    attached?.context.detachPortalSocket(attached.socket);
+                },
+            }),
+        );
 
         if (this.options?.staticDir !== false) {
             // GUI

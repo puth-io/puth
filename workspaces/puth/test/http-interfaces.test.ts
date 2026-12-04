@@ -1,3 +1,4 @@
+import http from 'node:http';
 import { zstdDecompressSync } from 'node:zlib';
 import { decode } from '@msgpack/msgpack';
 import { Context, RemotePuthClient } from '@puth/client';
@@ -149,5 +150,67 @@ describe('HTTP interfaces', () => {
 
         assert.deepEqual(await context.getSnapshotsByType('response'), []);
         await context.destroy({ immediately: true });
+    });
+});
+
+// The released server has CORS enabled, the servers of the other tests do not.
+describe('WebSockets of a server with CORS', () => {
+    let instance;
+    let base: string;
+
+    beforeEach(async () => {
+        instance = makePuthServer(0, '127.0.0.1', { cors: { enabled: true, allow: ['http://gui.test'] } });
+        await instance.http.ready();
+        base = instance.http.url.replace(/\/$/, '');
+    });
+
+    afterEach(() => instance.destroy());
+
+    const upgrade = (path: string, origin?: string) => new Promise<number>((resolve, reject) => {
+        const request = http.request(base + path, { headers: {
+            Connection: 'Upgrade',
+            Upgrade: 'websocket',
+            'Sec-WebSocket-Version': '13',
+            'Sec-WebSocket-Key': 'dGhlIHNhbXBsZSBub25jZQ==',
+            ...(origin ? { Origin: origin } : {}),
+        } });
+        request.on('upgrade', (response, socket) => {
+            socket.destroy();
+            resolve(response.statusCode!);
+        });
+        request.on('response', (response) => {
+            response.resume();
+            resolve(response.statusCode!);
+        });
+        request.on('error', reject);
+        request.end();
+    });
+
+    const contextId = async () => (await (await fetch(base + '/context', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: '{}',
+    })).json()).id;
+
+    it('attaches the portal socket of a client', async () => {
+        const socket = new WebSocket(`${base.replace('http', 'ws')}/portal/socket?context=${await contextId()}`);
+        const message = await new Promise<string>((resolve, reject) => {
+            socket.onmessage = (event) => resolve(String(event.data));
+            socket.onerror = () => reject(new Error('The portal socket failed.'));
+            socket.onclose = () => reject(new Error('The portal socket closed.'));
+        });
+        socket.onclose = null;
+        socket.close();
+
+        assert.deepEqual(JSON.parse(message), { type: 'ready' });
+    });
+
+    it('checks the origin when a connection is upgraded', async () => {
+        const portal = `/portal/socket?context=${await contextId()}`;
+
+        assert.strictEqual(await upgrade('/websocket', 'http://gui.test'), 101);
+        assert.strictEqual(await upgrade('/websocket', 'http://other.test'), 401);
+        assert.strictEqual(await upgrade(portal), 101);
+        assert.strictEqual(await upgrade(portal, 'http://other.test'), 401);
     });
 });

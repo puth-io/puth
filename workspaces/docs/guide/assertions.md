@@ -118,7 +118,7 @@ Use presence checks when an element's existence matters independently of its dis
 
 ## Links and cookies
 
-`$browser->assertSeeLink(href)` and `$browser->assertDontSeeLink(href)` check a link by its `href`. `$browser->clickLink(text)` uses visible link text instead.
+`$browser->assertSeeLink(text)` and `$browser->assertDontSeeLink(text)` check for a displayed link that contains the text, as in Dusk. `$browser->clickLink(text)` clicks the link whose whole text it is.
 
 For cookies, use the [cookie assertions](./cookies#check-a-cookie) documented for the selected client.
 

@@ -8,6 +8,7 @@ import {
     ProtocolError,
     TargetCloseError,
 } from 'puppeteer-core';
+import { STATUS_CODES } from 'node:http';
 import Context from '../Context';
 import { Return } from '../context/Return';
 import { Call } from './Call';
@@ -269,6 +270,8 @@ export class CallStack {
                         requestId: event.requestId,
                         body: data,
                         responseCode: status,
+                        // Chrome rejects a code it has no phrase for, like the 419 of Laravel.
+                        responsePhrase: STATUS_CODES[status] ?? 'Unknown Status',
                         responseHeaders: headers,
                     }))
                     .catch((error) => {
@@ -323,6 +326,11 @@ export class CallStack {
         // while the test waits in a handoff it answers portal requests, no matter who drives the browser
         if (this.context.portalHandoff?.active) {
             return this.context.portalHandoff.enqueue(request, this);
+        }
+
+        // a client with a portal socket answers at any time, so nothing waits for one of its calls
+        if (this.context.portalSocket !== undefined) {
+            return this.context.portalSocket.send(request);
         }
 
         // queue active --> continue handling portal requests
@@ -512,6 +520,10 @@ export class CallStack {
      * answer keeps the queue moving, but that answer goes nowhere.
      */
     public cancelPortalRequest(psuri: string) {
+        if (this.context.portalSocket !== undefined) {
+            return this.context.portalSocket.cancel(psuri);
+        }
+
         const { queue } = this.portal;
         const cached = this.context.psuriCache.get(psuri);
 
