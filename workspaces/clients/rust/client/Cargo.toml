@@ -5,6 +5,7 @@ edition = "2024"
 rust-version = "1.85"
 description = "Browser testing with Puth"
 repository = "https://github.com/puth-io/puth"
+license = "MIT"
 publish = false
 
 [features]

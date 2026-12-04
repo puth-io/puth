@@ -28,7 +28,7 @@
     "prepublishOnly": "node ../../bin/check-dist.mjs"
   },
   "files": [
-    "dist/",
-    "LICENCE"
-  ]
+    "dist/"
+  ],
+  "license": "FSL-1.1-MIT"
 }
