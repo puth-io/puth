@@ -18,7 +18,7 @@ async fn the_page_loads(browser: Browser) {
 cargo add --dev puth
 ```
 
-The crate needs Rust 1.85 or newer.
+The crate needs Rust 1.85 or newer. The `laravel` feature needs the Rust that Laravel Rust asks for, which is newer.
 
 The tests need a running Puth instance. Start one with Docker or npm:
 

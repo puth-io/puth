@@ -6,7 +6,10 @@ rust-version = "1.85"
 description = "The #[puth::test] attribute. Use it through the puth crate."
 repository = "https://github.com/puth-io/puth"
 license = "MIT"
-publish = false
+homepage = "https://puth.io"
+readme = "README.md"
+keywords = ["testing", "browser", "e2e", "puth"]
+categories = ["development-tools::testing"]
 
 [lib]
 proc-macro = true
