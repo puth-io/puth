@@ -3,7 +3,7 @@ use laravel::model::create;
 use laravel::testing::prelude::*;
 use puth::laravel::prelude::*;
 
-// The test and the requests of its browser share one database transaction, which is never committed.
+// The test and the requests of its browser share one database, which is built in memory for the test.
 
 #[puth::test]
 async fn the_browser_sees_what_the_test_wrote(_app: Application, browser: Browser) -> laravel::Result<()> {

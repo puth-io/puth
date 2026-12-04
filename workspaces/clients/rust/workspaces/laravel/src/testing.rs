@@ -7,9 +7,6 @@ pub fn create() -> Application {
 }
 
 pub fn configure() -> ApplicationBuilder {
-    // The database is a file outside of the checkout. Every test borrows a copy of it.
-    let database = std::env::temp_dir().join("puth-laravel-example.sqlite");
-
     crate::configure()
         .for_testing(env!("CARGO_MANIFEST_DIR"))
         .with_envs([
@@ -19,6 +16,9 @@ pub fn configure() -> ApplicationBuilder {
             ("DB_CONNECTION", "sqlite"),
             ("SESSION_DRIVER", "database"),
         ])
-        .with_env("DATABASE_URL", format!("sqlite://{}?mode=rwc", database.display()))
+        // Every test builds a database of its own in memory. A file would be shared: Laravel lends its copies to one
+        // test after another, and a test that takes a copy while the connection of the last one is still closing
+        // fails to boot with "database is locked".
+        .with_env("DATABASE_URL", "sqlite::memory:")
         .refresh_database()
 }
