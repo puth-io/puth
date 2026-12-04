@@ -54,7 +54,7 @@
     "vite": "^8.3.8"
   },
   "files": [
-    "dist/",
-    "LICENCE"
-  ]
+    "dist/"
+  ],
+  "license": "FSL-1.1-MIT"
 }

@@ -5,6 +5,7 @@ edition = "2024"
 rust-version = "1.85"
 description = "The #[puth::test] attribute. Use it through the puth crate."
 repository = "https://github.com/puth-io/puth"
+license = "MIT"
 publish = false
 
 [lib]

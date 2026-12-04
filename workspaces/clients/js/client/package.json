@@ -28,7 +28,7 @@
     "prepublishOnly": "node ../../../../bin/check-dist.mjs"
   },
   "files": [
-    "dist/",
-    "LICENCE"
-  ]
+    "dist/"
+  ],
+  "license": "MIT"
 }
