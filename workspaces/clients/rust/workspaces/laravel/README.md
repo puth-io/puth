@@ -12,7 +12,7 @@ application.
 | --- | --- |
 | `tests/browser.rs` | Pages, forms and sessions in a browser |
 | `tests/database.rs` | The test and its browser sharing one database |
-| `tests/login.rs` | `login_as` and `logout`, with several browsers |
+| `tests/login.rs` | `acting_as` and `guest`, with several browsers |
 | `tests/validation.rs` | Validation errors in the browser |
 | `tests/http.rs` | Tests without a browser |
 | `tests/shim_*.rs` | Every browser method, once passing and once failing |

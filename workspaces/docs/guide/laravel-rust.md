@@ -120,9 +120,9 @@ async fn every_browser_has_its_own_session(app: Application, ada: Browser) {
 }
 ```
 
-## Log in as a user
+## Act as a user
 
-`browser.login_as(&user)` makes the requests of a browser those of a user, without the login form. It is what `acting_as` is for a request of a test, and needs nothing in the application:
+`browser.acting_as(&user)` makes the requests of a browser those of a user, without the login form. It is what `acting_as` is for a request of a test, and needs nothing in the application:
 
 ```rust
 use app::models::User;
@@ -134,21 +134,21 @@ use puth::laravel::prelude::*;
 async fn the_dashboard_greets_the_user(_app: Application, browser: Browser) -> laravel::Result<()> {
     let user = create!(User { name: "Ada", email: "ada@example.com", password: "password" }).await?;
 
-    browser.login_as(&user).visit("/dashboard").assert_see("Dashboard of Ada").await;
+    browser.acting_as(&user).visit("/dashboard").assert_see("Dashboard of Ada").await;
 
     Ok(())
 }
 ```
 
-`login_as` is part of a chain, so one chain can change the user, and every browser has its own:
+`acting_as` is part of a chain, so one chain can change the user, and every browser has its own:
 
 ```rust
-first.login_as(&ada).visit("/dashboard").assert_see("Dashboard of Ada").await;
-second.login_as(&grace).visit("/dashboard").assert_see("Dashboard of Grace").await;
+first.acting_as(&ada).visit("/dashboard").assert_see("Dashboard of Ada").await;
+second.acting_as(&grace).visit("/dashboard").assert_see("Dashboard of Grace").await;
 ```
 
-This is not a login in the session, so the logout of the application does not end it. `browser.logout()` does, and leaves a login in the session of the browser as it is.
+This is not a login in the session, so the logout of the application does not end it. `browser.guest()` does, and leaves a login in the session of the browser as it is.
 
 ## Example application
 
-[`workspaces/clients/rust/workspaces/laravel`](https://github.com/puth-io/puth/tree/master/workspaces/clients/rust/workspaces/laravel) in the Puth repository is a Laravel Rust application with Inertia and Vue. Its tests cover pages, forms and sessions, the shared database, `login_as` with several browsers, validation errors, and every browser method once passing and once failing. Use it as a starting point or to check your setup.
+[`workspaces/clients/rust/workspaces/laravel`](https://github.com/puth-io/puth/tree/master/workspaces/clients/rust/workspaces/laravel) in the Puth repository is a Laravel Rust application with Inertia and Vue. Its tests cover pages, forms and sessions, the shared database, `acting_as` with several browsers, validation errors, and every browser method once passing and once failing. Use it as a starting point or to check your setup.

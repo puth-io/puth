@@ -227,7 +227,7 @@ This reference documents the Node.js client's Browser. Every call returns a prom
 
 <SdkContent sdk="rust">
 
-This reference documents the Rust client's Browser. Calls build a chain that runs in order once it is awaited and stops at the first step that fails; awaiting panics with that step, and `.result()` returns the error instead. A call that returns a value ends the chain, like `browser.visit(url).title().await`. The [Laravel Rust integration](/guide/laravel-rust) adds `browser.login_as(&user)` and `browser.logout()`.
+This reference documents the Rust client's Browser. Calls build a chain that runs in order once it is awaited and stops at the first step that fails; awaiting panics with that step, and `.result()` returns the error instead. A call that returns a value ends the chain, like `browser.visit(url).title().await`. The [Laravel Rust integration](/guide/laravel-rust) adds `browser.acting_as(&user)` and `browser.guest()`.
 
 </SdkContent>
 

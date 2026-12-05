@@ -133,20 +133,20 @@ async fn a_note_is_added(app: Application, browser: Browser) {
 Paths like `/notes` are resolved against the `APP_URL` of the application. Such a test is a `#[laravel::test]`, and
 arguments of `#[puth::test]` are passed on to it. `app.browser()` starts another browser.
 
-`login_as` makes the requests of a browser those of a user, without the login form:
+`acting_as` makes the requests of a browser those of a user, without the login form:
 
 ```rust
 #[puth::test]
 async fn the_dashboard_greets_the_user(_app: Application, browser: Browser) -> laravel::Result<()> {
     let user = create!(User { name: "Ada", email: "ada@example.com", password: "password" }).await?;
 
-    browser.login_as(&user).visit("/dashboard").assert_see("Dashboard of Ada").await;
+    browser.acting_as(&user).visit("/dashboard").assert_see("Dashboard of Ada").await;
 
     Ok(())
 }
 ```
 
-This is not a login in the session, so the logout of the application does not end it. `browser.logout()` does.
+This is not a login in the session, so the logout of the application does not end it. `browser.guest()` does.
 
 The [example application](https://github.com/puth-io/puth/tree/master/workspaces/clients/rust/workspaces/laravel) has
 tests for the database, logins, validation and Inertia pages.

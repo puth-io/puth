@@ -11,8 +11,8 @@
 //! }
 //! ```
 //!
-//! `browser.login_as(&user)` makes the requests of a browser those of the user, as `acting_as` does for a request
-//! of a test. It needs nothing in the application.
+//! `browser.acting_as(&user)` makes the requests of a browser those of the user, as `acting_as` does for a request
+//! of a test, and `browser.guest()` those of nobody again. It needs nothing in the application.
 
 use std::collections::HashMap;
 use std::net::{Ipv4Addr, SocketAddr};
@@ -31,7 +31,7 @@ use crate::test::Test;
 use crate::{Browser, Chain, CreateBrowser, ErrorKind};
 
 pub mod prelude {
-    pub use super::{BrowserExt, LoginAs};
+    pub use super::{BrowserExt, ActingAs};
     pub use crate::Browser;
 }
 
@@ -53,46 +53,48 @@ impl BrowserExt for Application {
     }
 }
 
-/// Logs a browser in without the login form of the application: `browser.login_as(&user).visit("/dashboard")`.
-pub trait LoginAs {
+/// Makes a browser a user without the login form of the application:
+/// `browser.acting_as(&user).visit("/dashboard")`.
+pub trait ActingAs {
     /// Makes the requests of the browser those of the user, like `acting_as` does for a request of a test.
     ///
     /// This is not a login in the session, so the logout of the application does not end it.
-    /// [`logout`](Self::logout) does.
+    /// [`guest`](Self::guest) does.
     ///
     /// # Panics
     ///
     /// Panics for a browser that is not answered by an `Application`.
     #[track_caller]
-    fn login_as<U: Authenticatable>(self, user: &U) -> Chain;
+    fn acting_as<U: Authenticatable>(self, user: &U) -> Chain;
 
-    /// Ends what [`login_as`](Self::login_as) started. A login in the session of the browser stays.
+    /// Makes the requests of the browser those of nobody again, which ends what [`acting_as`](Self::acting_as)
+    /// started. A login in the session of the browser stays.
     #[track_caller]
-    fn logout(self) -> Chain;
+    fn guest(self) -> Chain;
 }
 
-impl LoginAs for &Browser {
+impl ActingAs for &Browser {
     #[track_caller]
-    fn login_as<U: Authenticatable>(self, user: &U) -> Chain {
-        self.chain().login_as(user)
+    fn acting_as<U: Authenticatable>(self, user: &U) -> Chain {
+        self.chain().acting_as(user)
     }
 
     #[track_caller]
-    fn logout(self) -> Chain {
-        LoginAs::logout(self.chain())
+    fn guest(self) -> Chain {
+        ActingAs::guest(self.chain())
     }
 }
 
-impl LoginAs for Chain {
+impl ActingAs for Chain {
     #[track_caller]
-    fn login_as<U: Authenticatable>(self, user: &U) -> Chain {
-        let (logins, names_browsers) = application(&self, "login_as");
+    fn acting_as<U: Authenticatable>(self, user: &U) -> Chain {
+        let (logins, names_browsers) = application(&self, "acting_as");
         let (browser, user) = (self.browser_id().to_owned(), user.clone());
 
-        self.local("login_as", move || {
+        self.local("acting_as", move || {
             if !names_browsers {
                 return Err(ErrorKind::Portal(
-                    "login_as needs a Puth instance with the portal-browser-id capability, which tells the test which \
+                    "acting_as needs a Puth instance with the portal-browser-id capability, which tells the test which \
                      browser sent a request"
                         .to_owned(),
                 )
@@ -105,11 +107,11 @@ impl LoginAs for Chain {
     }
 
     #[track_caller]
-    fn logout(self) -> Chain {
-        let (logins, _) = application(&self, "logout");
+    fn guest(self) -> Chain {
+        let (logins, _) = application(&self, "guest");
         let browser = self.browser_id().to_owned();
 
-        self.local("logout", move || {
+        self.local("guest", move || {
             logins.remove(&browser);
 
             Ok(())

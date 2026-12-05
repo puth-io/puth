@@ -127,7 +127,7 @@ The instance names the browser of every portal request with the id of that brows
 
 <SdkContent sdk="rust laravel-rust">
 
-A handler finds the id as the `puth::portal::BrowserId` extension of the request, and it equals `browser.id()`. The Laravel Rust integration keeps the user of `login_as` by it.
+A handler finds the id as the `puth::portal::BrowserId` extension of the request, and it equals `browser.id()`. The Laravel Rust integration keeps the user of `acting_as` by it.
 
 </SdkContent>
 
