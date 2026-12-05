@@ -1,7 +1,7 @@
 ---
 title: Context
 description: Context lifecycle and server helpers.
-sdks: [java, js, rust]
+sdks: [java, js, rust, go]
 ---
 
 # Context
@@ -38,9 +38,15 @@ Create it with `await Context.create(serverUrl, options)`.
 
 </SdkContent>
 
+<SdkContent sdk="go">
+
+The Go client has no `Context`. The first `puth.NewBrowser(t)` of a test creates its context, and a cleanup of the test marks it as failed when the test failed and destroys it; see [Browsers](/guide/go#browsers). The calls on this page are not available in Go yet.
+
+</SdkContent>
+
 ## Browser lifecycle
 
-- <SdkCall php="$context-&gt;createBrowserShim(options?, shimOptions?)" laravel="$context-&gt;createBrowserShim(options?, shimOptions?)" rust="context.create_browser_with(options, browser_options)" /> creates a Browser shim around a page in a new browser context. The first argument configures browser creation; the second configures shim options such as timeouts.
+- <SdkCall php="$context-&gt;createBrowserShim(options?, shimOptions?)" laravel="$context-&gt;createBrowserShim(options?, shimOptions?)" rust="context.create_browser_with(options, browser_options)" go="puth.NewBrowser(t, options...)" /> creates a Browser shim around a page in a new browser context. The first argument configures browser creation; the second configures shim options such as timeouts.
 - <SdkCall php="$context-&gt;destroy(options?)" laravel="$context-&gt;destroy(options?)" rust="context.destroy()" /> tear down the context (supports delayed destroy).
 
 ## Test status

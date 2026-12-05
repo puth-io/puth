@@ -1,7 +1,7 @@
 ---
 title: Browser basics
 description: Navigate pages, inspect the current URL and work with frames.
-sdks: [java, js, rust]
+sdks: [java, js, rust, go]
 ---
 
 # Browser basics
@@ -38,6 +38,12 @@ Examples use the `browser` argument of a `#[puth::test]`. Calls build a chain th
 
 </SdkContent>
 
+<SdkContent sdk="go">
+
+Examples use a `browser` from `puth.NewBrowser(t)`. Every call runs when it is called and returns the browser, like `browser.Visit(url).AssertSee("Welcome")`. See [Go client](./go) for method names, optional parameters and failures.
+
+</SdkContent>
+
 ## Navigate a page
 
 ```php
@@ -65,6 +71,13 @@ browser
     .wait_for_location("/settings")
     .assert_title_contains("Settings")
     .await;
+```
+```go
+browser.
+	Visit("https://app.test").
+	ClickLink("Settings").
+	WaitForLocation("/settings").
+	AssertTitleContains("Settings")
 ```
 
 `$browser->refresh()` reloads the current page. `$browser->back()` and `$browser->forward()` navigate its history. Use `$browser->blank()` to load `about:blank`, or `$browser->setContent(html)` to replace the current document with HTML supplied by your test.
@@ -108,6 +121,9 @@ await browser.resize(390, 844)
 ```
 ```rust
 browser.resize(390, 844).visit("https://app.test").assert_visible("#mobile-menu").await;
+```
+```go
+browser.Resize(390, 844).Visit("https://app.test").AssertVisible("#mobile-menu")
 ```
 
 `$browser->viewport()` reads the current viewport. `$browser->maximize()`, `$browser->bounds()`, `$browser->setBounds()` and `$browser->move()` control the browser window. These helpers operate on pages, not iframe-scoped browsers.
@@ -175,6 +191,18 @@ browser.assert_see("Order").await;
 
 </SdkContent>
 
+<SdkContent sdk="go">
+
+`browser.WithinIframe()` returns a separate Browser scoped to the iframe. Keep the outer Browser to continue on the page:
+
+```go
+frame := browser.WithinIframe("#checkout-frame")
+frame.Click("#pay")
+browser.AssertSee("Order")
+```
+
+</SdkContent>
+
 ## Evaluate JavaScript
 
 Use `$browser->evaluate()` to read state that is not exposed through an existing helper. Code runs in the browser page:
@@ -191,6 +219,9 @@ const count = await browser.evaluate('document.querySelectorAll(".item").length'
 ```rust
 let count = browser.evaluate("document.querySelectorAll(\".item\").length").await;
 ```
+```go
+count := browser.Evaluate(`document.querySelectorAll(".item").length`)
+```
 
 The source of a function is called with the arguments, like in Puppeteer:
 
@@ -205,6 +236,9 @@ const sum = await browser.evaluate('(a, b) => a + b', [1, 2]);
 ```
 ```rust
 let sum = browser.evaluate_with("(a, b) => a + b", [1, 2]).await;
+```
+```go
+sum := browser.EvaluateWith("(a, b) => a + b", []int{1, 2})
 ```
 
 ## Browser lifecycle
@@ -239,4 +273,10 @@ Call `await browser.quit()` to close its browser context, and `await context.des
 
 </SdkContent>
 
-<SdkCall php="$browser-&gt;clone(site?, options?)" laravel="$browser-&gt;clone(site?, options?)" rust="browser.clone_browser()" /> creates another wrapper around the same page or a supplied page/frame. It copies timeout settings; it does not open a new page or copy custom resolver settings.
+<SdkContent sdk="go">
+
+The browsers of a test are closed and their context ends when the test ends, also when it failed. There is nothing to call.
+
+</SdkContent>
+
+<SdkCall php="$browser-&gt;clone(site?, options?)" laravel="$browser-&gt;clone(site?, options?)" rust="browser.clone_browser()" go="browser.Clone()" /> creates another wrapper around the same page or a supplied page/frame. It copies timeout settings; it does not open a new page or copy custom resolver settings.

@@ -1,7 +1,7 @@
 ---
 title: Screenshots and debugging
 description: Save screenshots and inspect recorded test failures.
-sdks: [java, js, rust]
+sdks: [java, js, rust, go]
 ---
 
 # Screenshots and debugging
@@ -76,6 +76,21 @@ The client does not assign a filename or save screenshots automatically.
 
 </SdkContent>
 
+<SdkContent sdk="go">
+
+`browser.Screenshot()` returns the image as bytes. Save it yourself:
+
+```go
+image := browser.ScreenshotWith(map[string]any{"fullPage": true})
+if err := os.WriteFile("checkout.png", image, 0o644); err != nil {
+	t.Fatal(err)
+}
+```
+
+The client does not assign a filename or save screenshots automatically.
+
+</SdkContent>
+
 `fullPage` captures the whole scrollable page; omit it to capture the viewport. Screenshots are not supported on iframe-scoped browsers. `$browser->fitContent()` changes the viewport to fit the document, which can also change a responsive layout.
 
 ## Replay a captured test
@@ -110,6 +125,12 @@ Set `dom` to `false` to record no DOM.
 <SdkContent sdk="rust">
 
 In Rust, recording is on for every context, and these are options of a [context of your own](./rust#without-the-attribute): `Context::create(url).option("frames", true)`.
+
+</SdkContent>
+
+<SdkContent sdk="go">
+
+In Go, recording is on for every test, and `puth.Snapshot(false)` turns it off. The client cannot set the `frames` and `dom` options of a context yet.
 
 </SdkContent>
 

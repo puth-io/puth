@@ -1,14 +1,14 @@
 ---
 title: Pages and elements
 description: Page and ElementHandle methods supplied by the standard plugin.
-sdks: [java, js, rust]
+sdks: [java, js, rust, go]
 ---
 
 # Pages and elements
 
-<SdkContent sdk="java js rust">
+<SdkContent sdk="java js rust go">
 
-The Java, JavaScript and Rust clients do not expose remote Page and ElementHandle objects yet. Use the [Browser API](./browser), which covers navigation, element interaction and page data.
+The Java, JavaScript, Rust and Go clients do not expose remote Page and ElementHandle objects yet. Use the [Browser API](./browser), which covers navigation, element interaction and page data.
 
 </SdkContent>
 

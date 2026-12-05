@@ -1,5 +1,5 @@
 ---
-sdks: [java, js, rust]
+sdks: [java, js, rust, go]
 ---
 
 # CI/CD and snapshots
@@ -93,6 +93,14 @@ The client does not interpret the `CI` variable to save failures automatically.
 <SdkContent sdk="rust">
 
 The Rust client records every context, and `#[puth::test]` marks a test that panicked or returned an error as failed on the server. The client cannot ask the server to save a snapshot file yet. Run the server in debug mode in CI (`puth start --debug`): it saves the snapshot of each failed test on its own.
+
+A recorded context can also be downloaded from the running instance at `/context/<id>/snapshot`.
+
+</SdkContent>
+
+<SdkContent sdk="go">
+
+The Go client records every test, and a cleanup of the test marks it as failed on the server when it failed. The client cannot ask the server to save a snapshot file yet. Run the server in debug mode in CI (`puth start --debug`): it saves the snapshot of each failed test on its own.
 
 A recorded context can also be downloaded from the running instance at `/context/<id>/snapshot`.
 

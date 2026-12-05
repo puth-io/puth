@@ -1,4 +1,4 @@
-export const sdks = ['laravel', 'spring', 'php', 'java', 'js', 'laravel-rust', 'rust'] as const;
+export const sdks = ['laravel', 'spring', 'php', 'java', 'js', 'laravel-rust', 'rust', 'laravel-go', 'go'] as const;
 export type Sdk = typeof sdks[number];
 
 // Pages are written for Laravel and plain PHP. A page lists further variants in
@@ -25,12 +25,14 @@ export const clients: Client[] = [
   { id: 'js', label: 'JS', language: 'JavaScript', status: 'Beta', description: 'TypeScript client for any test runner.', install: 'npm install --save-dev @puth/client', run: 'npm test' },
   { id: 'laravel-rust', label: 'Laravel Rust', framework: 'Laravel', language: 'Rust', status: 'Beta', description: 'Your application answers the browser inside the test, no server needed.', install: 'cargo add --dev puth --features laravel', run: 'cargo test' },
   { id: 'rust', label: 'Rust', language: 'Rust', status: 'Beta', description: 'The puth crate with #[puth::test], for any Rust project.', install: 'cargo add --dev puth', run: 'cargo test' },
+  { id: 'laravel-go', label: 'Laravel Go', framework: 'Laravel', language: 'Go', status: 'Beta', description: 'Your application answers the browser on the goroutine of the test, no server needed.', install: 'go get go.puth.io/laravel', run: 'go test ./...' },
+  { id: 'go', label: 'Go', language: 'Go', status: 'Beta', description: 'The go.puth.io module with puth.NewBrowser(t), for any Go project.', install: 'go get go.puth.io', run: 'go test ./...' },
 ];
 
 // Languages of the client selector and the start page. Those that have the least to offer for browser tests
 // otherwise come first. Planned ones have no clients yet.
-export const languages = ['Rust', 'PHP', 'Java', 'JavaScript', 'Go'] as const;
-export const plannedLanguages = new Set<string>(['Go']);
+export const languages = ['Rust', 'Go', 'PHP', 'Java', 'JavaScript'] as const;
+export const plannedLanguages = new Set<string>();
 
 // Pages that only apply to one client. Readers see them for that client.
 export const clientPages: Record<string, Sdk> = {
@@ -41,6 +43,8 @@ export const clientPages: Record<string, Sdk> = {
   '/guide/spring-boot': 'spring',
   '/guide/laravel-rust': 'laravel-rust',
   '/guide/rust': 'rust',
+  '/guide/laravel-go': 'laravel-go',
+  '/guide/go': 'go',
 };
 export const laravelPages = new Set(Object.keys(clientPages).filter(page => clientPages[page] === 'laravel'));
 
@@ -62,6 +66,14 @@ export const clientSidebar: Partial<Record<Sdk, { text: string; link: string }[]
   ],
   rust: [
     { text: 'Rust client', link: '/guide/rust' },
+  ],
+  // The Laravel Go integration is a module on top of the Go client, so its readers get both pages.
+  'laravel-go': [
+    { text: 'Laravel Go integration', link: '/guide/laravel-go' },
+    { text: 'Go client', link: '/guide/go' },
+  ],
+  go: [
+    { text: 'Go client', link: '/guide/go' },
   ],
 };
 
@@ -86,7 +98,7 @@ export function isSdk(value: unknown): value is Sdk {
 export function isBaseClient(client: Client): boolean {
   return baseClients.has(client.id);
 }
-const baseClients = new Set<Sdk>(['php', 'java', 'js', 'rust']);
+const baseClients = new Set<Sdk>(['php', 'java', 'js', 'rust', 'go']);
 
 /** What a client is called next to its language: "Laravel" for Rust / Laravel, "Plain" for the client of the language itself. */
 export function frameworkName(client: Client): string {
@@ -97,11 +109,12 @@ export function client(sdk: Sdk): Client {
   return clients.find(c => c.id === sdk)!;
 }
 
-/** The variant shown for a client on a page that has the given variants. Spring Boot uses the Java client and Laravel Rust the Rust one. */
+/** The variant shown for a client on a page that has the given variants. Spring Boot uses the Java client, Laravel Rust the Rust one and Laravel Go the Go one. */
 export function contentSdk(sdk: Sdk, available: readonly Sdk[] = defaultContentSdks): Sdk {
   if (available.includes(sdk)) return sdk;
   if (sdk === 'spring' && available.includes('java')) return 'java';
   if (sdk === 'laravel-rust' && available.includes('rust')) return 'rust';
+  if (sdk === 'laravel-go' && available.includes('go')) return 'go';
   return 'php';
 }
 
@@ -110,11 +123,12 @@ export function hasOwnExamples(sdk: Sdk, available: readonly Sdk[] = defaultCont
 }
 
 /** The language of a client's code blocks. */
-export type CodeLanguage = 'php' | 'java' | 'ts' | 'rust';
+export type CodeLanguage = 'php' | 'java' | 'ts' | 'rust' | 'go';
 export function codeLanguage(sdk: Sdk): CodeLanguage {
   if (sdk === 'java' || sdk === 'spring') return 'java';
   if (sdk === 'js') return 'ts';
   if (sdk === 'rust' || sdk === 'laravel-rust') return 'rust';
+  if (sdk === 'go' || sdk === 'laravel-go') return 'go';
   return 'php';
 }
 
@@ -142,10 +156,22 @@ function rustCall(call: string): string {
     .join('');
 }
 
+/** Go exports a method by its capital letter, and has no single quotes for text. */
+function goCall(call: string): string {
+  return call
+    .split(/('[^']*'|"[^"]*")/)
+    .map((part, index) => {
+      if (index % 2) return `"${part.slice(1, -1)}"`;
+      return part.replace(/\.(\w)(\w*)\(/g, (_, first: string, rest: string) => `.${first.toUpperCase()}${rest}(`);
+    })
+    .join('');
+}
+
 /**
  * Writes a PHP method reference, like `$browser->_keys($selector, $keys = [])`, as the Java and JavaScript clients
  * call it: `browser.keys(selector, keys = [])`. Their methods have no underscore prefix. The Rust client has them
- * in snake case: `$browser->assertSee($text)` is `browser.assert_see(text)`.
+ * in snake case: `$browser->assertSee($text)` is `browser.assert_see(text)`, and the Go client in Pascal case:
+ * `browser.AssertSee(text)`.
  */
 export function clientCall(php: string, sdk: Sdk): string {
   const language = codeLanguage(sdk);
@@ -154,6 +180,7 @@ export function clientCall(php: string, sdk: Sdk): string {
     .replace(/\$(\w+)->_?/g, '$1.')
     .replace(/->_?/g, '.')
     .replace(/\$(\w+)/g, '$1');
+  if (language === 'go') return goCall(call);
   return language === 'rust' ? rustCall(call) : call;
 }
 

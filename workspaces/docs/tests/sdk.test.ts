@@ -7,7 +7,7 @@ const base = 'https://puth.io/guide/cookies?sdk=php';
 test('direct URLs choose the SDK; missing and unknown values default to Laravel', () => {
   assert.equal(sdkFromUrl(new URL(base)), 'php');
   assert.equal(sdkFromUrl(new URL('/guide/cookies', base)), 'laravel');
-  assert.equal(sdkFromUrl(new URL('/guide/cookies?sdk=go', base)), 'laravel');
+  assert.equal(sdkFromUrl(new URL('/guide/cookies?sdk=cobol', base)), 'laravel');
 });
 
 test('navigation preserves SDK, fragments and unrelated parameters', () => {
@@ -91,6 +91,24 @@ test('Laravel Rust shows the Rust variant of a page that has no variant for it',
   assert.equal(hasOwnExamples('laravel-rust', available), true);
 });
 
+test('Go and Laravel Go are selectable and have their own pages', () => {
+  for (const sdk of ['go', 'laravel-go'] as const) {
+    assert.equal(sdkFromUrl(new URL(`/guide/cookies?sdk=${sdk}`, base)), sdk);
+    assert.equal(codeLanguage(sdk), 'go');
+  }
+  assert.equal(pageSdk('/guide/go'), 'go');
+  assert.equal(pageSdk('/guide/laravel-go'), 'laravel-go');
+  assert.equal(sdkHref('/guide/go', 'laravel-go', base), '/guide/go?sdk=go');
+  assert.equal(contentSdk('laravel-go', pageSdks({ sdks: ['java', 'go'] })), 'go');
+  assert.equal(contentSdk('laravel-go'), 'php');
+});
+
+test('the Go client exports its methods and writes text in double quotes', () => {
+  assert.equal(clientCall('$browser->assertSeeIn(selector, text, ignoreCase?)', 'go'), 'browser.AssertSeeIn(selector, text, ignoreCase?)');
+  assert.equal(clientCall("$browser->assertPathIs('/orders/OpenOrders')", 'laravel-go'), 'browser.AssertPathIs("/orders/OpenOrders")');
+  assert.equal(clientCall('$browser->_waitUntil(pageFunction, args?)', 'go'), 'browser.WaitUntil(pageFunction, args?)');
+});
+
 test('method references are written as each client calls them', () => {
   const keys = '$browser->_keys($selector, $keys = [])';
   assert.equal(clientCall(keys, 'laravel'), keys);
@@ -115,6 +133,6 @@ test('links to remote objects are left out for the clients that have none', () =
 
 test('URLs without an SDK leave the choice to the reader', () => {
   assert.equal(sdkParam(new URL('/guide/cookies', base)), undefined);
-  assert.equal(sdkParam(new URL('/guide/cookies?sdk=go', base)), 'laravel');
+  assert.equal(sdkParam(new URL('/guide/cookies?sdk=cobol', base)), 'laravel');
   assert.equal(sdkParam(new URL('/guide/laravel-cookies', base)), 'laravel');
 });

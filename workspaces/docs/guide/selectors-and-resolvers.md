@@ -1,7 +1,7 @@
 ---
 title: Selectors and resolvers
 description: How Puth resolves selectors before querying the page.
-sdks: [java, js, rust]
+sdks: [java, js, rust, go]
 ---
 
 # Selectors and resolvers
@@ -35,6 +35,10 @@ await browser.click('@save');
 ```
 ```rust
 browser.click("@save").await;
+// resolves to: body [puth="save"]
+```
+```go
+browser.Click("@save")
 // resolves to: body [puth="save"]
 ```
 
@@ -76,6 +80,15 @@ browser
     .click("@save")
     .await;
 ```
+```go
+browser.
+	SetResolverPrefix("#app").
+	SetResolverPageElements(map[string]string{
+		"@nav":  `nav[role="navigation"]`,
+		"@save": `button[type="submit"]`,
+	}).
+	Click("@save")
+```
 
 ## Special cases
 
@@ -94,6 +107,12 @@ browser
 <SdkContent sdk="rust">
 
 The Rust client does not return elements, so of these it has `browser.resolver(selector)` only. Read from an element with `browser.text(selector)`, `browser.attribute(selector, name)` or `browser.value(selector)`.
+
+</SdkContent>
+
+<SdkContent sdk="go">
+
+The Go client does not return elements, so of these it has `browser.Resolver(selector)` only. Read from an element with `browser.Text(selector)`, `browser.Attribute(selector, name)` or `browser.Value(selector)`.
 
 </SdkContent>
 

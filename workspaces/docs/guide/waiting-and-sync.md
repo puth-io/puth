@@ -1,7 +1,7 @@
 ---
 title: Waiting and sync
 description: Timeouts and wait helpers.
-sdks: [java, js, rust]
+sdks: [java, js, rust, go]
 ---
 
 # Waiting and sync
@@ -22,6 +22,9 @@ await browser.press('Save')
 ```
 ```rust
 browser.press("Save").wait_for_text_in("#status", "Saved").await;
+```
+```go
+browser.Press("Save").WaitForTextIn("#status", "Saved")
 ```
 
 ## Automatic waiting
@@ -48,6 +51,9 @@ await browser.press('Continue').assertPathIs('/next').type('name', 'Puth');
 ```
 ```rust
 browser.press("Continue").assert_path_is("/next").type_("name", "Puth").await;
+```
+```go
+browser.Press("Continue").AssertPathIs("/next").Type("name", "Puth")
 ```
 
 `timeouts.actionSettle` additionally holds back that call for the given milliseconds after an action, `0` by default. Both timeouts are context options:
@@ -80,6 +86,12 @@ Both can also be set when the browser is started, with `puth::test::browser().ti
 
 </SdkContent>
 
+<SdkContent sdk="go">
+
+Both can also be set when the browser is started, with `puth.NewBrowser(t, puth.Timeout(5000), puth.TimeoutMultiplier(2))`. A timeout of a call is a parameter of its `With` form, like `browser.WaitForWith("#done", 10_000)`.
+
+</SdkContent>
+
 ```php
 $browser->setTimeout(5000)->setTimeoutMultiplier(2);
 ```
@@ -91,6 +103,9 @@ await browser.setTimeout(5000).setTimeoutMultiplier(2);
 ```
 ```rust
 browser.set_timeout(5000).set_timeout_multiplier(2).await;
+```
+```go
+browser.SetTimeout(5000).SetTimeoutMultiplier(2)
 ```
 
 ## Element waits
@@ -120,6 +135,9 @@ await browser.waitFor('[puth="toast"]')
 ```rust
 browser.wait_for("[puth=\"toast\"]").wait_until_missing("[puth=\"toast\"]").await;
 ```
+```go
+browser.WaitFor(`[puth="toast"]`).WaitUntilMissing(`[puth="toast"]`)
+```
 
 Use CSS selectors for `$browser->waitFor()` and `$browser->waitUntilMissing()`: these server helpers pass selectors directly to Puppeteer. Unlike `$browser->click()` and `$browser->waitForTextIn()`, they do not expand `@` shortcuts or apply the resolver prefix. Attribute and enabled/disabled waits also need CSS selectors.
 
@@ -141,6 +159,9 @@ await browser.waitForLocation('/checkout');
 ```
 ```rust
 browser.wait_for_location("/checkout").await;
+```
+```go
+browser.WaitForLocation("/checkout")
 ```
 
 ## Custom waits
@@ -180,6 +201,14 @@ browser
         json!({ "timeout": 5000 }),
     )
     .await;
+```
+```go
+browser.WaitUntilWith(
+	"() => window.__booted === true",
+	[]any{},
+	"App did not boot in time",
+	map[string]any{"timeout": 5000},
+)
 ```
 
 <SdkContent sdk="laravel">

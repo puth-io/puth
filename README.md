@@ -81,6 +81,18 @@ async fn the_page_loads(browser: Browser) {
 }
 ```
 
+### Go
+
+The `go.puth.io` module runs browser tests with `go test`. `go.puth.io/laravel` tests a
+[Laravel Go](https://laravel.com/go) application that answers the browser inside the test. See the
+[Go client](workspaces/docs/guide/go.md) and [Laravel Go integration](workspaces/docs/guide/laravel-go.md) guides.
+
+```go
+func TestThePageLoads(t *testing.T) {
+	puth.NewBrowser(t).Visit("http://localhost:8000").AssertSee("Welcome")
+}
+```
+
 ## Agents
 
 `@puth/mcp` gives Claude Code, Codex and other MCP clients isolated browser sessions for exploring applications, validating behavior, and drafting PHP and Laravel tests. See the [MCP guide](workspaces/docs/guide/mcp.md).

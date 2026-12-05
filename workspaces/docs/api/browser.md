@@ -1,7 +1,7 @@
 ---
 title: Browser
 description: Browser shim methods and client naming differences.
-sdks: [java, js, rust]
+sdks: [java, js, rust, go]
 ---
 
 # Browser
@@ -20,9 +20,15 @@ Parameters marked with `?` are optional. In Rust, pass them to the form of the m
 
 </SdkContent>
 
+<SdkContent sdk="go">
+
+Parameters marked with `?` are optional. In Go, pass them to the form of the method that ends in `With`, like `browser.WaitForWith(selector, timeout)`; see [optional parameters](/guide/go#optional-parameters). The Go client has the methods that return a value or the Browser. It leaves out those that return elements, which are `find`, `findAll`, `findOrFail`, `firstOrFail` and the `resolveFor…` helpers, and the internal helpers `_type`, `_check` and `_waitFor`.
+
+</SdkContent>
+
 ## Setup and context
 
-- <SdkCall php="$browser-&gt;clone(site?, options?)" laravel="$browser-&gt;clone(site?, options?)" rust="browser.clone_browser()" /> wrap the same or supplied target, copying timeout settings.
+- <SdkCall php="$browser-&gt;clone(site?, options?)" laravel="$browser-&gt;clone(site?, options?)" rust="browser.clone_browser()" go="browser.Clone()" /> wrap the same or supplied target, copying timeout settings.
 - `$browser->_withinIframe($selector)` returns a new Browser wrapper scoped to the iframe. The outer Browser stays unchanged.
 - `$browser->setTimeout(ms)` set base timeout.
 - `$browser->setTimeoutMultiplier(factor)` scale timeouts.
@@ -85,7 +91,7 @@ Parameters marked with `?` are optional. In Rust, pass them to the form of the m
 
 ## Typing and values
 
-- <SdkCall php="$browser-&gt;value(selector, value?)" laravel="$browser-&gt;value(selector, value?)" rust="browser.value(selector)" /> get or set value. In Rust, `browser.set_value(selector, value)` sets it.
+- <SdkCall php="$browser-&gt;value(selector, value?)" laravel="$browser-&gt;value(selector, value?)" rust="browser.value(selector)" go="browser.Value(selector)" /> get or set value. In Rust, `browser.set_value(selector, value)` sets it. In Go, `browser.SetValue(selector, value)` does.
 - `$browser->text(selector)` get text.
 - `$browser->attribute(selector, attribute)` get attribute.
 - `$browser->_type(selector, value, options?)` low-level typing helper.
@@ -222,6 +228,12 @@ This reference documents the Node.js client's Browser. Every call returns a prom
 <SdkContent sdk="rust">
 
 This reference documents the Rust client's Browser. Calls build a chain that runs in order once it is awaited and stops at the first step that fails; awaiting panics with that step, and `.result()` returns the error instead. A call that returns a value ends the chain, like `browser.visit(url).title().await`. The [Laravel Rust integration](/guide/laravel-rust) adds `browser.login_as(&user)` and `browser.logout()`.
+
+</SdkContent>
+
+<SdkContent sdk="go">
+
+This reference documents the Go client's Browser. Every call runs when it is called and returns the Browser, so calls chain; a step that fails ends the test with `t.Fatal`, and `browser.Try()` with `Err()` returns the error instead. A call that returns a value ends the chain, like `browser.Visit(url).Title()`. The [Laravel Go integration](/guide/laravel-go) lets the application of the test answer the browser.
 
 </SdkContent>
 

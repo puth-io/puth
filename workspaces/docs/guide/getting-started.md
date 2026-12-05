@@ -1,5 +1,5 @@
 ---
-sdks: [spring, java, js, rust, laravel-rust]
+sdks: [spring, java, js, rust, laravel-rust, go, laravel-go]
 ---
 
 # Getting started
@@ -171,6 +171,12 @@ Follow [Laravel Rust integration](./laravel-rust) to add the `puth` crate with i
 
 </SdkContent>
 
+<SdkContent sdk="laravel-go">
+
+Follow [Laravel Go integration](./laravel-go) to add the `go.puth.io/laravel` module, connect it in your `tests/tests.go` and run your first test with `puth.NewBrowser(t)`.
+
+</SdkContent>
+
 <SdkContent sdk="rust">
 
 Add the crate to the dev-dependencies of your project. It needs Rust 1.85 or newer:
@@ -191,6 +197,34 @@ async fn shows_puth(browser: Browser) {
 ```
 
 Run it with `cargo test`. Tests connect to `http://127.0.0.1:7345`; set `PUTH_INSTANCE_URL` to use another instance. [Rust client](./rust) describes browsers, chains and how the method names differ from the other clients.
+
+</SdkContent>
+
+<SdkContent sdk="go">
+
+Add the module to your project. It needs Go 1.25 or newer:
+
+```sh
+go get go.puth.io
+```
+
+`puth.NewBrowser(t)` starts a browser for the test and closes it when the test ends. Every call runs when it is called, and a step that fails ends the test with `t.Fatal`:
+
+```go
+package example_test
+
+import (
+	"testing"
+
+	puth "go.puth.io"
+)
+
+func TestShowsPuth(t *testing.T) {
+	puth.NewBrowser(t).Visit("https://playground.puth.dev").AssertSee("Puth")
+}
+```
+
+Run it with `go test ./...`. Tests connect to `http://127.0.0.1:7345`; set `PUTH_INSTANCE_URL` to use another instance. [Go client](./go) describes browsers, options and how the method names differ from the other clients.
 
 </SdkContent>
 

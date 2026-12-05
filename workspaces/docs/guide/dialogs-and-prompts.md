@@ -1,7 +1,7 @@
 ---
 title: Dialogs and prompts
 description: Handling alerts, confirms, and prompts.
-sdks: [java, js, rust]
+sdks: [java, js, rust, go]
 ---
 
 # Dialogs and prompts
@@ -33,6 +33,9 @@ await browser.click('#delete')
 ```rust
 browser.click("#delete").assert_dialog_opened("Are you sure?").accept_dialog().await;
 ```
+```go
+browser.Click("#delete").AssertDialogOpened("Are you sure?").AcceptDialog()
+```
 
 ## Prompt input
 
@@ -56,6 +59,9 @@ await browser.click('#rename')
 ```rust
 browser.click("#rename").accept_dialog_with(Some("New name")).await;
 ```
+```go
+browser.Click("#rename").AcceptDialogWith("New name")
+```
 
 `$browser->typeInDialog()` queues text; it does not close the prompt. Call `$browser->acceptDialog()` to submit that text, or `$browser->dismissDialog()` to cancel. The cached text is cleared after either action.
 
@@ -78,6 +84,9 @@ await browser.click('#delete')
 ```
 ```rust
 browser.click("#delete").assert_dialog_opened("Are you sure?").dismiss_dialog().await;
+```
+```go
+browser.Click("#delete").AssertDialogOpened("Are you sure?").DismissDialog()
 ```
 
 Accept or dismiss every dialog your test opens so it can continue interacting with the page.

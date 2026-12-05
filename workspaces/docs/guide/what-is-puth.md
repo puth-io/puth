@@ -1,7 +1,7 @@
 ---
 title: What is Puth?
 description: Browser testing with native clients, a realtime GUI and recorded test snapshots.
-sdks: [java, js, rust, laravel-rust]
+sdks: [java, js, rust, laravel-rust, go, laravel-go]
 ---
 
 # What is Puth?
@@ -22,7 +22,7 @@ Save failed test snapshots as CI artifacts, then drag a `.puth` file into your l
 
 ## Choose a client
 
-Use the client selector to switch this documentation between Laravel, Spring Boot, plain PHP, plain Java, Node.js, Laravel Rust and plain Rust. The selected client changes examples, method signatures and lifecycle guidance.
+Use the client selector to switch this documentation between Laravel, Spring Boot, plain PHP, plain Java, Node.js, Laravel Rust, plain Rust, Laravel Go and plain Go. The selected client changes examples, method signatures and lifecycle guidance.
 
 <SdkContent sdk="laravel">
 
@@ -54,9 +54,21 @@ The Rust client's `laravel` feature runs browser tests of a Laravel Rust applica
 
 </SdkContent>
 
+<SdkContent sdk="laravel-go">
+
+The `go.puth.io/laravel` module runs browser tests of a Laravel Go application with `go test`. The application answers the browser inside the test, so the tests need no server and share the database with the browser. Follow [Laravel Go integration](./laravel-go).
+
+</SdkContent>
+
 <SdkContent sdk="rust">
 
 The `puth` crate connects directly to the Puth server and runs with `cargo test`. `#[puth::test]` gives a test its browsers and ends them with the test. See [Rust client](./rust) for a first test.
+
+</SdkContent>
+
+<SdkContent sdk="go">
+
+The `go.puth.io` module connects directly to the Puth server and runs with `go test`. `puth.NewBrowser(t)` starts a browser for a test and ends it with the test. See [Go client](./go) for a first test.
 
 </SdkContent>
 

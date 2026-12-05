@@ -53,9 +53,16 @@ Version with `npm run version-packages`, not `changeset version` alone: it also
 writes the versions into their Cargo.toml and Cargo.lock files. The tag of
 `@puth/client-rust` publishes both crates to crates.io (`tag.yml`).
 
+The Go modules `go.puth.io` (`workspaces/clients/go`) and `go.puth.io/laravel`
+(`workspaces/clients/go/laravel`) are the private npm packages `@puth/client-go` and
+`@puth/client-go-laravel`, also a fixed group. `version-packages` writes their version
+into the `go.mod` of the integration, which requires the client at the same version;
+the `replace` next to it only counts inside this repository. Publishing them is not set
+up yet, see `dev/specs/go-client.md`.
+
 ## Client code generation
 
 `@codegen` above a public `Context`/shim method exposes it to the generated PHP,
-Java, TypeScript and Rust clients; use explicit parameter and return types. After
+Java, TypeScript, Rust and Go clients; use explicit parameter and return types. After
 changing one, run `node bin/codegen-clients.js` (with Node, not Bun), keep only the
 intended diff, and never edit generated methods by hand.

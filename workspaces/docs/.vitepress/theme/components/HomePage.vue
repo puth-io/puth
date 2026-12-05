@@ -10,7 +10,7 @@ const { preferred, select } = useSdkState();
 const current = computed(() => client(preferred.value));
 
 // The reader picks a language first, then one of its clients: a framework before the client of the language itself.
-const order: Sdk[] = ['laravel-rust', 'rust', 'laravel', 'php', 'spring', 'java', 'js'];
+const order: Sdk[] = ['laravel-rust', 'rust', 'laravel-go', 'go', 'laravel', 'php', 'spring', 'java', 'js'];
 const stacks = languages.map(language => ({
   language,
   logo: languageLogos[language],
@@ -138,6 +138,38 @@ const tests: Record<Sdk, { file: string; origin: string; lines: Line[] }> = {
       ['        .assert_path_is("/dashboard")', 5],
       ['        .assert_see("Welcome back, Ada")', 6],
       ['        .await;'],
+      ['}'],
+    ],
+  },
+  'laravel-go': {
+    file: 'tests/feature/login_test.go',
+    origin: 'http://localhost',
+    lines: [
+      ['func TestUserCanLogIn(t *testing.T) {'],
+      ['    tests.New(t)'],
+      [''],
+      ['    puth.NewBrowser(t).'],
+      ['        Visit("/login").', 1],
+      ['        Type("email", "ada@example.com").', 2],
+      ['        Type("password", "secret").', 3],
+      ['        Press("Log in").', 4],
+      ['        AssertPathIs("/dashboard").', 5],
+      ['        AssertSee("Welcome back, Ada")', 6],
+      ['}'],
+    ],
+  },
+  go: {
+    file: 'login_test.go',
+    origin: 'https://app.test',
+    lines: [
+      ['func TestUserCanLogIn(t *testing.T) {'],
+      ['    puth.NewBrowser(t).'],
+      ['        Visit("https://app.test/login").', 1],
+      ['        Type("email", "ada@example.com").', 2],
+      ['        Type("password", "secret").', 3],
+      ['        Press("Log in").', 4],
+      ['        AssertPathIs("/dashboard").', 5],
+      ['        AssertSee("Welcome back, Ada")', 6],
       ['}'],
     ],
   },
