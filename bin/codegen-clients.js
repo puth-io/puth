@@ -688,11 +688,13 @@ function emitPHPClass(cls) {
 import {generate as generateJava} from './codegen/java.js';
 import {generate as generateTypeScript} from './codegen/typescript.js';
 import {generate as generateRust} from './codegen/rust.js';
+import {generate as generateGo} from './codegen/go.js';
 
 classes.forEach(c => emitPHPClass(c));
 
 generateJava();
 generateTypeScript();
 generateRust();
+generateGo();
 
 console.log(`Generated ${classes.length} PHP shim classes.`);

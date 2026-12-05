@@ -2,7 +2,7 @@
   "$schema": "https://unpkg.com/@changesets/config@3.0.0/schema.json",
   "changelog": "@changesets/cli/changelog",
   "commit": false,
-  "fixed": [["@puth/client-rust", "@puth/client-rust-macros"]],
+  "fixed": [["@puth/client-rust", "@puth/client-rust-macros"], ["@puth/client-go", "@puth/client-go-laravel"]],
   "linked": [],
   "access": "public",
   "baseBranch": "master",
