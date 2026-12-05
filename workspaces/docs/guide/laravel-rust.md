@@ -21,7 +21,7 @@ Add `puth` with the `laravel` feature to the dev-dependencies of your applicatio
 cargo add --dev puth --features laravel
 ```
 
-The feature needs Laravel Rust 0.1 and the Rust version that Laravel Rust asks for, which is newer than the 1.85 of the client alone.
+The feature needs Laravel Rust 0.2 and the Rust version that Laravel Rust asks for, which is newer than the 1.85 of the client alone.
 
 ## Start the server
 
