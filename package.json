@@ -15,6 +15,8 @@
     "workspaces/mcp",
     "workspaces/clients/java/client",
     "workspaces/clients/php/client",
+    "workspaces/clients/rust/client",
+    "workspaces/clients/rust/macros",
     "workspaces/docs"
   ],
   "dependencies": {
@@ -27,6 +29,7 @@
     "dev:server": "npm -w puth run dev",
     "dev": "bunx concurrently \"bun run dev:server\" \"bun run dev:client\"",
     "release": "npm run build && changeset publish",
+    "version-packages": "changeset version && node bin/sync-cargo-versions.mjs",
     "docs:dev": "npm -w @puth/docs run dev",
     "mcp": "PUTH_APP_URL=${PUTH_APP_URL:-http://laravel:8080} PUTH_START_HINT=${PUTH_START_HINT:-\"docker compose up --build --wait puth laravel\"} node workspaces/mcp/dist/cli.mjs",
     "docs:build": "npm -w @puth/docs run build",

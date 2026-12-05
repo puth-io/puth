@@ -47,6 +47,12 @@ see; update it on purpose when a tool changes.
 Add a Changeset for every user-facing change to a publishable package. Run
 `npm run release` only when publishing is intended.
 
+The Rust crates `puth` and `puth-macros` are the private npm packages
+`@puth/client-rust` and `@puth/client-rust-macros`, a fixed group with one version.
+Version with `npm run version-packages`, not `changeset version` alone: it also
+writes the versions into their Cargo.toml and Cargo.lock files. The tag of
+`@puth/client-rust` publishes both crates to crates.io (`tag.yml`).
+
 ## Client code generation
 
 `@codegen` above a public `Context`/shim method exposes it to the generated PHP,

@@ -47,8 +47,10 @@ jobs:
           node-version: 24
       - run: npm ci
       # A pull request opened with the default token would not start the checks of the Tests workflow.
+      # The script also writes the versions of the Rust crates into their Cargo.toml and Cargo.lock files.
       - uses: changesets/action/version@v2
         with:
+          script: npm run version-packages
           github-token: ${{ secrets.REPO_SCOPED_TOKEN }}
 
   # Publishing packed tarballs skips prepublishOnly, which ran the Node suite before puth was published. The whole
@@ -96,7 +98,8 @@ jobs:
         with:
           node-version: 24
       - run: npm ci
-      # Tags pushed with the default token would not start tag.yml, which builds the image and splits the PHP client.
+      # Tags pushed with the default token would not start tag.yml, which builds the image, splits the PHP client and
+      # publishes the Rust crates.
       - uses: changesets/action/publish@v2
         with:
           pack-dir-artifact-id: ${{ needs.pack.outputs.pack-dir-artifact-id }}
