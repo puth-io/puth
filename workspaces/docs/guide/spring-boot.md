@@ -41,7 +41,7 @@ Run a Puth server as described in [Getting started](./getting-started#start-the-
 
 ## Register the extension
 
-Register the extension on a `@SpringBootTest` with MockMvc. Configure portal for the URLs the browser visits: requests starting with `http://localhost` are answered by MockMvc, all others load normally.
+Register the extension on a `@SpringBootTest` with MockMvc. Configure portal for the URLs the browser visits: requests starting with `http://localhost` are answered by MockMvc, all others load normally. Streamed responses, long polling and WebSockets are [not supported through portal](./portal#limits).
 
 ```java
 import io.puth.client.junit.PuthPortalExtension;

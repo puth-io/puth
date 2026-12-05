@@ -6,6 +6,8 @@ sdks: [java, spring, js, rust, laravel-rust]
 
 Portal intercepts browser requests and sends them to the connected client for handling. Configure matching URLs per context through `supports.portal.urlPrefixes`. Requests that do not match a prefix continue normally.
 
+Portal exists so that the browser sees what the test set up: its mocks and fakes, its database and the user it acts as. It is not a replacement for every server of an application. A service that only pushes updates to the frontend, such as a WebSocket server, stays a service of its own and runs next to the tests as it does in development.
+
 ## Context options
 
 | Option | Server default | Behavior |
@@ -72,5 +74,57 @@ let context = Context::create("http://127.0.0.1:7345").portal("http://app.test",
 ```
 
 The handler turns each matching `http::Request` into an `http::Response`; see [Answer requests from the test](./rust#answer-requests-from-the-test). Without a handler, a context sets no prefixes and every request loads normally. Requests reach the client over a socket, so they are answered at any time while the test awaits.
+
+</SdkContent>
+
+## Limits
+
+The client answers a portal request once, with its status, its headers and its whole body. A response cannot be sent in parts, and nothing reaches the page before the response is complete. Requests that rely on an open connection are therefore not supported through portal:
+
+| Request | What happens through portal |
+| --- | --- |
+| Server-sent events (`EventSource`) and other streamed responses | The page receives nothing while the connection is open. The request fails after `timeouts.portal` milliseconds (120000 by default), and an `EventSource` then connects again. A response that ends earlier arrives in one piece. |
+| Long polling | A request that is held longer than `timeouts.portal` fails. Where the client answers one request at a time, as the Laravel and Spring Boot integrations do, a held request also keeps every other request of the page waiting. |
+| WebSockets | Not intercepted. The connection goes to the network and never reaches the test process. |
+
+Two more things follow from the test process answering the requests:
+
+- Requests are answered while the test is in a call to Puth, and with the Rust client whenever the test awaits. A request that arrives while the test does something else waits until then.
+- Request and response bodies are held in memory as a whole. A request body that the browser cannot hand over directly, such as an upload of a file, takes the [detour](#context-options).
+
+### Keep these requests out of portal
+
+Portal matches requests by the start of their URL only, and has no list of exceptions. Keep an endpoint that streams, holds its requests or speaks WebSocket out of the URL prefixes, so that the browser loads it from the network, where something has to serve it:
+
+- Serve it from another origin than the pages of the application, for example another port, as an external service is.
+- Or list narrower prefixes that leave its path out, for example `https://app.test/app/` and `https://app.test/build/` instead of `https://app.test/`.
+
+<SdkContent sdk="laravel">
+
+The Laravel test case uses the `APP_URL` of the application as its only prefix. Override `requestInterceptionUrlPrefixes()` in your test case to return narrower ones.
+
+</SdkContent>
+
+<SdkContent sdk="php">
+
+Set the prefixes in `supports.portal.urlPrefixes` when creating the context.
+
+</SdkContent>
+
+<SdkContent sdk="java spring">
+
+Set the prefixes in `supports.portal.urlPrefixes` of the context options, as in [Register the extension](./spring-boot#register-the-extension).
+
+</SdkContent>
+
+<SdkContent sdk="js">
+
+The Node.js client sets no prefixes, so every request already loads from the network.
+
+</SdkContent>
+
+<SdkContent sdk="rust laravel-rust">
+
+The Rust client uses the URL of the application as its only prefix, for a Laravel Rust application its `APP_URL`. Serve such an endpoint from another origin.
 
 </SdkContent>

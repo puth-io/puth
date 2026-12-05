@@ -85,7 +85,7 @@ class ExampleBrowserTest extends PuthTestCase
 }
 ```
 
-Options returned by `$this->getContextOptions()` can override these settings individually. See [portal and detours](./portal) for details.
+Options returned by `$this->getContextOptions()` can override these settings individually. See [portal and detours](./portal) for details and for [what portal does not support](./portal#limits).
 
 ## Recorded frames
 

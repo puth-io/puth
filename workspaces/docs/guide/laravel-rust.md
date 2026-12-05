@@ -68,7 +68,7 @@ async fn the_name_is_shown(_app: Application, browser: Browser) {
 }
 ```
 
-The browser reaches the application of its own test, also when tests run in parallel. Requests to other URLs than `APP_URL`, like a CDN, load normally. The application answers whenever the test awaits, also between calls on the browser, so a page that polls keeps getting answers.
+The browser reaches the application of its own test, also when tests run in parallel. Requests to other URLs than `APP_URL`, like a CDN, load normally. The application answers whenever the test awaits, also between calls on the browser, so a page that polls keeps getting answers. Server-sent events, long polling and WebSockets do not work through the application of the test; see the [limits of portal](./portal#limits).
 
 Everything else about a browser is described under [Rust client](./rust): [chains](./rust#chains), [method names](./rust#method-names), [optional parameters](./rust#optional-parameters) and [failures](./rust#failures).
 
