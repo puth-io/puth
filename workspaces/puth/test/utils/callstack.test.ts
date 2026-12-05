@@ -242,6 +242,7 @@ describe('CallStack', () => {
         const page = makeEventTarget({
             emulateMediaFeatures: vi.fn().mockResolvedValue(undefined),
             createCDPSession: vi.fn().mockResolvedValue(cdp),
+            mouse: { move: vi.fn().mockResolvedValue(undefined) },
         });
         const context = new Context({ logger } as any, {
             supports: { portal: { urlPrefixes: ['https://example.test'] } },
