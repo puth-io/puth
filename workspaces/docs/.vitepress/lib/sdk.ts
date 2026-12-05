@@ -8,6 +8,8 @@ export const defaultContentSdks: readonly Sdk[] = ['laravel', 'php'];
 export interface Client {
   id: Sdk;
   label: string;
+  /** The name next to its language, where it differs from the label: "Laravel" in "Rust / Laravel". */
+  framework?: string;
   language: string;
   status: 'Primary' | 'Supported' | 'Beta';
   description: string;
@@ -21,7 +23,7 @@ export const clients: Client[] = [
   { id: 'php', label: 'PHP', language: 'PHP', status: 'Supported', description: 'Standalone client for any PHPUnit project.', install: 'composer require --dev puth/php', run: 'vendor/bin/phpunit' },
   { id: 'java', label: 'Java', language: 'Java', status: 'Beta', description: 'Standalone client for JUnit.', install: 'io.puth.client:client (Maven)', run: 'mvn test' },
   { id: 'js', label: 'Node.js', language: 'JavaScript', status: 'Beta', description: 'TypeScript client for any test runner.', install: 'npm install --save-dev @puth/client', run: 'npm test' },
-  { id: 'laravel-rust', label: 'Laravel Rust', language: 'Rust', status: 'Beta', description: 'Your application answers the browser inside the test, no server needed.', install: 'cargo add --dev puth --features laravel', run: 'cargo test' },
+  { id: 'laravel-rust', label: 'Laravel Rust', framework: 'Laravel', language: 'Rust', status: 'Beta', description: 'Your application answers the browser inside the test, no server needed.', install: 'cargo add --dev puth --features laravel', run: 'cargo test' },
   { id: 'rust', label: 'Rust', language: 'Rust', status: 'Beta', description: 'The puth crate with #[puth::test], for any Rust project.', install: 'cargo add --dev puth', run: 'cargo test' },
 ];
 

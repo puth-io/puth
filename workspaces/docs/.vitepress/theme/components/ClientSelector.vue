@@ -59,7 +59,7 @@ onBeforeUnmount(() => clearTimeout(closeTimer));
         <span class="language">{{ current.language }}</span>
         <span class="slash" aria-hidden="true">/</span>
       </template>
-      <span class="framework">{{ current.label }}</span>
+      <span class="framework">{{ current.framework ?? current.label }}</span>
       <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6" /></svg>
     </button>
     <div v-if="open" class="popover">
@@ -92,7 +92,7 @@ onBeforeUnmount(() => clearTimeout(closeTimer));
             :aria-pressed="item.id === sdk"
             @click="pick(item.id)"
           >
-            <span class="row"><span class="name">{{ isBaseClient(item) ? 'No framework' : item.label }}</span><span class="status" :data-status="item.status">{{ item.status }}</span></span>
+            <span class="row"><span class="name">{{ isBaseClient(item) ? 'No framework' : item.framework ?? item.label }}</span><span class="status" :data-status="item.status">{{ item.status }}</span></span>
             <span class="description">{{ item.description }}</span>
           </button>
           <p v-if="!frameworks.length" class="planned-note">{{ language }} support is coming soon.</p>
