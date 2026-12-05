@@ -94,8 +94,9 @@ async fn conditions_are_waited_for(_app: Application) {
     let browser = waiting(false).await;
     fails!(browser.wait_until_with("window.ready === true", json!([]), None, json!({ "timeout": 100 })), "Failed to wait for function to be truthy");
     fails!(browser.wait_until_with("window.ready === true", json!([]), Some("never ready"), json!({ "timeout": 100 })), "never ready");
-    fails!(browser.wait_until_attribute_with("#status", "innerText", "Done", "never done", json!({ "timeout": 100 })), "never done");
-    fails!(browser.wait_until_enabled_with("#slow", json!({ "timeout": 100 })), "for element to be enabled");
-    fails!(browser.wait_until_disabled_with("#fast", json!({ "timeout": 100 })), "for element to be disabled");
+    // The timeout also covers finding the element, which can take longer than 100ms on a busy machine.
+    fails!(browser.wait_until_attribute_with("#status", "innerText", "Done", "never done", json!({ "timeout": 400 })), "never done");
+    fails!(browser.wait_until_enabled_with("#slow", json!({ "timeout": 400 })), "for element to be enabled");
+    fails!(browser.wait_until_disabled_with("#fast", json!({ "timeout": 400 })), "for element to be disabled");
     fails!(browser.wait_until_enabled_with("#missing", json!({ "timeout": 100 })), "Waited 100ms for selector [#missing]");
 }
