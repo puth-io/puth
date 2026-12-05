@@ -95,7 +95,7 @@ onBeforeUnmount(() => clearTimeout(closeTimer));
             :aria-pressed="item.id === sdk"
             @click="pick(item.id)"
           >
-            <span class="row"><span class="name">{{ isBaseClient(item) ? 'No framework' : item.framework ?? item.label }}</span><span class="status" :data-status="item.status">{{ item.status }}</span></span>
+            <span class="row"><span class="name">{{ isBaseClient(item) ? 'No framework' : item.framework ?? item.label }}</span><span v-if="item.status === 'Beta'" class="status">Beta</span></span>
             <span class="description">{{ item.description }}</span>
           </button>
           <p v-if="!frameworks.length" class="planned-note">{{ language }} support is coming soon.</p>
@@ -149,9 +149,7 @@ onBeforeUnmount(() => clearTimeout(closeTimer));
 .name { flex: 1; font-size: 14px; font-weight: 500; }
 .description { font-size: 12.5px; line-height: 1.5; color: var(--vp-c-text-2); }
 .status { padding: 1px 6px; border-radius: 4px; font-family: var(--vp-font-family-mono); font-size: 10.5px; white-space: nowrap; }
-.status[data-status="Primary"] { background: rgba(37, 99, 235, .2); color: #93c5fd; }
-.status[data-status="Supported"] { background: rgba(34, 197, 94, .14); color: #86efac; }
-.status[data-status="Beta"] { background: rgba(245, 158, 11, .14); color: #fcd34d; }
+.status { background: rgba(245, 158, 11, .14); color: #fcd34d; }
 .planned-note { margin: 0; padding: 10px; font-size: 13.5px; line-height: 1.6; color: var(--vp-c-text-2); }
 .footnote { margin: auto 0 0; padding: 10px 10px 4px; font-size: 12px; color: var(--vp-c-text-2); }
 @media (max-width: 560px) {
