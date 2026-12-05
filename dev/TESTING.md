@@ -55,12 +55,19 @@ Then run any suite without restarting setup or its dependencies:
 | `rust-test` | Rust client | `docker compose run --rm --no-deps rust-test` |
 | `rust-laravel-assets` | Builds the Inertia pages of the Laravel Rust example | `docker compose run --rm --no-deps rust-laravel-assets` |
 | `rust-laravel-test` | Laravel Rust example and its browser tests | `docker compose run --rm --no-deps rust-laravel-test` |
+| `go-test` | Go client | `docker compose run --rm --no-deps go-test` |
+| `go-laravel-assets` | Builds the Inertia pages of the Laravel Go example | `docker compose run --rm --no-deps go-laravel-assets` |
+| `go-laravel-test` | Laravel Go example and its browser tests | `docker compose run --rm --no-deps go-laravel-test` |
 | `spring-test` | Spring Boot example and its portal tests | `docker compose run --rm --no-deps spring-test` |
 | `laravel-test` | Laravel unit and browser tests | `docker compose run --rm --no-deps laravel-test` |
 
-The Laravel Rust example serves Inertia pages from its `public/build`, which Git
-ignores. Run `rust-laravel-assets` once before `rust-laravel-test`, and again after
-a change under the example's `resources/`.
+The Laravel Rust and Laravel Go examples serve Inertia pages from their
+`public/build`, which Git ignores. Run `rust-laravel-assets` once before
+`rust-laravel-test` and `go-laravel-assets` once before `go-laravel-test`, and again
+after a change under the example's `resources/`.
+
+The Go services run without the race detector, which needs cgo. On a host with Go and a
+C compiler, run `go test ./... -race` in `workspaces/clients/go`.
 
 Focused Node and Laravel examples:
 
@@ -71,7 +78,7 @@ docker compose run --rm --no-deps java-test mvn --batch-mode --no-transfer-progr
 ```
 
 The Node suite creates its own local and HTTP servers, including ephemeral fixture
-origins. Java, Spring Boot, Rust and Laravel connect to `http://puth:7345`. The Spring
+origins. Java, Spring Boot, Rust, Go and Laravel connect to `http://puth:7345`. The Spring
 Boot example installs the Java client from the checkout into the shared Maven
 cache before it runs, so it always tests the current client. Its portal tests run
 every browser scenario twice, answered by MockMvc and by a server on a random

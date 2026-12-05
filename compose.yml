@@ -251,6 +251,50 @@ services:
       puth:
         condition: service_healthy
 
+  go-test:
+    image: golang:1-alpine
+    profiles: ["test"]
+    working_dir: /workspace/workspaces/clients/go
+    # Without -race, which needs cgo. CI runs the suite with it.
+    command: go test ./... -count=1
+    environment: &go-environment
+      PUTH_INSTANCE_URL: http://puth:7345
+      CGO_ENABLED: "0"
+      # Build output stays out of the checkout, which the container would write to as root.
+      GOCACHE: /cache/build
+      GOMODCACHE: /cache/mod
+    volumes:
+      - .:/workspace
+      - go-cache:/cache
+    depends_on:
+      puth:
+        condition: service_healthy
+
+  # Builds the Inertia pages of the Laravel Go example into its public/build, which its tests serve.
+  go-laravel-assets:
+    <<: *node
+    profiles: ["test"]
+    working_dir: /workspace/workspaces/clients/go/workspaces/laravel
+    command: sh -c "npm ci --no-audit --no-fund && npm run build"
+    volumes:
+      - .:/workspace
+      - npm-cache:/tmp/npm-cache
+
+  # The Laravel Go integration and its example. The application answers the browser inside the tests, so it needs
+  # no server.
+  go-laravel-test:
+    image: golang:1-alpine
+    profiles: ["test"]
+    working_dir: /workspace/workspaces/clients/go/workspaces/laravel
+    command: sh -c "(cd ../../laravel && go vet ./...) && go test ./... -count=1"
+    environment: *go-environment
+    volumes:
+      - .:/workspace
+      - go-cache:/cache
+    depends_on:
+      puth:
+        condition: service_healthy
+
 volumes:
   node-modules:
   puth-node-modules:
@@ -260,6 +304,7 @@ volumes:
   maven-cache:
   cargo-cache:
   rust-target:
+  go-cache:
   laravel-console:
   laravel-screenshots:
   laravel-source:

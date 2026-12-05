@@ -66,6 +66,7 @@ jobs:
     outputs:
       java: ${{ steps.select.outputs.java }}
       rust: ${{ steps.select.outputs.rust }}
+      go: ${{ steps.select.outputs.go }}
     steps:
       - id: select
         env:
@@ -132,10 +133,25 @@ jobs:
               toolchain: stable
               assets: true
               pull_request: true
+          GO: |
+            # The go directive of the module and the current release.
+            - name: go-client | 1.25
+              dir: workspaces/clients/go
+              go-version: '1.25'
+            - name: go-client | stable
+              dir: workspaces/clients/go
+              go-version: stable
+            # The integration and its example need a newer Go than the client, for Laravel Go.
+            - name: go-laravel | stable
+              dir: workspaces/clients/go/workspaces/laravel
+              go-version: stable
+              assets: true
+              pull_request: true
         run: |
           select='[.[] | select(strenv(ALL) == "true" or .pull_request == true) | del(.pull_request)]'
           echo "java=$(echo "$JAVA" | yq -o=json -I=0 "$select")" >> "$GITHUB_OUTPUT"
           echo "rust=$(echo "$RUST" | yq -o=json -I=0 "$select")" >> "$GITHUB_OUTPUT"
+          echo "go=$(echo "$GO" | yq -o=json -I=0 "$select")" >> "$GITHUB_OUTPUT"
 
   php:
     needs: [ test-puth-node ]
@@ -314,6 +330,79 @@ jobs:
         with:
           # Artifact names must not contain "|", which the job names use.
           name: ${{ matrix.assets && 'rust-laravel' || 'rust-client' }}-${{ matrix.toolchain }}
+          path: |
+            workspaces/puth/puth.log
+            workspaces/puth/puth.cdp.log
+            workspaces/puth/storage
+
+  go:
+    name: ${{ matrix.name }}
+    needs: [ test-puth-node, matrix ]
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.matrix.outputs.go) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - id: cache-npm
+        uses: actions/cache@v4
+        with:
+          key: node-${{ hashFiles('**/package-lock.json') }}
+          path: /home/runner/.npm
+      - name: npm install & build
+        run: |
+          npm ci
+          npm run build
+      # Chrome changes only with puppeteer-core, so it has its own cache instead of sharing the key of the lock files.
+      - id: chrome
+        name: chrome version
+        run: echo "version=$(node -p "require('puppeteer-core').PUPPETEER_REVISIONS.chrome")" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@v4
+        with:
+          key: chrome-${{ runner.os }}-${{ steps.chrome.outputs.version }}
+          path: workspaces/puth/.cache/puppeteer
+      - name: download browser
+        run: npm run ci:browser:install --workspace workspaces/puth
+      - uses: actions/setup-go@v5
+        with:
+          go-version: ${{ matrix.go-version }}
+          # The client has no dependencies, and so no go.sum to key a cache by.
+          cache: ${{ matrix.assets == true }}
+          cache-dependency-path: ${{ matrix.dir }}/go.sum
+      # The Inertia pages of the example, which its tests serve from public/build.
+      - name: build assets
+        if: ${{ matrix.assets }}
+        working-directory: ${{ matrix.dir }}
+        run: |
+          npm ci
+          npm run build
+      - name: check
+        working-directory: ${{ matrix.dir }}
+        run: |
+          test -z "$(gofmt -l .)"
+          go vet ./...
+      # The integration has no tests of its own, the example is its suite.
+      - name: check the integration
+        if: ${{ matrix.assets }}
+        working-directory: workspaces/clients/go/laravel
+        run: |
+          test -z "$(gofmt -l .)"
+          go vet ./...
+      - name: test
+        run: |
+          npm -w puth run ci:server &
+          timeout 10 bash -c 'until $(curl --output /dev/null --silent --fail http://127.0.0.1:7345); do printf "." && sleep 1; done'
+          cd ${{ matrix.dir }} && go test ./... -count=1 -race
+      - name: Upload artifacts
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          # Artifact names must not contain "|", which the job names use.
+          name: ${{ matrix.assets && 'go-laravel' || 'go-client' }}-${{ matrix.go-version }}
           path: |
             workspaces/puth/puth.log
             workspaces/puth/puth.cdp.log
