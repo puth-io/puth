@@ -70,7 +70,7 @@ No remote objects.
 <SdkCall php="$browser-&gt;value(selector, value?)" laravel="$browser-&gt;value(selector, value?)" rust="browser.value(selector)" />
 `, 'guide/cookies.md');
   assert.match(html, /<strong>Laravel Rust<\/strong>/);
-  assert.match(html, /<strong>Java \/ Node\.js \/ Rust<\/strong>/);
+  assert.match(html, /<strong>Java \/ JS \/ Rust<\/strong>/);
   assert.doesNotMatch(html, /SdkContent|SdkCall/);
   assert.match(await render('# Rust client\n\nCargo.', 'guide/rust.md'), /Rust client · Rust <a/);
   assert.match(await render('# Laravel Rust integration\n\nCargo.', 'guide/laravel-rust.md'), /Laravel Rust integration · Laravel Rust <a/);

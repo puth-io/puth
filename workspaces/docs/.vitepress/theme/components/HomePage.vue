@@ -3,14 +3,21 @@ import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import { withBase } from 'vitepress';
 import { useSdkState } from '../sdk';
 import { client, type Sdk } from '../../lib/sdk';
+import { languageLogos } from '../../lib/logos';
 import GuiMock from './GuiMock.vue';
 
 const { preferred, select } = useSdkState();
 const current = computed(() => client(preferred.value));
 
 // The tabs start with the languages that have the least to offer for browser tests otherwise: Rust, then PHP, then
-// Java, and JavaScript last. A framework comes before the client of its language.
+// Java, and JavaScript last. A framework comes before the client of its language. The logo of the language names
+// it, so its clients go by their framework: Laravel is there for Rust and for PHP.
 const tabs = (['laravel-rust', 'rust', 'laravel', 'php', 'spring', 'java', 'js'] as const).map(client);
+const tabGroups = [...new Set(tabs.map(item => item.language))].map(language => ({
+  language,
+  logo: languageLogos[language],
+  clients: tabs.filter(item => item.language === language),
+}));
 
 // The same login test in every client. A line with a number is the step of that number in the GUI.
 type Line = [text: string, step?: number];
@@ -194,7 +201,7 @@ const image = (name: string) => withBase(`/assets/image/${name}`);
         <div class="stage-text">
           <h1 id="home-title">See what your<br>browser tests do.</h1>
           <p>
-            Native browser tests for Laravel, Java, Rust and Node.js. Every command shows up in a realtime GUI, and a failure
+            Native browser tests for Laravel, Java, Rust and JavaScript. Every command shows up in a realtime GUI, and a failure
             from CI opens on your own machine. <a href="/guide/migration-from-dusk">Migrating from Dusk?</a>
           </p>
           <div class="cta-row">
@@ -207,15 +214,19 @@ const image = (name: string) => withBase(`/assets/image/${name}`);
 
           <div class="code-card">
             <div class="code-tabs" role="tablist" aria-label="Client">
-              <button
-                v-for="item in tabs"
-                :key="item.id"
-                type="button"
-                role="tab"
-                :aria-selected="item.id === preferred"
-                :class="{ active: item.id === preferred }"
-                @click="select(item.id)"
-              >{{ item.label }}</button>
+              <div v-for="group in tabGroups" :key="group.language" class="tab-group" role="presentation">
+                <svg class="tab-logo" :class="{ active: group.language === current.language }" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" role="img" :aria-label="group.language"><path :d="group.logo" /></svg>
+                <button
+                  v-for="item in group.clients"
+                  :key="item.id"
+                  type="button"
+                  role="tab"
+                  :aria-label="item.framework ? `${item.framework} (${item.language})` : item.label"
+                  :aria-selected="item.id === preferred"
+                  :class="{ active: item.id === preferred }"
+                  @click="select(item.id)"
+                >{{ item.framework ?? item.label }}</button>
+              </div>
             </div>
             <div class="code-file">{{ test.file }}</div>
             <div class="code-lines" role="tabpanel">
@@ -343,7 +354,10 @@ const image = (name: string) => withBase(`/assets/image/${name}`);
   display: flex; flex-direction: column; margin: 8px -56px 0 0; overflow: hidden;
   border: 1px solid rgba(163, 163, 163, .14); border-radius: 10px; background: #0a0a0a; box-shadow: 0 30px 80px rgba(0, 0, 0, .6);
 }
-.code-tabs { display: flex; flex-wrap: wrap; gap: 4px; padding: 6px 8px; border-bottom: 1px dashed #333; }
+.code-tabs { display: flex; flex-wrap: wrap; gap: 6px 16px; padding: 6px 10px; border-bottom: 1px dashed #333; }
+.tab-group { display: flex; align-items: center; gap: 4px; }
+.tab-logo { flex: none; margin-right: 2px; color: #737373; transition: color .2s; }
+.tab-logo.active { color: #93c5fd; }
 .code-tabs button {
   height: 28px; padding: 0 10px; border: 1px solid transparent; border-radius: 6px; color: var(--vp-c-text-2); font-size: 12.5px;
   cursor: pointer; transition: color .2s, background-color .2s;

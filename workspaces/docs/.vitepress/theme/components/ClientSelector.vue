@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref } from 'vue';
 import { useSdkState } from '../sdk';
+import { languageLogos } from '../../lib/logos';
 import { client, clients, isBaseClient, languages, plannedLanguages, type Sdk } from '../../lib/sdk';
 
 const { sdk, select } = useSdkState();
@@ -55,11 +56,12 @@ onBeforeUnmount(() => clearTimeout(closeTimer));
       @click="toggle"
     >
       <!-- A client without a framework is named by its language alone: "Rust", not "Rust / Rust". -->
-      <template v-if="!isBaseClient(current)">
+      <span v-if="isBaseClient(current)" class="framework">{{ current.language }}</span>
+      <template v-else>
         <span class="language">{{ current.language }}</span>
         <span class="slash" aria-hidden="true">/</span>
+        <span class="framework">{{ current.framework ?? current.label }}</span>
       </template>
-      <span class="framework">{{ current.framework ?? current.label }}</span>
       <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6" /></svg>
     </button>
     <div v-if="open" class="popover">
@@ -77,7 +79,8 @@ onBeforeUnmount(() => clearTimeout(closeTimer));
             @focus="language = name"
             @click="language = name"
           >
-            <span>{{ name }}</span>
+            <svg class="logo" width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path :d="languageLogos[name]" /></svg>
+            <span class="language-name">{{ name }}</span>
             <span v-if="plannedLanguages.has(name)" class="note">Soon</span>
           </button>
         </div>
@@ -129,7 +132,9 @@ onBeforeUnmount(() => clearTimeout(closeTimer));
   display: flex; align-items: center; gap: 8px; min-height: 36px; padding: 0 10px; border-radius: 6px;
   color: var(--vp-c-text-1); font-size: 14px; text-align: left; cursor: pointer;
 }
-.language-item span:first-child { flex: 1; }
+.language-name { flex: 1; }
+.logo { flex: none; color: var(--vp-c-text-2); }
+.language-item.active .logo { color: #93c5fd; }
 .language-item.planned { color: var(--vp-c-text-2); }
 .language-item.active { background: #262626; }
 .note { font-size: 11px; color: var(--vp-c-text-2); }
