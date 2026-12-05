@@ -49,7 +49,7 @@ async fn a_note_is_added(app: Application, browser: Browser) {
 cargo test
 ```
 
-The Puth GUI shows each test while it runs once its context records. See [Recording](./rust#recording).
+Open the Puth GUI to follow each test while it runs.
 
 </div>
 

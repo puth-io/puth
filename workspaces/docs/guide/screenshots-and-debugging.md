@@ -109,7 +109,7 @@ Set `dom` to `false` to record no DOM.
 
 <SdkContent sdk="rust">
 
-In Rust, these are options of the context: `Context::create(url).snapshot(true).option("frames", true)`. See [Recording](./rust#recording) for when a `#[puth::test]` records.
+In Rust, recording is on for every context, and these are options of a [context of your own](./rust#without-the-attribute): `Context::create(url).option("frames", true)`.
 
 </SdkContent>
 

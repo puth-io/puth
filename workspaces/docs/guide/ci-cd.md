@@ -92,22 +92,7 @@ The client does not interpret the `CI` variable to save failures automatically.
 
 <SdkContent sdk="rust">
 
-`#[puth::test]` marks a test that panicked or returned an error as failed on the server. The Rust client cannot ask the server to save a snapshot file yet, and `#[puth::test]` does not turn recording on. Run the server in debug mode in CI (`puth start --debug`): it records every context and saves the snapshot of each failed test on its own.
-
-With a [context of your own](./rust#without-the-attribute), turn recording on and report the failure before cleanup:
-
-```rust
-let context = Context::create("http://127.0.0.1:7345").snapshot(true).await;
-let browser = context.create_browser().await;
-
-let result = browser.visit("https://playground.puth.dev").assert_see("Puth").result().await;
-if result.is_err() {
-    context.test_failed().await;
-}
-context.destroy().await;
-
-result.expect("the page should show Puth");
-```
+The Rust client records every context, and `#[puth::test]` marks a test that panicked or returned an error as failed on the server. The client cannot ask the server to save a snapshot file yet. Run the server in debug mode in CI (`puth start --debug`): it saves the snapshot of each failed test on its own.
 
 A recorded context can also be downloaded from the running instance at `/context/<id>/snapshot`.
 

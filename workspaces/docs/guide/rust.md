@@ -44,7 +44,7 @@ async fn the_page_loads(browser: Browser) {
 cargo test
 ```
 
-A test is listed in the Puth GUI by its name and grouped by its module, once its context records. See [Recording](#recording).
+Open the Puth GUI to follow each test while it runs. Tests are listed by their name and grouped by their module.
 
 </div>
 
@@ -150,9 +150,7 @@ if browser.wait_for_with(".cookie-banner", Some(500)).result().await.is_ok() {
 
 ## Recording
 
-The GUI and [snapshots](./ci-cd) show what a context recorded: its commands, the DOM of its pages, console output and requests. A context records when its `snapshot` option is on, or when the server runs in debug mode (`puth start --debug`).
-
-`#[puth::test]` does not turn the option on yet, so its tests show up in the GUI of a server in debug mode. A [context of your own](#without-the-attribute) records on any server with `Context::create(url).snapshot(true)`.
+The GUI and [snapshots](./ci-cd) show what a context recorded: its commands, the DOM of its pages, console output and requests. The Rust client turns recording on for every context, so each `#[puth::test]` shows up in the GUI. A [context of your own](#without-the-attribute) records as well; `Context::create(url).snapshot(false)` turns it off, unless the server runs in debug mode, which records everything.
 
 ## Answer requests from the test
 
@@ -198,7 +196,7 @@ A test that panics before `context.destroy()` leaves its context open, which is 
 
 | Call | Does |
 | --- | --- |
-| `Context::create(url)` | Creates a context once it is awaited. `.test(name, group)`, `.snapshot(bool)`, `.portal(url, handler)` and `.option(key, value)` go before the `await`; `option` takes any of the [context options](/api/context). |
+| `Context::create(url)` | Creates a context once it is awaited. `.test(name, group)`, `.snapshot(false)`, `.portal(url, handler)` and `.option(key, value)` go before the `await`; `option` takes any of the [context options](/api/context). |
 | `context.create_browser()` | Starts a browser, with the options of [Browsers](#browsers). |
 | `context.test_failed()` | Marks the test as failed, which is how the GUI lists it. |
 | `context.destroy()` | Closes the browsers of the context and ends its recording. |
