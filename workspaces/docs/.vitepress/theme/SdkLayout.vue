@@ -2,7 +2,7 @@
 import DefaultTheme from 'vitepress/theme';
 import { nextTick, onBeforeUnmount, onMounted, provide, ref, watch } from 'vue';
 import { useRouter } from 'vitepress';
-import { clientSidebar, isDocsPath, isSdk, pageSdk, sdkHref, sdkParam, type Sdk } from '../lib/sdk';
+import { clientSidebar, isDocsPath, isHiddenFor, isSdk, pageSdk, sdkHref, sdkParam, type Sdk } from '../lib/sdk';
 import { sdkKey } from './sdk';
 import ClientSelector from './components/ClientSelector.vue';
 import DocHeader from './components/DocHeader.vue';
@@ -43,6 +43,12 @@ function updateLinks() {
     const rewritten = sdkHref(original, preferred.value, window.location.href);
     links.set(link, { original, rewritten });
     if (rewritten !== href) link.setAttribute('href', rewritten);
+    // Links of the sidebar and between pages to what the selected client does not have are left out.
+    const entry = link.closest<HTMLElement>('.VPSidebarItem') ?? (link.classList.contains('pager-link') ? link : undefined);
+    if (entry) {
+      const hide = isHiddenFor(new URL(original, window.location.href).pathname, sdk.value);
+      if (entry.hidden !== hide) entry.hidden = hide;
+    }
   }
 }
 

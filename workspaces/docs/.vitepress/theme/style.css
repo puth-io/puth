@@ -364,3 +364,6 @@ code, pre, kbd { font-variant-ligatures: none; font-feature-settings: 'liga' 0, 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; }
 }
+
+/* Links to a page that the selected client has nothing for, see isHiddenFor(). */
+.VPSidebarItem[hidden], .pager-link[hidden] { display: none !important; }

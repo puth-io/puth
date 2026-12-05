@@ -6,17 +6,17 @@ sdks: [java, js, rust]
 
 # Pages and elements
 
-The Browser shim is a high-level testing API. You can also access remote Puppeteer objects, including a Page and its ElementHandles. Puth's standard plugin extends these objects; a method registered on a Page or ElementHandle is not automatically a Browser shim method.
-
-## Get the page or an element
-
 <SdkContent sdk="java js rust">
 
-The Java, Node.js and Rust clients do not expose remote Page and ElementHandle objects yet. Use the [Browser API](./browser), which covers navigation, element interaction and page data.
+The Java, JavaScript and Rust clients do not expose remote Page and ElementHandle objects yet. Use the [Browser API](./browser), which covers navigation, element interaction and page data.
 
 </SdkContent>
 
 <SdkContent sdk="laravel php">
+
+The Browser shim is a high-level testing API. You can also access remote Puppeteer objects, including a Page and its ElementHandles. Puth's standard plugin extends these objects; a method registered on a Page or ElementHandle is not automatically a Browser shim method.
+
+## Get the page or an element
 
 The Browser's `page` property exposes its underlying Page. The PHP client's `$page->get()` is an alias for Puppeteer's element lookup:
 
@@ -43,6 +43,6 @@ These examples show which object receives the call:
 
 The plugin also exposes helpers such as `$element->children()`, `$element->siblings()` and `$element->tagName()`. These are remote object calls, separate from similarly named Browser methods.
 
-</SdkContent>
-
 For most browser tests, start with the [Browser API](./browser). Use remote objects when you need direct access to a page, element or keyboard behavior that the shim does not expose.
+
+</SdkContent>

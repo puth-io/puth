@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { clientCall, codeLanguage, contentSdk, hasOwnExamples, pageSdk, pageSdks, sdkFromUrl, sdkHref, sdkParam } from '../.vitepress/lib/sdk.ts';
+import { clientCall, codeLanguage, contentSdk, isHiddenFor, hasOwnExamples, pageSdk, pageSdks, sdkFromUrl, sdkHref, sdkParam } from '../.vitepress/lib/sdk.ts';
 
 const base = 'https://puth.io/guide/cookies?sdk=php';
 
@@ -102,6 +102,15 @@ test('method references are written as each client calls them', () => {
   assert.equal(clientCall('$browser->typeSlowly(selector, value, pause?)', 'rust'), 'browser.type_slowly(selector, value, pause?)');
   assert.equal(clientCall('$browser->move(x, y)', 'rust'), 'browser.move_(x, y)');
   assert.equal(clientCall('$browser->_waitUntil(pageFunction, args?)', 'rust'), 'browser.wait_until(page_function, args?)');
+});
+
+test('links to remote objects are left out for the clients that have none', () => {
+  for (const sdk of ['laravel', 'php'] as const) assert.equal(isHiddenFor('/api/remote-objects', sdk), false);
+  for (const sdk of ['spring', 'java', 'js', 'rust', 'laravel-rust'] as const) {
+    assert.equal(isHiddenFor('/api/remote-objects', sdk), true);
+    assert.equal(isHiddenFor('/docs/api/remote-objects.html', sdk), true);
+    assert.equal(isHiddenFor('/api/browser', sdk), false);
+  }
 });
 
 test('URLs without an SDK leave the choice to the reader', () => {

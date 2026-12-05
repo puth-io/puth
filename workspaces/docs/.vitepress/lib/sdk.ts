@@ -65,6 +65,19 @@ export const clientSidebar: Partial<Record<Sdk, { text: string; link: string }[]
   ],
 };
 
+// Shared pages about something only some clients have. The others get no link to them in the sidebar or between
+// pages; the page itself says so to who opens it directly.
+const pagesOfClients: Record<string, readonly Sdk[]> = {
+  '/api/remote-objects': ['laravel', 'php'],
+};
+
+/** Whether links to a page are left out for a client. */
+export function isHiddenFor(path: string, sdk: Sdk): boolean {
+  const normalized = path.replace(/\.html$/, '').replace(/\/$/, '');
+  const page = Object.keys(pagesOfClients).find(candidate => normalized.endsWith(candidate));
+  return page !== undefined && !pagesOfClients[page].includes(sdk);
+}
+
 export function isSdk(value: unknown): value is Sdk {
   return typeof value === 'string' && (sdks as readonly string[]).includes(value);
 }
