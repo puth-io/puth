@@ -10,9 +10,8 @@ const { preferred, select } = useSdkState();
 const current = computed(() => client(preferred.value));
 
 // The reader picks a language first, then one of its clients: a framework before the client of the language itself.
-// The languages that have the least to offer for browser tests otherwise come first, and planned ones last.
 const order: Sdk[] = ['laravel-rust', 'rust', 'laravel', 'php', 'spring', 'java', 'js'];
-const stacks = ['Rust', 'PHP', 'Java', 'JavaScript', ...languages.filter(name => plannedLanguages.has(name))].map(language => ({
+const stacks = languages.map(language => ({
   language,
   logo: languageLogos[language],
   color: languageColors[language],
@@ -366,8 +365,9 @@ const image = (name: string) => withBase(`/assets/image/${name}`);
   -webkit-mask-image: linear-gradient(90deg, rgba(0, 0, 0, .35) 0%, rgba(0, 0, 0, .5) 35%, #000 75%);
   mask-image: linear-gradient(90deg, rgba(0, 0, 0, .35) 0%, rgba(0, 0, 0, .5) 35%, #000 75%);
 }
-.stage-text { position: relative; z-index: 2; display: flex; flex: 1 1 440px; flex-direction: column; gap: 22px; min-width: 0; max-width: 470px; }
-.stage-gui { flex: 2 1 640px; min-width: 0; padding-top: 6px; }
+.stage-text { position: relative; z-index: 2; display: flex; flex: 0 1 476px; flex-direction: column; gap: 22px; min-width: 0; }
+/* The text is as wide as the longest line of the examples needs, the GUI takes the rest. */
+.stage-gui { flex: 1 1 560px; min-width: 0; padding-top: 6px; }
 .stage h1 { margin: 0; font-size: 44px; line-height: 1.08; font-weight: 500; letter-spacing: -.025em; color: #fff; }
 .stage p { margin: 0; font-size: 15.5px; line-height: 1.65; color: #dbeafe; }
 .stage p a { color: #eff6ff; text-decoration: underline; text-underline-offset: 4px; }
@@ -468,7 +468,7 @@ const image = (name: string) => withBase(`/assets/image/${name}`);
 
 /* Below this width text, code and GUI stack, so the code no longer overlaps the GUI. */
 @media (max-width: 1099px) {
-  .stage-text { max-width: none; }
+  .stage-text { flex-basis: 100%; }
   .code-card, .stacks { margin-right: 0; }
 }
 @media (max-width: 767px) {

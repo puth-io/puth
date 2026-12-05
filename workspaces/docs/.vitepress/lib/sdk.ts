@@ -27,8 +27,9 @@ export const clients: Client[] = [
   { id: 'rust', label: 'Rust', language: 'Rust', status: 'Beta', description: 'The puth crate with #[puth::test], for any Rust project.', install: 'cargo add --dev puth', run: 'cargo test' },
 ];
 
-// Languages shown in the client selector. Planned ones have no clients yet.
-export const languages = ['PHP', 'Java', 'JavaScript', 'Rust', 'Go'] as const;
+// Languages of the client selector and the start page. Those that have the least to offer for browser tests
+// otherwise come first. Planned ones have no clients yet.
+export const languages = ['Rust', 'PHP', 'Java', 'JavaScript', 'Go'] as const;
 export const plannedLanguages = new Set<string>(['Go']);
 
 // Pages that only apply to one client. Readers see them for that client.
