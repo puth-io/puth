@@ -18,11 +18,11 @@ export interface Client {
 export const clients: Client[] = [
   { id: 'laravel', label: 'Laravel', language: 'PHP', status: 'Primary', description: 'Dusk-style API, runs with php artisan test.', install: 'composer require --dev puth/php', run: 'php artisan test' },
   { id: 'spring', label: 'Spring Boot', language: 'Java', status: 'Beta', description: 'JUnit extension that serves your app through MockMvc.', install: 'io.puth.client:client (Maven)', run: 'mvn test' },
-  { id: 'php', label: 'Plain PHP', language: 'PHP', status: 'Supported', description: 'Standalone client for any PHPUnit project.', install: 'composer require --dev puth/php', run: 'vendor/bin/phpunit' },
-  { id: 'java', label: 'Plain Java', language: 'Java', status: 'Beta', description: 'Standalone client for JUnit.', install: 'io.puth.client:client (Maven)', run: 'mvn test' },
+  { id: 'php', label: 'PHP', language: 'PHP', status: 'Supported', description: 'Standalone client for any PHPUnit project.', install: 'composer require --dev puth/php', run: 'vendor/bin/phpunit' },
+  { id: 'java', label: 'Java', language: 'Java', status: 'Beta', description: 'Standalone client for JUnit.', install: 'io.puth.client:client (Maven)', run: 'mvn test' },
   { id: 'js', label: 'Node.js', language: 'JavaScript', status: 'Beta', description: 'TypeScript client for any test runner.', install: 'npm install --save-dev @puth/client', run: 'npm test' },
   { id: 'laravel-rust', label: 'Laravel Rust', language: 'Rust', status: 'Beta', description: 'Your application answers the browser inside the test, no server needed.', install: 'cargo add --dev puth --features laravel', run: 'cargo test' },
-  { id: 'rust', label: 'Plain Rust', language: 'Rust', status: 'Beta', description: 'The puth crate with #[puth::test], for any Rust project.', install: 'cargo add --dev puth', run: 'cargo test' },
+  { id: 'rust', label: 'Rust', language: 'Rust', status: 'Beta', description: 'The puth crate with #[puth::test], for any Rust project.', install: 'cargo add --dev puth', run: 'cargo test' },
 ];
 
 // Languages shown in the client selector. Planned ones have no clients yet.
@@ -64,6 +64,11 @@ export const clientSidebar: Partial<Record<Sdk, { text: string; link: string }[]
 
 export function isSdk(value: unknown): value is Sdk {
   return typeof value === 'string' && (sdks as readonly string[]).includes(value);
+}
+
+/** Whether the client is the one of its language itself, like PHP, and not an integration, like Laravel. */
+export function isBaseClient(client: Client): boolean {
+  return client.label === client.language;
 }
 
 export function client(sdk: Sdk): Client {

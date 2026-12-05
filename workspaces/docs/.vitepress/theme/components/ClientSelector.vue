@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref } from 'vue';
 import { useSdkState } from '../sdk';
-import { client, clients, languages, plannedLanguages, type Sdk } from '../../lib/sdk';
+import { client, clients, isBaseClient, languages, plannedLanguages, type Sdk } from '../../lib/sdk';
 
 const { sdk, select } = useSdkState();
 const open = ref(false);
@@ -54,8 +54,11 @@ onBeforeUnmount(() => clearTimeout(closeTimer));
       aria-haspopup="true"
       @click="toggle"
     >
-      <span class="language">{{ current.language }}</span>
-      <span class="slash" aria-hidden="true">/</span>
+      <!-- A client without a framework is named by its language alone: "Rust", not "Rust / Rust". -->
+      <template v-if="!isBaseClient(current)">
+        <span class="language">{{ current.language }}</span>
+        <span class="slash" aria-hidden="true">/</span>
+      </template>
       <span class="framework">{{ current.label }}</span>
       <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6" /></svg>
     </button>
@@ -89,7 +92,7 @@ onBeforeUnmount(() => clearTimeout(closeTimer));
             :aria-pressed="item.id === sdk"
             @click="pick(item.id)"
           >
-            <span class="row"><span class="name">{{ item.label }}</span><span class="status" :data-status="item.status">{{ item.status }}</span></span>
+            <span class="row"><span class="name">{{ isBaseClient(item) ? 'No framework' : item.label }}</span><span class="status" :data-status="item.status">{{ item.status }}</span></span>
             <span class="description">{{ item.description }}</span>
           </button>
           <p v-if="!frameworks.length" class="planned-note">{{ language }} support is coming soon.</p>
