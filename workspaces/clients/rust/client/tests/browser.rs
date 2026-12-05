@@ -43,7 +43,7 @@ async fn a_value_ends_the_chain() {
     context.destroy().await;
 }
 
-const FORM: &str = "<input id='name' value='Taylor'><input type='checkbox' name='terms' value='yes'>\
+const FORM: &str = "<input id='name' value='Ada'><input type='checkbox' name='terms' value='yes'>\
     <select name='size'><option value='s'>Small</option><option value='l'>Large</option></select>\
     <p id='greeting'>Hello World</p>";
 
@@ -66,7 +66,7 @@ async fn generated_methods_take_and_return_the_types_of_the_server() {
     assert_eq!(browser.evaluate_with("(a, b) => a + b", [1, 2]).await, 3);
     assert_eq!(browser.resolve_select_options("size").await, ["s", "l"]);
     assert!(browser.is_page().await);
-    assert_eq!(browser.attribute("#name", "value").await, "Taylor");
+    assert_eq!(browser.attribute("#name", "value").await, "Ada");
     assert_eq!(browser.attribute("[name=terms]", "checked").await, true);
     assert!(browser.attribute("#name", "missing").await.is_null());
 
@@ -90,8 +90,8 @@ async fn an_optional_parameter_that_is_left_out_gets_the_default_of_the_server()
 async fn value_reads_and_set_value_writes() {
     let (context, browser) = browser("value_reads_and_set_value_writes").await;
 
-    assert_eq!(browser.set_content(FORM).value("#name").await, "Taylor");
-    assert_eq!(browser.set_value("#name", "Abigail").value("#name").await, "Abigail");
+    assert_eq!(browser.set_content(FORM).value("#name").await, "Ada");
+    assert_eq!(browser.set_value("#name", "Grace").value("#name").await, "Grace");
 
     context.destroy().await;
 }

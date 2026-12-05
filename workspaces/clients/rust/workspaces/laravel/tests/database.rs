@@ -31,7 +31,7 @@ async fn no_test_sees_the_notes_of_another(app: Application, browser: Browser) {
 // The session of the browser is a row of that database too.
 #[puth::test]
 async fn sessions_are_stored_in_the_database(app: Application, browser: Browser) {
-    browser.visit("/").type_("name", "Taylor").press("Save").assert_see("Hello Taylor").await;
+    browser.visit("/").type_("name", "Ada").press("Save").assert_see("Hello Ada").await;
 
     app.assert_database_count("sessions", 1).await;
 }

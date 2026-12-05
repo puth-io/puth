@@ -10,18 +10,18 @@ async fn the_home_page_renders(_app: Application, browser: Browser) {
 
 #[puth::test]
 async fn a_saved_name_is_flashed(_app: Application, browser: Browser) {
-    browser.visit("/").type_("name", "Taylor").press("Save").assert_see("Hello Taylor").await;
+    browser.visit("/").type_("name", "Ada").press("Save").assert_see("Hello Ada").await;
 }
 
 #[puth::test]
-async fn every_browser_has_its_own_session(app: Application, taylor: Browser) {
-    let abigail = app.browser().viewport(1024, 600).await;
-    assert_eq!(abigail.viewport().await["width"], 1024);
+async fn every_browser_has_its_own_session(app: Application, ada: Browser) {
+    let grace = app.browser().viewport(1024, 600).await;
+    assert_eq!(grace.viewport().await["width"], 1024);
 
-    taylor.visit("/").type_("name", "Taylor").press("Save").assert_see("Hello Taylor").await;
-    abigail.visit("/").type_("name", "Abigail").press("Save").assert_see("Hello Abigail").await;
+    ada.visit("/").type_("name", "Ada").press("Save").assert_see("Hello Ada").await;
+    grace.visit("/").type_("name", "Grace").press("Save").assert_see("Hello Grace").await;
 
-    assert_eq!(taylor.visit("/").text("#status").await, "");
+    assert_eq!(ada.visit("/").text("#status").await, "");
 }
 
 #[puth::test]

@@ -69,7 +69,7 @@ fails. A method that returns a value ends the chain with that value.
 ```rust
 browser
     .visit("https://example.com/login")
-    .type_("email", "taylor@example.com")
+    .type_("email", "ada@example.com")
     .type_("password", "secret")
     .press("Log in")
     .assert_path_is("/dashboard")
@@ -138,9 +138,9 @@ arguments of `#[puth::test]` are passed on to it. `app.browser()` starts another
 ```rust
 #[puth::test]
 async fn the_dashboard_greets_the_user(_app: Application, browser: Browser) -> laravel::Result<()> {
-    let user = create!(User { name: "Taylor", email: "taylor@example.com", password: "password" }).await?;
+    let user = create!(User { name: "Ada", email: "ada@example.com", password: "password" }).await?;
 
-    browser.login_as(&user).visit("/dashboard").assert_see("Dashboard of Taylor").await;
+    browser.login_as(&user).visit("/dashboard").assert_see("Dashboard of Ada").await;
 
     Ok(())
 }

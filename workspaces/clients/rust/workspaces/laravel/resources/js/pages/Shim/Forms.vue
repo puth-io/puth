@@ -7,7 +7,7 @@ import { onMounted, reactive, ref } from 'vue';
 export default {
     components: { Head },
     setup() {
-        const name = ref('Taylor');
+        const name = ref('Ada');
         const bio = ref('');
         const count = ref(3);
         const items = ref(['a', 'b']);

@@ -37,8 +37,8 @@ async fn the_history_is_walked(_app: Application) {
     browser.back_with(json!({ "waitUntil": "load" })).assert_path_is("/shim/elements").await;
     browser.forward_with(json!({ "waitUntil": "load" })).assert_path_is("/shim/forms").await;
 
-    browser.type_("name", "Changed").assert_input_value("name", "Changed").refresh().assert_input_value("name", "Taylor").await;
-    browser.type_("name", "Changed").refresh_with(json!({ "waitUntil": "load" })).assert_input_value("name", "Taylor").await;
+    browser.type_("name", "Changed").assert_input_value("name", "Changed").refresh().assert_input_value("name", "Ada").await;
+    browser.type_("name", "Changed").refresh_with(json!({ "waitUntil": "load" })).assert_input_value("name", "Ada").await;
 }
 
 #[puth::test]
@@ -190,9 +190,9 @@ async fn a_clone_is_the_same_page(_app: Application) {
     let browser = browser().await;
 
     let clone = browser.visit("/shim/forms").clone_browser().await;
-    clone.type_("name", "Abigail").await;
+    clone.type_("name", "Grace").await;
 
-    browser.assert_input_value("name", "Abigail").await;
+    browser.assert_input_value("name", "Grace").await;
 }
 
 #[puth::test]

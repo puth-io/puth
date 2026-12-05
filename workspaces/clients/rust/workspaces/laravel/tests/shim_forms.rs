@@ -11,11 +11,11 @@ async fn text_is_typed(_app: Application) {
 
     browser
         .visit("/shim/forms")
-        .type_("name", "Abigail")
-        .assert_input_value("name", "Abigail")
-        .assert_see_in("#echo", "Abigail")
-        .append("name", " Otwell")
-        .assert_input_value("name", "Abigail Otwell")
+        .type_("name", "Grace")
+        .assert_input_value("name", "Grace")
+        .assert_see_in("#echo", "Grace")
+        .append("name", " Hopper")
+        .assert_input_value("name", "Grace Hopper")
         .type_slowly("bio", "Slow")
         .type_slowly_with("bio", "Slower", 5)
         .assert_input_value("bio", "Slower")
@@ -24,11 +24,11 @@ async fn text_is_typed(_app: Application) {
         .assert_input_value("bio", "Slower and on")
         .clear("bio")
         .assert_input_value("bio", "")
-        .assert_input_value_is_not("name", "Taylor")
+        .assert_input_value_is_not("name", "Ada")
         .await;
 
-    assert_eq!(browser.input_value("name").await, "Abigail Otwell");
-    assert_eq!(browser.value("#name").await, "Abigail Otwell");
+    assert_eq!(browser.input_value("name").await, "Grace Hopper");
+    assert_eq!(browser.value("#name").await, "Grace Hopper");
     assert_eq!(browser.set_value("#name", "Set").value("#name").await, "Set");
 
     fails!(browser.type_("locked", "Text"), "Element [locked] is not actionable");
@@ -39,7 +39,7 @@ async fn text_is_typed(_app: Application) {
     fails!(browser.append_slowly("missing", "Text"), "for selector [");
     fails!(browser.append_slowly_with("locked", "Text", 5), "is not actionable");
     fails!(browser.clear("locked"), "is not actionable");
-    fails!(browser.assert_input_value("name", "Taylor"), "Expected value [Taylor] for the [name] input does not equal the actual value [Set]");
+    fails!(browser.assert_input_value("name", "Ada"), "Expected value [Ada] for the [name] input does not equal the actual value [Set]");
     fails!(browser.assert_input_value_is_not("name", "Set"), "for the [name] input");
     fails!(browser.input_value("missing"), "for selector [");
     fails!(browser.value("#missing"), "for selector [body #missing]");
@@ -50,7 +50,7 @@ async fn text_is_typed(_app: Application) {
 async fn keys_are_sent(_app: Application) {
     let browser = browser().await;
 
-    browser.visit("/shim/forms").keys("#name", ["{end}", "!"]).assert_input_value("name", "Taylor!").await;
+    browser.visit("/shim/forms").keys("#name", ["{end}", "!"]).assert_input_value("name", "Ada!").await;
     browser.keys("#name", ["{enter}"]).assert_see_in("#key", "Enter").assert_see_in("#sent", "Sent").await;
 
     fails!(browser.keys("#missing", ["a"]), "for selector [body #missing]");
@@ -158,7 +158,7 @@ async fn buttons_are_pressed(_app: Application) {
     browser
         .visit("/shim/forms")
         .press("Save")
-        .assert_see_in("#saved", "Saved Taylor")
+        .assert_see_in("#saved", "Saved Ada")
         .press("Reset")
         .assert_input_value("name", "")
         .press("send")
@@ -187,8 +187,8 @@ async fn values_focus_and_presence_of_fields_are_asserted(_app: Application) {
 
     browser
         .visit("/shim/forms")
-        .assert_value("#name", "Taylor")
-        .assert_value_is_not("#name", "Abigail")
+        .assert_value("#name", "Ada")
+        .assert_value_is_not("#name", "Grace")
         .click("#name")
         .assert_focused("name")
         .assert_not_focused("email")
@@ -198,8 +198,8 @@ async fn values_focus_and_presence_of_fields_are_asserted(_app: Application) {
         .assert_input_missing_with("phone", Some(100))
         .await;
 
-    fails!(browser.assert_value("#name", "Abigail"), "Did not see expected value [Abigail] within element [#name]");
-    fails!(browser.assert_value_is_not("#name", "Taylor"), "Saw unexpected value [Taylor] within element [#name]");
+    fails!(browser.assert_value("#name", "Grace"), "Did not see expected value [Grace] within element [#name]");
+    fails!(browser.assert_value_is_not("#name", "Ada"), "Saw unexpected value [Ada] within element [#name]");
     fails!(browser.assert_focused("email"), "Expected element [email] to be focused, but it wasn't");
     fails!(browser.assert_not_focused("name"), "Expected element [name] not to be focused, but it was");
     fails!(browser.assert_input_present("phone"), "for selector");
