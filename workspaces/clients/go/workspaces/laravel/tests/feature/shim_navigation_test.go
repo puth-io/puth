@@ -8,6 +8,7 @@ import (
 
 	"go.laravel.com/config"
 	puth "go.puth.io"
+	puthlaravel "go.puth.io/laravel"
 
 	"app/tests"
 )
@@ -18,9 +19,9 @@ import (
 func shimAt(t *testing.T) (browser *puth.Browser, url string) {
 	t.Helper()
 	t.Parallel()
-	url = strings.TrimSuffix(config.From(tests.New(t).Context()).App.URL, "/")
+	client := tests.New(t)
 
-	return puth.NewBrowser(t, puth.Timeout(750)), url
+	return puthlaravel.NewBrowser(t, client, puth.Timeout(750)).Browser, strings.TrimSuffix(config.From(client.Context()).App.URL, "/")
 }
 
 func TestVisitOpensAURL(t *testing.T) {

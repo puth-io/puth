@@ -5,6 +5,7 @@ import (
 	"testing"
 
 	puth "go.puth.io"
+	puthlaravel "go.puth.io/laravel"
 
 	"app/tests"
 )
@@ -19,9 +20,8 @@ type object = map[string]any
 func shim(t *testing.T) *puth.Browser {
 	t.Helper()
 	t.Parallel()
-	tests.New(t)
 
-	return puth.NewBrowser(t, puth.Timeout(750))
+	return puthlaravel.NewBrowser(t, tests.New(t), puth.Timeout(750)).Browser
 }
 
 // The error has to be one, with the given text in its message:

@@ -146,9 +146,9 @@ const tests: Record<Sdk, { file: string; origin: string; lines: Line[] }> = {
     origin: 'http://localhost',
     lines: [
       ['func TestUserCanLogIn(t *testing.T) {'],
-      ['    tests.New(t)'],
+      ['    client := tests.New(t)'],
       [''],
-      ['    puth.NewBrowser(t).'],
+      ['    puthlaravel.NewBrowser(t, client).'],
       ['        Visit("/login").', 1],
       ['        Type("email", "ada@example.com").', 2],
       ['        Type("password", "secret").', 3],

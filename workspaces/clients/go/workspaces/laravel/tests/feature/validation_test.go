@@ -5,7 +5,7 @@ import (
 
 	"go.laravel.com/db"
 	"go.laravel.com/model"
-	puth "go.puth.io"
+	puthlaravel "go.puth.io/laravel"
 
 	"app/models"
 	"app/tests"
@@ -14,7 +14,7 @@ import (
 func TestAValidFormIsSaved(t *testing.T) {
 	client := tests.New(t)
 
-	puth.NewBrowser(t).
+	puthlaravel.NewBrowser(t, client).
 		Visit("/register").
 		Type("name", "Ada").
 		Type("email", "ada@example.com").
@@ -31,7 +31,7 @@ func TestAValidFormIsSaved(t *testing.T) {
 
 func TestAnInvalidFormShowsItsErrorsAndKeepsTheInput(t *testing.T) {
 	client := tests.New(t)
-	browser := puth.NewBrowser(t)
+	browser := puthlaravel.NewBrowser(t, client)
 
 	browser.
 		Visit("/register").
@@ -64,7 +64,7 @@ func TestAnEmailCanOnlyRegisterOnce(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	puth.NewBrowser(t).
+	puthlaravel.NewBrowser(t, client).
 		Visit("/register").
 		AssertSeeIn("#members", "Ada (ada@example.com)").
 		Type("name", "Another Ada").
@@ -82,7 +82,7 @@ func TestAnEmailCanOnlyRegisterOnce(t *testing.T) {
 func TestAnEmptyFormIsNotSaved(t *testing.T) {
 	client := tests.New(t)
 
-	puth.NewBrowser(t).Visit("/register").Press("Register").WaitFor(".error").AssertVisible("#error-name").AssertVisible("#error-email")
+	puthlaravel.NewBrowser(t, client).Visit("/register").Press("Register").WaitFor(".error").AssertVisible("#error-name").AssertVisible("#error-email")
 
 	client.AssertDatabaseEmpty("members")
 }

@@ -5,7 +5,7 @@ A [Laravel Go](https://laravel.com/go) application with Inertia and Vue, tested 
 the integration.
 
 The application answers the browser inside each test, so the tests need a Puth instance but no server for the
-application. `tests/tests.go` connects the two with `puthlaravel.Use(t, client)`.
+application. A test starts its browsers with `puthlaravel.NewBrowser(t, client)`.
 
 ## Tests
 
@@ -13,7 +13,7 @@ application. `tests/tests.go` connects the two with `puthlaravel.Use(t, client)`
 | --- | --- |
 | `tests/feature/browser_test.go` | Pages, forms and sessions in a browser, and both ways to answer its requests |
 | `tests/feature/database_test.go` | The test and its browser sharing one database |
-| `tests/feature/login_test.go` | `ActingAs` and `As`, with several browsers |
+| `tests/feature/login_test.go` | `ActingAs`, `Guest` and `As`, with several browsers |
 | `tests/feature/validation_test.go` | Validation errors in the browser |
 | `tests/feature/http_test.go` | Tests without a browser |
 | `tests/feature/shim_*_test.go` | Every browser method, once passing and once failing |

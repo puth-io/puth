@@ -4,12 +4,12 @@ import (
 	"testing"
 
 	"go.laravel.com/laraveltest"
-	puthlaravel "go.puth.io/laravel"
 
 	"app/bootstrap"
 )
 
-// New builds the application for a test, which also answers the browsers that the test starts.
+// New builds the application for a test. It also answers the browsers that the test starts with
+// puthlaravel.NewBrowser(t, client).
 func New(t testing.TB, with ...laraveltest.Option) *laraveltest.Client {
 	with = append([]laraveltest.Option{
 		laraveltest.Env(map[string]string{
@@ -22,8 +22,5 @@ func New(t testing.TB, with ...laraveltest.Option) *laraveltest.Client {
 		laraveltest.RefreshDatabase,
 	}, with...)
 
-	client := laraveltest.New(t, bootstrap.Options(), with...)
-	puthlaravel.Use(t, client)
-
-	return client
+	return laraveltest.New(t, bootstrap.Options(), with...)
 }

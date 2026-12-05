@@ -13,10 +13,10 @@ The `go.puth.io/laravel` module connects the [Go client](./go) to [Laravel Go](h
 
 <div class="steps">
 
-## Install the modules
+## Install the module
 
 ```sh
-go get go.puth.io go.puth.io/laravel
+go get go.puth.io/laravel
 ```
 
 The integration needs Laravel Go 0.2 and the Go version that Laravel Go asks for, which is newer than the 1.25 of the client alone.
@@ -25,36 +25,9 @@ The integration needs Laravel Go 0.2 and the Go version that Laravel Go asks for
 
 Run a Puth server as described in [Getting started](./getting-started#start-the-server). Tests connect to `http://127.0.0.1:7345`; set `PUTH_INSTANCE_URL` to use another instance.
 
-## Connect your tests
-
-Your application builds its test client in `tests/tests.go`. Add one line there:
-
-```go
-package tests
-
-import (
-	"testing"
-
-	"go.laravel.com/laraveltest"
-	puthlaravel "go.puth.io/laravel"
-
-	"app/bootstrap"
-)
-
-func New(t testing.TB, with ...laraveltest.Option) *laraveltest.Client {
-	// ...
-	client := laraveltest.New(t, bootstrap.Options(), with...)
-	puthlaravel.Use(t, client) // [!code ++]
-
-	return client
-}
-```
-
-`Use` does not reach the Puth instance, so a test without a browser costs nothing.
-
 ## Write a test
 
-A test starts its browsers with `puth.NewBrowser(t)`. Paths like `/notes` are resolved against the `APP_URL` of the application:
+`puthlaravel.NewBrowser(t, client)` starts a browser for the test client of your application. Paths like `/notes` are resolved against the `APP_URL` of the application:
 
 ```go
 package feature_test
@@ -63,14 +36,14 @@ import (
 	"testing"
 
 	"go.laravel.com/db"
-	puth "go.puth.io"
+	puthlaravel "go.puth.io/laravel"
 
 	"app/tests"
 )
 
 func TestANoteIsAdded(t *testing.T) {
 	client := tests.New(t)
-	browser := puth.NewBrowser(t)
+	browser := puthlaravel.NewBrowser(t, client)
 
 	browser.Visit("/notes").Type("body", "Buy milk").Press("Add").AssertSee("Buy milk")
 
@@ -90,14 +63,14 @@ Open the Puth GUI to follow each test while it runs.
 
 ## How a test runs
 
-`puthlaravel.Use(t, client)` is `puth.Use` with a [portal](./go#answer-requests-from-the-test) for the `APP_URL` of the application. A request of a browser is sent through the application with the `Do` of a test client, as `client.Get` and `client.Post` do it. Requests to other URLs than `APP_URL`, like a CDN, load normally.
+`puthlaravel.NewBrowser` is `puth.NewBrowser` with a [portal](./go#answer-requests-from-the-test) for the `APP_URL` of the application, and returns a browser with every method of the [Go client](./go). The browser is closed when the test ends. A request of the browser is sent through the application with the `Do` of a test client, as `client.Get` and `client.Post` do it. Requests to other URLs than `APP_URL`, like a CDN, load normally.
 
 The browser reaches the application of its own test, also when tests run in parallel with `t.Parallel()`.
 
-Requests are answered [on the goroutine of the test](./go#on-the-goroutine-of-the-test), while the test is inside a call on its browser. Pass `puth.Concurrent()` to answer them at any time instead, with what that [costs](./go#beside-the-test):
+Requests are answered [on the goroutine of the test](./go#on-the-goroutine-of-the-test), while the test is inside a call on its browser. Pass `puth.Concurrent()` to answer them at any time instead, with what that [costs](./go#beside-the-test). The [options](./go#browsers) of the Go client go after the client:
 
 ```go
-puthlaravel.Use(t, client, puth.Concurrent())
+browser := puthlaravel.NewBrowser(t, client, puth.Concurrent(), puth.Viewport(390, 844))
 ```
 
 Server-sent events, long polling and WebSockets do not work through the application of the test; see the [limits of portal](./portal#limits).
@@ -115,7 +88,7 @@ func TestTheBrowserSeesWhatTheTestWrote(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	puth.NewBrowser(t).Visit("/notes").AssertSee("Written by the test")
+	puthlaravel.NewBrowser(t, client).Visit("/notes").AssertSee("Written by the test")
 }
 ```
 
@@ -126,7 +99,7 @@ func TestTheBrowserSeesTheTimeOfTheTest(t *testing.T) {
 	client := tests.New(t)
 	client.TravelTo(client.Now().AddDate(2, 0, 0))
 
-	puth.NewBrowser(t).Visit("/").AssertSee(fmt.Sprintf("Year %d", time.Now().Year()+2))
+	puthlaravel.NewBrowser(t, client).Visit("/").AssertSee(fmt.Sprintf("Year %d", time.Now().Year()+2))
 }
 ```
 
@@ -134,21 +107,23 @@ Give every test a database of its own, for example SQLite in memory with `DATABA
 
 ## Several browsers
 
-Every `puth.NewBrowser(t)` is a browser with a session of its own:
+Every `puthlaravel.NewBrowser(t, client)` is a browser with a session of its own. All of them get the same client:
 
 ```go
 func TestEveryBrowserHasItsOwnSession(t *testing.T) {
-	tests.New(t)
-	ada, grace := puth.NewBrowser(t), puth.NewBrowser(t, puth.Viewport(1024, 600))
+	client := tests.New(t)
+	ada, grace := puthlaravel.NewBrowser(t, client), puthlaravel.NewBrowser(t, client)
 
 	ada.Visit("/").Type("name", "Ada").Press("Save").AssertSee("Hello Ada")
 	grace.Visit("/").Type("name", "Grace").Press("Save").AssertSee("Hello Grace")
 }
 ```
 
+A browser keeps its own cookies. It does not get those that the test client kept from `client.Get` or `client.Post`, and the client does not get those of a browser.
+
 ## Act as a user
 
-`puthlaravel.ActingAs(client, &user)` makes the requests of a browser those of a user, without the login form. It is what `client.ActingAs` is for a request of a test, and needs nothing in the application:
+`browser.ActingAs(&user)` makes the requests of a browser those of a user from then on, without the login form. It is what `client.ActingAs` is for a request of a test, and needs nothing in the application:
 
 ```go
 func TestTheDashboardGreetsTheUser(t *testing.T) {
@@ -157,35 +132,37 @@ func TestTheDashboardGreetsTheUser(t *testing.T) {
 	if err := model.Create(client.Context(), &ada); err != nil {
 		t.Fatal(err)
 	}
+	browser := puthlaravel.NewBrowser(t, client)
 
-	browser := puth.NewBrowser(t, puthlaravel.ActingAs(client, &ada))
-
-	browser.Visit("/dashboard").AssertSee("Dashboard of Ada")
+	browser.ActingAs(&ada).Visit("/dashboard").AssertSee("Dashboard of Ada")
 }
 ```
 
-Every browser has its own user, and a browser without the option is a guest:
+Every browser has its own user, and a browser starts as a guest, also when the client it was started with acts as a user. `browser.Guest()` makes it one again:
 
 ```go
-first := puth.NewBrowser(t, puthlaravel.ActingAs(client, &ada))
-second := puth.NewBrowser(t, puthlaravel.ActingAs(client, &grace))
-guest := puth.NewBrowser(t)
+first.ActingAs(&ada).Visit("/dashboard").AssertSee("Dashboard of Ada")
+second.ActingAs(&grace).Visit("/dashboard").AssertSee("Dashboard of Grace")
+
+first.Guest().Refresh().AssertDontSee("Dashboard")
 ```
 
-This is not a login in the session, so the logout of the application does not end it.
+This is not a login in the session, so the logout of the application does not end it, and `Guest()` leaves a login in the session as it is.
+
+`ActingAs`, `Guest` and `As` start a chain. The other methods return the browser of the Go client, which does not have them, so `browser.Visit("/").ActingAs(&ada)` does not compile.
 
 ## A browser with a client of your own
 
-`puthlaravel.As(client)` lets a browser be answered by a test client as you set it up, with its headers, its user or its fakes:
+`browser.As(client)` lets a browser be answered by a test client as you set it up, with its headers or its fakes:
 
 ```go
 tenant := client.NewBrowser().WithHeader("X-Tenant", "acme")
 
-browser := puth.NewBrowser(t, puthlaravel.As(tenant))
+browser.As(tenant).Visit("/orders")
 ```
 
-Start from `client.NewBrowser()`. A test client keeps the cookies of its responses and adds them to every request that lacks them, so two browsers on clients that share those cookies get the session of each other. `Use` and `ActingAs` give every browser a client of its own for this reason.
+Start from `client.NewBrowser()`. A test client keeps the cookies of its responses and adds them to every request that lacks them, so two browsers on clients that share those cookies get the session of each other. Without `As`, a browser is answered by a client without kept cookies for this reason, which is also why the headers of the client passed to `NewBrowser` don't count.
 
 ## Example application
 
-[`workspaces/clients/go/workspaces/laravel`](https://github.com/puth-io/puth/tree/master/workspaces/clients/go/workspaces/laravel) in the Puth repository is a Laravel Go application with Inertia and Vue. Its tests cover pages, forms and sessions, the shared database, several browsers with different users, validation errors, and every browser method once passing and once failing. Use it as a starting point or to check your setup.
+[`workspaces/clients/go/workspaces/laravel`](https://github.com/puth-io/puth/tree/master/workspaces/clients/go/workspaces/laravel) in the Puth repository is a Laravel Go application with Inertia and Vue. Its tests cover pages, forms and sessions, the shared database, `ActingAs` with several browsers, validation errors, and every browser method once passing and once failing. Use it as a starting point or to check your setup.

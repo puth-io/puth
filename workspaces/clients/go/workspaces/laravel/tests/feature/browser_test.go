@@ -7,26 +7,27 @@ import (
 
 	"go.laravel.com/laraveltest"
 	puth "go.puth.io"
+	puthlaravel "go.puth.io/laravel"
 
 	"app/routes"
 	"app/tests"
 )
 
 func TestTheHomePageRendersInABrowser(t *testing.T) {
-	tests.New(t)
+	client := tests.New(t)
 
-	puth.NewBrowser(t).Visit("/").AssertTitle("Laravel Go").AssertSee("Hello from the API")
+	puthlaravel.NewBrowser(t, client).Visit("/").AssertTitle("Laravel Go").AssertSee("Hello from the API")
 }
 
 func TestASavedNameIsFlashedInABrowser(t *testing.T) {
-	tests.New(t)
+	client := tests.New(t)
 
-	puth.NewBrowser(t).Visit("/").Type("name", "Ada").Press("Save").AssertSee("Hello Ada")
+	puthlaravel.NewBrowser(t, client).Visit("/").Type("name", "Ada").Press("Save").AssertSee("Hello Ada")
 }
 
 func TestEveryBrowserHasItsOwnSession(t *testing.T) {
-	tests.New(t)
-	ada, grace := puth.NewBrowser(t), puth.NewBrowser(t, puth.Viewport(1024, 600))
+	client := tests.New(t)
+	ada, grace := puthlaravel.NewBrowser(t, client), puthlaravel.NewBrowser(t, client, puth.Viewport(1024, 600))
 
 	if width := grace.Evaluate("window.innerWidth"); width != float64(1024) {
 		t.Errorf("the page of the second browser is %v wide", width)
@@ -42,8 +43,8 @@ func TestEveryBrowserHasItsOwnSession(t *testing.T) {
 
 // The application answers on the goroutine of the test, while the test is inside a call of its browser.
 func TestTheApplicationAnswersWhileTheBrowserIsCalled(t *testing.T) {
-	tests.New(t)
-	browser := puth.NewBrowser(t)
+	client := tests.New(t)
+	browser := puthlaravel.NewBrowser(t, client)
 
 	page := browser.Visit("/").AssertSee("Ticks:").Text("#page")
 
@@ -61,9 +62,8 @@ func TestTheApplicationAnswersWhileTheBrowserIsCalled(t *testing.T) {
 }
 
 func TestAConcurrentPortalAnswersBetweenCalls(t *testing.T) {
-	puth.Use(t, puth.Concurrent())
-	tests.New(t)
-	browser := puth.NewBrowser(t)
+	client := tests.New(t)
+	browser := puthlaravel.NewBrowser(t, client, puth.Concurrent())
 
 	page := browser.Visit("/").AssertSee("Ticks:").Text("#page")
 
@@ -80,8 +80,8 @@ func TestABrowserReachesTheApplicationOfItsTest(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
 
-			tests.New(t, laraveltest.Env(map[string]string{"APP_NAME": name}))
-			browser := puth.NewBrowser(t)
+			client := tests.New(t, laraveltest.Env(map[string]string{"APP_NAME": name}))
+			browser := puthlaravel.NewBrowser(t, client)
 
 			for range 5 {
 				if shown := browser.Visit("/").Text("#name"); shown != name {
@@ -97,5 +97,5 @@ func TestTheBrowserSeesTheTimeOfTheTest(t *testing.T) {
 	client := tests.New(t)
 	client.TravelTo(client.Now().AddDate(2, 0, 0))
 
-	puth.NewBrowser(t).Visit("/").AssertSee(fmt.Sprintf("Year %d", time.Now().Year()+2))
+	puthlaravel.NewBrowser(t, client).Visit("/").AssertSee(fmt.Sprintf("Year %d", time.Now().Year()+2))
 }

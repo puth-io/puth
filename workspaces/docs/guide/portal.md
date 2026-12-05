@@ -79,7 +79,7 @@ The handler turns each matching `http::Request` into an `http::Response`; see [A
 
 <SdkContent sdk="laravel-go">
 
-`puthlaravel.Use(t, client)` enables portal for the `APP_URL` of the application and answers matching requests with the application of the test client, inside the test process. All other requests load normally. See [How a test runs](./laravel-go#how-a-test-runs).
+`puthlaravel.NewBrowser(t, client)` enables portal for the `APP_URL` of the application and answers matching requests with the application of the test client, inside the test process. All other requests load normally. See [How a test runs](./laravel-go#how-a-test-runs).
 
 </SdkContent>
 
@@ -133,7 +133,7 @@ A handler finds the id as the `puth::portal::BrowserId` extension of the request
 
 <SdkContent sdk="go laravel-go">
 
-`puth.BrowserID(r)` returns the id for a request, and it equals `browser.ID()`. A browser can also have a handler of its own; see [Several browsers](./go#several-browsers). The Laravel Go integration gives every browser its own test client by it.
+`puth.BrowserID(r)` returns the id for a request, and it equals `browser.ID()`. A browser can also have a handler of its own; see [Several browsers](./go#several-browsers). The Laravel Go integration gives every browser a handler of its own, which is how each has its own user.
 
 </SdkContent>
 

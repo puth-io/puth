@@ -6,7 +6,6 @@ import (
 
 	"go.laravel.com/laraveltest"
 	"go.laravel.com/model"
-	puth "go.puth.io"
 	puthlaravel "go.puth.io/laravel"
 
 	"app/models"
@@ -27,37 +26,53 @@ func user(t *testing.T, client *laraveltest.Client, name string) *models.User {
 func TestABrowserActsAsAUser(t *testing.T) {
 	client := tests.New(t)
 	ada := user(t, client, "Ada")
+	browser := puthlaravel.NewBrowser(t, client)
 
-	puth.NewBrowser(t).Visit("/dashboard").AssertDontSee("Dashboard")
-	puth.NewBrowser(t, puthlaravel.ActingAs(client, ada)).Visit("/dashboard").AssertSee("Dashboard of Ada")
+	browser.Visit("/dashboard").AssertDontSee("Dashboard")
+	browser.ActingAs(ada).Refresh().AssertSee("Dashboard of Ada")
 }
 
 func TestEveryBrowserHasItsOwnUser(t *testing.T) {
 	client := tests.New(t)
-	first := puth.NewBrowser(t, puthlaravel.ActingAs(client, user(t, client, "Ada")))
-	second := puth.NewBrowser(t, puthlaravel.ActingAs(client, user(t, client, "Grace")))
-	guest := puth.NewBrowser(t)
+	first, second, guest := puthlaravel.NewBrowser(t, client), puthlaravel.NewBrowser(t, client), puthlaravel.NewBrowser(t, client)
 
-	first.Visit("/dashboard").AssertSee("Dashboard of Ada")
-	second.Visit("/dashboard").AssertSee("Dashboard of Grace")
+	first.ActingAs(user(t, client, "Ada")).Visit("/dashboard").AssertSee("Dashboard of Ada")
+	second.ActingAs(user(t, client, "Grace")).Visit("/dashboard").AssertSee("Dashboard of Grace")
 	guest.Visit("/dashboard").AssertDontSee("Dashboard")
 	first.Refresh().AssertSee("Dashboard of Ada")
+}
+
+func TestABrowserChangesItsUserAndBecomesAGuestAgain(t *testing.T) {
+	client := tests.New(t)
+	ada, grace := user(t, client, "Ada"), user(t, client, "Grace")
+	browser := puthlaravel.NewBrowser(t, client)
+
+	browser.ActingAs(ada).Visit("/dashboard").AssertSee("Dashboard of Ada")
+	browser.ActingAs(grace).Refresh().AssertSee("Dashboard of Grace")
+	browser.Guest().Refresh().AssertDontSee("Dashboard")
 }
 
 // The user is not one of the session, so the logout of the application does not end it.
 func TestALogoutDoesNotEndWhatTheTestSet(t *testing.T) {
 	client := tests.New(t)
-	browser := puth.NewBrowser(t, puthlaravel.ActingAs(client, user(t, client, "Ada")))
+	browser := puthlaravel.NewBrowser(t, client)
 
-	browser.Visit("/dashboard").Press("Log out").AssertSee("Dashboard of Ada")
+	browser.ActingAs(user(t, client, "Ada")).Visit("/dashboard").Press("Log out").AssertSee("Dashboard of Ada")
+}
+
+// A browser starts as a guest, whatever the client it was started with was given.
+func TestABrowserDoesNotTakeTheUserOfItsClient(t *testing.T) {
+	client := tests.New(t)
+
+	puthlaravel.NewBrowser(t, client.ActingAs(user(t, client, "Ada"))).Visit("/dashboard").AssertDontSee("Dashboard")
 }
 
 // A browser that is answered by a client of the test has what the test set on that client.
 func TestABrowserIsAnsweredByAClientOfTheTest(t *testing.T) {
 	client := tests.New(t)
 	ada := user(t, client, "Ada")
+	browser := puthlaravel.NewBrowser(t, client)
 
-	browser := puth.NewBrowser(t, puthlaravel.As(client.NewBrowser().ActingAs(ada)))
-
-	browser.Visit("/dashboard").AssertSee("Dashboard of Ada")
+	browser.As(client.NewBrowser().ActingAs(ada)).Visit("/dashboard").AssertSee("Dashboard of Ada")
+	browser.Guest().Refresh().AssertDontSee("Dashboard")
 }

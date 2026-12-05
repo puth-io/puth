@@ -6,7 +6,7 @@ import (
 	"go.laravel.com/config"
 	"go.laravel.com/db"
 	"go.laravel.com/model"
-	puth "go.puth.io"
+	puthlaravel "go.puth.io/laravel"
 
 	"app/models"
 	"app/tests"
@@ -20,13 +20,13 @@ func TestTheBrowserSeesWhatTheTestWrote(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	puth.NewBrowser(t).Visit("/notes").AssertSee("Written by the test")
+	puthlaravel.NewBrowser(t, client).Visit("/notes").AssertSee("Written by the test")
 }
 
 func TestTheTestSeesWhatTheBrowserWrote(t *testing.T) {
 	client := tests.New(t)
 
-	puth.NewBrowser(t).Visit("/notes").Type("body", "Written in the browser").Press("Add").AssertSee("Written in the browser")
+	puthlaravel.NewBrowser(t, client).Visit("/notes").Type("body", "Written in the browser").Press("Add").AssertSee("Written in the browser")
 
 	client.AssertDatabaseHas("notes", db.Values{"body": "Written in the browser"})
 }
@@ -34,7 +34,7 @@ func TestTheTestSeesWhatTheBrowserWrote(t *testing.T) {
 func TestNoTestSeesTheNotesOfAnother(t *testing.T) {
 	client := tests.New(t)
 
-	if notes := puth.NewBrowser(t).Visit("/notes").Text("ul"); notes != "" {
+	if notes := puthlaravel.NewBrowser(t, client).Visit("/notes").Text("ul"); notes != "" {
 		t.Errorf("the browser sees the notes %q", notes)
 	}
 
@@ -45,7 +45,7 @@ func TestNoTestSeesTheNotesOfAnother(t *testing.T) {
 func TestSessionsAreStoredInTheDatabase(t *testing.T) {
 	client := tests.New(t)
 
-	puth.NewBrowser(t).Visit("/").Type("name", "Ada").Press("Save").AssertSee("Hello Ada")
+	puthlaravel.NewBrowser(t, client).Visit("/").Type("name", "Ada").Press("Save").AssertSee("Hello Ada")
 
 	client.AssertDatabaseCount("sessions", 1)
 }
@@ -53,7 +53,7 @@ func TestSessionsAreStoredInTheDatabase(t *testing.T) {
 // Only the cookies of the browser are sent, not those that a test client kept from earlier responses.
 func TestACookieTheBrowserDroppedIsNotSentAgain(t *testing.T) {
 	client := tests.New(t)
-	browser := puth.NewBrowser(t)
+	browser := puthlaravel.NewBrowser(t, client)
 
 	browser.Visit("/").Visit("/")
 	client.AssertDatabaseCount("sessions", 1)

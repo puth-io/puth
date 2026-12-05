@@ -173,7 +173,7 @@ Follow [Laravel Rust integration](./laravel-rust) to add the `puth` crate with i
 
 <SdkContent sdk="laravel-go">
 
-Follow [Laravel Go integration](./laravel-go) to add the `go.puth.io/laravel` module, connect it in your `tests/tests.go` and run your first test with `puth.NewBrowser(t)`.
+Follow [Laravel Go integration](./laravel-go) to add the `go.puth.io/laravel` module and run your first test with `puthlaravel.NewBrowser(t, client)`.
 
 </SdkContent>
 
