@@ -112,11 +112,11 @@ Every `Browser` argument is a browser with a session of its own. `app.browser()`
 
 ```rust
 #[puth::test]
-async fn every_browser_has_its_own_session(app: Application, taylor: Browser) {
-    let abigail = app.browser().viewport(1024, 600).await;
+async fn every_browser_has_its_own_session(app: Application, ada: Browser) {
+    let grace = app.browser().viewport(1024, 600).await;
 
-    taylor.visit("/").type_("name", "Taylor").press("Save").assert_see("Hello Taylor").await;
-    abigail.visit("/").type_("name", "Abigail").press("Save").assert_see("Hello Abigail").await;
+    ada.visit("/").type_("name", "Ada").press("Save").assert_see("Hello Ada").await;
+    grace.visit("/").type_("name", "Grace").press("Save").assert_see("Hello Grace").await;
 }
 ```
 
@@ -132,9 +132,9 @@ use puth::laravel::prelude::*;
 
 #[puth::test]
 async fn the_dashboard_greets_the_user(_app: Application, browser: Browser) -> laravel::Result<()> {
-    let user = create!(User { name: "Taylor", email: "taylor@example.com", password: "password" }).await?;
+    let user = create!(User { name: "Ada", email: "ada@example.com", password: "password" }).await?;
 
-    browser.login_as(&user).visit("/dashboard").assert_see("Dashboard of Taylor").await;
+    browser.login_as(&user).visit("/dashboard").assert_see("Dashboard of Ada").await;
 
     Ok(())
 }
@@ -143,8 +143,8 @@ async fn the_dashboard_greets_the_user(_app: Application, browser: Browser) -> l
 `login_as` is part of a chain, so one chain can change the user, and every browser has its own:
 
 ```rust
-first.login_as(&taylor).visit("/dashboard").assert_see("Dashboard of Taylor").await;
-second.login_as(&abigail).visit("/dashboard").assert_see("Dashboard of Abigail").await;
+first.login_as(&ada).visit("/dashboard").assert_see("Dashboard of Ada").await;
+second.login_as(&grace).visit("/dashboard").assert_see("Dashboard of Grace").await;
 ```
 
 This is not a login in the session, so the logout of the application does not end it. `browser.logout()` does, and leaves a login in the session of the browser as it is.

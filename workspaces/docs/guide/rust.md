@@ -92,7 +92,7 @@ Calls on a browser are lazy. They build a chain that runs in order once it is aw
 ```rust
 browser
     .visit("https://app.test/login")
-    .type_("email", "taylor@example.com")
+    .type_("email", "ada@example.com")
     .type_("password", "secret")
     .press("Log in")
     .assert_path_is("/dashboard")

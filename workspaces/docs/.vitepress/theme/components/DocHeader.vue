@@ -1,14 +1,16 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { useData, type DefaultTheme } from 'vitepress';
-import { useSdk } from '../sdk';
+import { useSdk, useSdkState } from '../sdk';
 import { client, clientSidebar, hasOwnExamples, pageSdks, sdks } from '../../lib/sdk';
 import ClientSelector from './ClientSelector.vue';
 
 const { page, frontmatter, theme } = useData<DefaultTheme.Config>();
 const sdk = useSdk();
 const current = computed(() => client(sdk.value));
-const fallback = computed(() => !hasOwnExamples(sdk.value, pageSdks(frontmatter.value)));
+const { fixed } = useSdkState();
+// A page of one client, like the Laravel Rust integration, is written for that client and has nothing to fall back to.
+const fallback = computed(() => !fixed.value && !hasOwnExamples(sdk.value, pageSdks(frontmatter.value)));
 
 // "Introduction / 02" from the sidebar group that lists this page.
 const crumb = computed(() => {
