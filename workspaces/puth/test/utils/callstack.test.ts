@@ -5,6 +5,7 @@ import { Return } from '../../src/context/Return';
 import { Browser } from '../../src/shims/Browser';
 import { Call } from '../../src/utils/Call';
 import { CallStack } from '../../src/utils/CallStack';
+import { PortalQueue } from '../../src/utils/PortalQueue';
 
 const logger = {
     debug: () => {},
@@ -14,7 +15,9 @@ const logger = {
 
 function makeStack(overrides: Record<string, unknown> = {}) {
     const page = {};
-    const context = {
+    const context: any = {
+        callStacks: new Map(),
+        handlePortalRequest: vi.fn((request) => context.portalQueue.send(request)),
         caches: { dialog: new Map() },
         waitingForDialog: [],
         puth: { logger },
@@ -27,12 +30,11 @@ function makeStack(overrides: Record<string, unknown> = {}) {
         },
         ...overrides,
     };
+    context.portalQueue = new PortalQueue(context);
+    const stack = new CallStack(context, page as any);
+    context.callStacks.set(page, stack);
 
-    return {
-        context,
-        page,
-        stack: new CallStack(context as any, page as any),
-    };
+    return { context, page, stack, queue: context.portalQueue as PortalQueue };
 }
 
 function makeCall(functionName = 'click') {
@@ -82,7 +84,7 @@ describe('CallStack', () => {
     });
 
     it('keeps a dialog result when the interrupted call finishes during a portal request', async () => {
-        const { context, stack } = makeStack();
+        const { context, stack, queue } = makeStack();
         const call = makeCall();
         const dialog = {
             message: () => 'Confirm?',
@@ -92,20 +94,21 @@ describe('CallStack', () => {
 
         await call.resolve(Return.ServerRequest({ psuri: '1' }).serialize());
         stack.activeCall = call;
-        stack.portal.queue.active.push({ psuri: '1' });
+        queue.carrier = stack;
+        queue.active.push({ psuri: '1' } as any);
 
         await stack.onDialogOpen(dialog as any);
 
         expect(context.caches.dialog.get(stack['page'])).toBe(dialog);
-        expect(stack.portal.waiting.response).toEqual(
-            Return.Dialog({ message: 'Confirm?', defaultValue: '', type: 'confirm' }).serialize(),
-        );
+        expect(queue.waiting).toEqual({
+            result: Return.Dialog({ message: 'Confirm?', defaultValue: '', type: 'confirm' }).serialize(),
+        });
 
         stack.conclude(call, Return.Self().serialize());
 
-        expect(stack.portal.waiting.response).toEqual(
-            Return.Dialog({ message: 'Confirm?', defaultValue: '', type: 'confirm' }).serialize(),
-        );
+        expect(queue.waiting).toEqual({
+            result: Return.Dialog({ message: 'Confirm?', defaultValue: '', type: 'confirm' }).serialize(),
+        });
         expect(stack.skipCallResponses).not.toContain(call);
     });
 
@@ -130,8 +133,8 @@ describe('CallStack', () => {
     });
 
     it('encodes direct portal request bodies as UTF-8', async () => {
-        const { stack } = makeStack();
-        const handle = vi.spyOn(stack, 'handlePortalRequest').mockImplementation(() => {});
+        const { context, stack } = makeStack();
+        const handle = context.handlePortalRequest;
         const cdp = { send: vi.fn() };
         const postData = JSON.stringify({ message: 'Grüße 👋' });
 
@@ -150,8 +153,8 @@ describe('CallStack', () => {
     });
 
     it('retrieves omitted portal request bodies when detours are disabled', async () => {
-        const { stack } = makeStack();
-        const handle = vi.spyOn(stack, 'handlePortalRequest').mockImplementation(() => {});
+        const { context, stack } = makeStack();
+        const handle = context.handlePortalRequest;
         const cdp = {
             send: vi.fn().mockResolvedValue({ postData: 'large request body' }),
         };
@@ -169,31 +172,6 @@ describe('CallStack', () => {
 
         expect(cdp.send).toHaveBeenCalledWith('Network.getRequestPostData', { requestId: 'network-1' });
         expect(Buffer.from(handle.mock.calls[0][0].data, 'base64').toString('utf8')).toBe('large request body');
-    });
-
-    it('rejects a portal response that does not match the active request', async () => {
-        const { context, stack } = makeStack();
-        const activeHandler = vi.fn();
-        const otherHandler = vi.fn();
-        const activeRequest = { psuri: '1' };
-        stack.activeCall = makeCall();
-        stack.portal.queue.active.push(activeRequest);
-        context.psuriCache.set('1', { stack, handler: activeHandler });
-        context.psuriCache.set('2', { stack, handler: otherHandler });
-
-        await expect(stack.handlePortalResponse({
-            psuri: '2',
-            type: 'PortalResponse',
-            headers: {},
-            body: btoa('wrong response'),
-            status: 200,
-        }, { resolve: vi.fn() })).rejects.toThrow(/does not match/);
-
-        expect(stack.portal.queue.active).toEqual([activeRequest]);
-        expect(activeHandler).not.toHaveBeenCalled();
-        expect(otherHandler).not.toHaveBeenCalled();
-        expect(context.psuriCache.has('1')).toBe(true);
-        expect(context.psuriCache.has('2')).toBe(true);
     });
 
     it('fails a paused request when portal interception throws', async () => {
@@ -268,7 +246,7 @@ describe('CallStack', () => {
     });
 
     it('continues the portal queue when Chrome already canceled the intercepted request', async () => {
-        const { stack } = makeStack();
+        const { stack, queue } = makeStack();
         const call = makeCall();
         const protocolError = new ProtocolError();
         protocolError.originalMessage = 'Invalid InterceptionId.';
@@ -285,9 +263,9 @@ describe('CallStack', () => {
                 hasPostData: false,
             },
         } as any, '/app.css', cdp as any);
-        stack.portal.waiting.response = Return.Self().serialize();
+        queue.park(stack, Return.Self().serialize());
 
-        await stack.handlePortalResponse({
+        await queue.respond({
             psuri: '1',
             type: 'PortalResponse',
             headers: { 'Content-Type': 'text/css' },
@@ -295,7 +273,7 @@ describe('CallStack', () => {
             status: 200,
         }, response);
 
-        expect(stack.portal.queue.active).toHaveLength(0);
+        expect(queue.active).toHaveLength(0);
         expect(response.resolve).toHaveBeenCalledWith(Return.Self().serialize());
     });
 });
@@ -319,23 +297,43 @@ describe('CallStack disposal', () => {
     });
 
     it('settles the portal response a client is waiting on', async () => {
-        const { stack } = makeStack();
+        const { stack, queue } = makeStack();
         const response = Promise.withResolvers<unknown>();
-        stack.portal.open.response = response;
-        stack.portal.queue.active.push({ psuri: '1' });
-        stack.portal.queue.backlog.push({ psuri: '2' });
+        stack.activeCall = makeCall();
+        queue.carrier = stack;
+        queue.open = response;
 
         stack.dispose('Context destroyed while a call was pending.');
 
         await expect(response.promise).resolves.toMatchObject({ type: 'error', code: 'PageUnavailable' });
-        expect(stack.portal.queue.active).toEqual([]);
-        expect(stack.portal.queue.backlog).toEqual([]);
+        expect(queue.carrier).toBeUndefined();
+    });
+
+    it('tells a client that answers a request at the end of the queue, which keeps the requests of other pages', async () => {
+        const { context, stack, queue } = makeStack();
+        const call = makeCall();
+        await call.resolve(Return.ServerRequest({ psuri: '1' }).serialize());
+        stack.activeCall = call;
+        queue.carrier = stack;
+        queue.active.push({ psuri: '1' } as any, { psuri: '2' } as any);
+        context.psuriCache.set('1', { stack, handler: vi.fn() });
+        context.psuriCache.set('2', { stack: {}, handler: vi.fn() });
+
+        stack.dispose('Page closed while a call was pending.');
+
+        const first = { resolve: vi.fn() };
+        await queue.respond({ psuri: '1', type: 'PortalResponse', status: 200, headers: {}, body: '' }, first);
+        expect(first.resolve.mock.calls[0][0]).toMatchObject({ type: 'ServerRequest', value: { request: { psuri: '2' } } });
+
+        const last = { resolve: vi.fn() };
+        await queue.respond({ psuri: '2', type: 'PortalResponse', status: 200, headers: {}, body: '' }, last);
+        expect(last.resolve).toHaveBeenCalledWith(expect.objectContaining({ code: 'PageUnavailable' }));
     });
 
     it('settles an initial call that was waiting behind the portal queue', async () => {
-        const { stack } = makeStack();
+        const { stack, queue } = makeStack();
         const call = makeCall();
-        stack.portal.initial.call = call;
+        queue.initial = { stack, call };
 
         stack.dispose('Page closed while a call was pending.');
 
@@ -374,179 +372,5 @@ describe('CallStack disposal', () => {
         } finally {
             vi.useRealTimers();
         }
-    });
-});
-
-describe('CallStack portal failures', () => {
-    function pendingRequest(overrides: Record<string, unknown> = {}) {
-        const { context, stack } = makeStack(overrides);
-        const handler = vi.fn().mockResolvedValue(undefined);
-        const call = makeCall();
-        stack.activeCall = call;
-        stack.portal.queue.active.push({ psuri: '1' });
-        context.psuriCache.set('1', { stack, handler });
-
-        return { context, stack, handler, call };
-    }
-
-    it('reports a client failure instead of a response', async () => {
-        const { stack, handler } = pendingRequest();
-
-        await stack.handlePortalResponse({
-            psuri: '1',
-            type: 'PortalResponse',
-            error: { reason: 'ConnectionRefused', message: 'connect ECONNREFUSED' },
-        }, { resolve: vi.fn() });
-
-        expect(handler).toHaveBeenCalledWith(
-            { reason: 'ConnectionRefused', message: 'connect ECONNREFUSED' }, undefined, '', [],
-        );
-        expect(stack.portal.queue.active).toEqual([]);
-    });
-
-    it('passes HTTP error responses through as responses', async () => {
-        const { stack, handler } = pendingRequest();
-
-        await stack.handlePortalResponse({
-            psuri: '1',
-            type: 'PortalResponse',
-            status: 503,
-            headers: {},
-            body: btoa('unavailable'),
-        }, { resolve: vi.fn() });
-
-        expect(handler).toHaveBeenCalledWith(undefined, 503, btoa('unavailable'), []);
-    });
-
-    it('falls back to a generic reason CDP accepts', async () => {
-        const { stack, handler } = pendingRequest();
-
-        await stack.handlePortalResponse({
-            psuri: '1', type: 'PortalResponse', error: { reason: 'NotACdpReason' },
-        }, { resolve: vi.fn() });
-
-        expect(handler.mock.calls[0][0]).toMatchObject({ reason: 'Failed' });
-    });
-
-    it('treats a response without status or body as failed', async () => {
-        const { context, stack, handler } = pendingRequest();
-
-        await stack.handlePortalResponse({ psuri: '1', type: 'PortalResponse' }, { resolve: vi.fn() });
-
-        expect(handler.mock.calls[0][0]).toMatchObject({ reason: 'Failed' });
-        expect(context.psuriCache.has('1')).toBe(false);
-    });
-
-    it('fails the request and keeps the queue moving when delivery throws', async () => {
-        const { context, stack, handler } = pendingRequest();
-        handler.mockRejectedValueOnce(new Error('invalid response'));
-        const next = { psuri: '2' };
-        stack.portal.queue.active.push(next);
-        context.psuriCache.set('2', { stack, handler: vi.fn() });
-        const response = { resolve: vi.fn() };
-
-        await stack.handlePortalResponse({
-            psuri: '1', type: 'PortalResponse', status: 200, headers: {}, body: '',
-        }, response);
-
-        expect(handler).toHaveBeenLastCalledWith({ reason: 'Failed' }, 0, '', []);
-        expect(response.resolve.mock.calls[0][0]).toMatchObject({ type: 'ServerRequest' });
-        expect(stack.portal.queue.active).toEqual([next]);
-    });
-
-    it('fails requests the client never answers', async () => {
-        vi.useFakeTimers();
-        try {
-            const { context, stack, handler } = pendingRequest({ portalTimeout: 5000 });
-            const backlogged = vi.fn().mockResolvedValue(undefined);
-            context.psuriCache.set('2', { stack, handler: backlogged });
-            stack.portal.queue.backlog.push({ psuri: '2' });
-
-            stack.createServerRequest(stack.portal.queue.active[0]);
-            await vi.advanceTimersByTimeAsync(5000);
-
-            expect(handler.mock.calls[0][0]).toMatchObject({ reason: 'TimedOut' });
-            expect(backlogged.mock.calls[0][0]).toMatchObject({ reason: 'TimedOut' });
-            expect(context.psuriCache.size).toBe(0);
-            expect(stack.portal.queue.active).toEqual([]);
-            expect(stack.portal.queue.backlog).toEqual([]);
-        } finally {
-            vi.useRealTimers();
-        }
-    });
-
-    it('does not time out once the client answered', async () => {
-        vi.useFakeTimers();
-        try {
-            const { stack, handler } = pendingRequest({ portalTimeout: 5000 });
-
-            stack.createServerRequest(stack.portal.queue.active[0]);
-            await stack.handlePortalResponse({
-                psuri: '1', type: 'PortalResponse', status: 200, headers: {}, body: '',
-            }, { resolve: vi.fn() });
-            await vi.advanceTimersByTimeAsync(5000);
-
-            expect(handler).toHaveBeenCalledOnce();
-        } finally {
-            vi.useRealTimers();
-        }
-    });
-
-    it('releases a finished call that only waited for the portal queue', () => {
-        const { stack } = pendingRequest();
-        const response = { resolve: vi.fn() };
-        stack.portal.open.response = response;
-        stack.portal.waiting.response = Return.Self().serialize();
-
-        stack.failPortalRequests('Aborted', 'The client disconnected.');
-
-        expect(response.resolve).toHaveBeenCalledWith(Return.Self().serialize());
-        expect(stack.activeCall).toBeUndefined();
-    });
-
-    it('fails portal work when the waiting client disconnects', () => {
-        const { context, stack, handler } = pendingRequest();
-        const response = Promise.withResolvers<unknown>();
-        stack.portal.open.response = response;
-
-        stack.clientDisconnected(response);
-
-        expect(handler.mock.calls[0][0]).toMatchObject({ reason: 'Aborted' });
-        expect(stack.portal.open.response).toBeUndefined();
-        expect(context.psuriCache.size).toBe(0);
-    });
-
-    it('ignores disconnects of unrelated clients', () => {
-        const { stack, handler } = pendingRequest();
-
-        stack.clientDisconnected(Promise.withResolvers<unknown>());
-
-        expect(handler).not.toHaveBeenCalled();
-    });
-
-    it('drops a canceled request from the backlog', () => {
-        const { context, stack } = makeStack();
-        stack.portal.queue.backlog.push({ psuri: '1' }, { psuri: '2' });
-        context.psuriCache.set('1', { stack });
-        context.psuriCache.set('2', { stack });
-
-        stack.cancelPortalRequest('1');
-
-        expect(stack.portal.queue.backlog).toEqual([{ psuri: '2' }]);
-        expect(context.psuriCache.has('1')).toBe(false);
-    });
-
-    it('keeps a canceled request the client is handling but ignores its answer', async () => {
-        const { context, stack, handler } = pendingRequest();
-
-        stack.cancelPortalRequest('1');
-        expect(context.psuriCache.has('1')).toBe(true);
-
-        await stack.handlePortalResponse({
-            psuri: '1', type: 'PortalResponse', status: 200, headers: {}, body: '',
-        }, { resolve: vi.fn() });
-
-        expect(handler).not.toHaveBeenCalled();
-        expect(stack.portal.queue.active).toEqual([]);
     });
 });

@@ -48,7 +48,7 @@ describe('Portal socket', () => {
         const { type, request } = await next();
         assert.strictEqual(type, 'request');
         assert.strictEqual(request.url, fixtureUrl('/through-socket'));
-        assert.strictEqual(context.callStacks.get(page)!.portal.queue.backlog.length, 0);
+        assert.strictEqual(context.portalQueue.backlog.length, 0);
 
         await socket.receive(JSON.stringify({ type: 'response', response: {
             psuri: request.psuri,

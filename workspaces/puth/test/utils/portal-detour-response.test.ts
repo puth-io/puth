@@ -30,6 +30,8 @@ describe('portal detour HTTP responses', () => {
                 await puth.contextCreate({ portal: true, detour: true });
 
                 const stack = new CallStack(context, {} as any);
+                context.callStacks.set(stack.page, stack);
+        context.callStacks.set(stack.page, stack);
                 const call = new Call({ function: 'click' }, Promise.withResolvers(), {});
                 stack.activeCall = call;
 
@@ -64,7 +66,7 @@ describe('portal detour HTTP responses', () => {
                 const forwarded = await call.response.promise as any;
                 expect(forwarded.type).toBe('ServerRequest');
                 expect(Buffer.from(forwarded.value.request.data, 'base64').toString()).toBe('upload body');
-                stack.portal.waiting.response = Return.Self().serialize();
+                context.portalQueue.park(stack, Return.Self().serialize());
 
                 const reply = await fetch(new URL('portal/response', base), {
                     method: 'PATCH',
@@ -96,6 +98,7 @@ describe('portal detour HTTP responses', () => {
     it('preserves response bytes for direct CDP fulfillment', async () => {
         const context = new Context({ logger: { debug() {} } } as any, { detour: false });
         const stack = new CallStack(context, {} as any);
+        context.callStacks.set(stack.page, stack);
         stack.activeCall = new Call({ function: 'click' }, Promise.withResolvers(), {});
         const commands: [string, any][] = [];
         const cdp = { async send(method: string, params: any) { commands.push([method, params]); } };
@@ -103,10 +106,10 @@ describe('portal detour HTTP responses', () => {
             requestId: 'fetch-direct',
             request: { url: 'http://example.test/', method: 'GET', headers: {} },
         } as any, '/', cdp as any);
-        stack.portal.waiting.response = Return.Self().serialize();
+        context.portalQueue.park(stack, Return.Self().serialize());
         const body = Buffer.from([0, 128, 255, 13, 10]);
-        await stack.handlePortalResponse({
-            psuri: stack.portal.queue.active[0].psuri,
+        await context.portalQueue.respond({
+            psuri: context.portalQueue.active[0].psuri,
             type: 'PortalResponse',
             status: 200,
             headers: {},

@@ -37,7 +37,7 @@ describe('Portal detours in Chrome', () => {
         const navigation = page.goto('http://example.test/form');
         const documentRequest = (await call.response.promise as any).value.request;
         const next = Promise.withResolvers<any>();
-        await stack.handlePortalResponse({
+        await context.portalQueue.respond({
             psuri: documentRequest.psuri,
             type: 'PortalResponse',
             status: 200,
@@ -62,7 +62,7 @@ describe('Portal detours in Chrome', () => {
         while (uploadRequest.path !== '/upload') {
             // For example the favicon of the page.
             const following = Promise.withResolvers<any>();
-            await stack.handlePortalResponse({
+            await context.portalQueue.respond({
                 psuri: uploadRequest.psuri, type: 'PortalResponse', status: 404, headers: {}, body: '',
             }, following);
             uploadRequest = (await Promise.race([following.promise, blocked])).value.request;
@@ -70,7 +70,7 @@ describe('Portal detours in Chrome', () => {
         assert.match(uploadRequest.headers['content-type'], /^multipart\/form-data; boundary=/);
         assert.include(atob(uploadRequest.data), 'from disk');
 
-        await stack.handlePortalResponse({
+        await context.portalQueue.respond({
             psuri: uploadRequest.psuri, type: 'PortalResponse', status: 200, headers: {}, body: btoa('uploaded'),
         }, { resolve: vi.fn() });
         assert.strictEqual(await upload, 'uploaded');

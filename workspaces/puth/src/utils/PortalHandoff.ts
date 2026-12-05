@@ -1,7 +1,8 @@
 import type Context from '../Context';
 import { Return } from '../context/Return';
 import { type Browser } from '../shims/Browser';
-import { type CallStack, type PortalRequest, type PortalResponse } from './CallStack';
+import { type CallStack } from './CallStack';
+import { type PortalRequest, type PortalResponse } from './PortalQueue';
 
 const DEFAULT_HANDOFF_TIMEOUT = 30 * 60 * 1000;
 
@@ -58,7 +59,7 @@ export class PortalHandoff {
         this.holder = undefined;
         this.inFlight = true;
 
-        holder.resolve(stack.createServerRequest(request));
+        holder.resolve(this.context.portalQueue.createServerRequest(request));
     }
 
     async respond(response: PortalResponse, res: Holder) {
@@ -67,7 +68,7 @@ export class PortalHandoff {
             throw new Error(`Portal response [${response.psuri}] does not match the active portal request.`);
         }
 
-        await current.stack.deliverPortalResponse(response);
+        await this.context.portalQueue.deliver(response);
         this.queue.shift();
         this.inFlight = false;
 
@@ -96,9 +97,9 @@ export class PortalHandoff {
         clearTimeout(this.timer);
         this.context.recordHandoff('ended', reason);
 
-        // Whatever the test did not get to goes back to the stacks, for the calls it makes next.
+        // Whatever the test did not get to goes back to the portal queue, for the calls it makes next.
         const unsent = this.inFlight ? this.queue.splice(1) : this.queue.splice(0);
-        unsent.forEach(({ request, stack }) => stack.portal.queue.backlog.push(request));
+        unsent.forEach(({ request }) => this.context.portalQueue.backlog.push(request));
 
         if (! this.inFlight) {
             this.context.portalHandoff = undefined;
@@ -118,6 +119,12 @@ export class PortalHandoff {
             this.inFlight = false;
             this.sendNext();
         }
+    }
+
+    // The test does not answer anymore, and its requests were failed already.
+    forgetAll() {
+        this.queue = [];
+        this.inFlight = false;
     }
 
     clientDisconnected(response: Holder) {

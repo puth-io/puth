@@ -29,7 +29,7 @@ describe('Portal request bodies in Chrome', () => {
         let forwarded = call.response.promise as Promise<any>;
         const answer = async (request: any, status = 200, html = '') => {
             const next = Promise.withResolvers<any>();
-            await stack.handlePortalResponse({
+            await context.portalQueue.respond({
                 psuri: request.psuri, type: 'PortalResponse', status, headers: { 'Content-Type': 'text/html' }, body: btoa(html),
             }, next);
             forwarded = next.promise;

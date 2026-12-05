@@ -30,13 +30,13 @@ describe('Portal failures in Chrome', () => {
         const navigation = page.goto(fixtureUrl('/through-portal')).catch((error) => error);
         const forwarded = await call.response.promise as any;
 
-        return { stack, navigation, psuri: forwarded.value.request.psuri };
+        return { queue: context.portalQueue, navigation, psuri: forwarded.value.request.psuri };
     }
 
     it('fails the browser request with the reported network error', async () => {
-        const { stack, navigation, psuri } = await portalRequest();
+        const { queue, navigation, psuri } = await portalRequest();
 
-        await stack.handlePortalResponse({
+        await queue.respond({
             psuri, type: 'PortalResponse', error: { reason: 'ConnectionRefused', message: 'refused' },
         }, { resolve: vi.fn() });
 
@@ -44,9 +44,9 @@ describe('Portal failures in Chrome', () => {
     });
 
     it('delivers an HTTP error response as a page', async () => {
-        const { stack, navigation, psuri } = await portalRequest();
+        const { queue, navigation, psuri } = await portalRequest();
 
-        await stack.handlePortalResponse({
+        await queue.respond({
             psuri,
             type: 'PortalResponse',
             status: 503,
@@ -58,9 +58,9 @@ describe('Portal failures in Chrome', () => {
     });
 
     it('delivers a response with a status code that has no standard phrase', async () => {
-        const { stack, navigation, psuri } = await portalRequest();
+        const { queue, navigation, psuri } = await portalRequest();
 
-        await stack.handlePortalResponse({
+        await queue.respond({
             psuri,
             type: 'PortalResponse',
             status: 419,
@@ -145,7 +145,7 @@ describe('Portal failures over HTTP', () => {
         const session = await detourRequest();
         const psuri = await forwardedPsuri(session);
 
-        await session.stack.handlePortalResponse({
+        await session.context.portalQueue.respond({
             psuri, type: 'PortalResponse', error: { reason: 'ConnectionReset', message: 'upstream reset' },
         }, { resolve: vi.fn() });
 
@@ -159,7 +159,7 @@ describe('Portal failures over HTTP', () => {
         const session = await detourRequest();
         const psuri = await forwardedPsuri(session);
 
-        await session.stack.handlePortalResponse({
+        await session.context.portalQueue.respond({
             psuri, type: 'PortalResponse', status: 502, headers: {}, body: btoa('from the application'),
         }, { resolve: vi.fn() });
 
@@ -172,7 +172,7 @@ describe('Portal failures over HTTP', () => {
         const session = await detourRequest();
         const psuri = await forwardedPsuri(session);
 
-        await session.stack.handlePortalResponse({
+        await session.context.portalQueue.respond({
             psuri, type: 'PortalResponse', status, headers: {}, body: '',
         }, { resolve: vi.fn() });
 
@@ -183,7 +183,7 @@ describe('Portal failures over HTTP', () => {
         const session = await detourRequest();
         const psuri = await forwardedPsuri(session);
 
-        await session.stack.handlePortalResponse({
+        await session.context.portalQueue.respond({
             psuri, type: 'PortalResponse', status: 200, headers: {}, body: 'not base64!',
         }, { resolve: vi.fn() });
 
@@ -204,21 +204,21 @@ describe('Portal failures over HTTP', () => {
 
     it('forgets a detour the browser abandoned', async () => {
         const session = await detourRequest({ activeCall: false });
-        await vi.waitFor(() => assert.lengthOf(session.stack.portal.queue.backlog, 1));
+        await vi.waitFor(() => assert.lengthOf(session.context.portalQueue.backlog, 1));
 
         session.abort.abort();
 
-        await vi.waitFor(() => assert.lengthOf(session.stack.portal.queue.backlog, 0));
+        await vi.waitFor(() => assert.lengthOf(session.context.portalQueue.backlog, 0));
         assert.strictEqual(session.context.psuriCache.size, 0);
     });
 
     it('keeps a healthy detour after its request body was consumed', async () => {
         const session = await detourRequest({ activeCall: false });
-        await vi.waitFor(() => assert.lengthOf(session.stack.portal.queue.backlog, 1));
+        await vi.waitFor(() => assert.lengthOf(session.context.portalQueue.backlog, 1));
 
         await new Promise((resolve) => setTimeout(resolve, 100));
 
-        assert.lengthOf(session.stack.portal.queue.backlog, 1);
+        assert.lengthOf(session.context.portalQueue.backlog, 1);
         session.abort.abort();
     });
 
@@ -235,11 +235,11 @@ describe('Portal failures over HTTP', () => {
             }),
             signal: client.signal,
         }).catch((error) => error);
-        await vi.waitFor(() => assert.isOk(session.stack.portal.open.response));
+        await vi.waitFor(() => assert.isOk(session.context.portalQueue.open));
 
         client.abort();
         await reply;
 
-        await vi.waitFor(() => assert.isNotOk(session.stack.portal.open.response));
+        await vi.waitFor(() => assert.isNotOk(session.context.portalQueue.open));
     });
 });

@@ -1,12 +1,12 @@
 import type Context from '../Context';
-import type { CallStack, PortalRequest, PortalResponse } from './CallStack';
+import type { PortalRequest, PortalResponse } from './PortalQueue';
 
 /**
  * The connection of a client that answers portal requests at any time, not only while one of its calls is open.
  *
  * Rules:
- * - While a context has a socket, every portal request goes to it and none enters the queues of a call stack, so
- *   calls are never answered with a ServerRequest. Without a socket the portal works through calls as before.
+ * - While a context has a socket, every portal request goes to it and none enters the portal queue, so calls are
+ *   never answered with a ServerRequest. Without a socket the portal works through calls, see PortalQueue.
  * - Requests are sent as they arrive and answered in any order. Each is matched by its psuri.
  * - An answer for a psuri that is no longer pending is dropped: the browser gave up on it or it timed out.
  * - When the socket closes, what it still had pending fails in the browser, because no one is left to answer it.
@@ -65,8 +65,9 @@ export class PortalSocket {
             return;
         }
 
-        const stack: CallStack|undefined = this.context.psuriCache.get(response.psuri)?.stack;
-        await stack?.deliverPortalResponse(response);
+        if (this.context.psuriCache.has(response.psuri)) {
+            await this.context.portalQueue.deliver(response);
+        }
     }
 
     close() {
@@ -91,7 +92,8 @@ export class PortalSocket {
             return;
         }
 
-        const stack = this.context.psuriCache.get(psuri)?.stack;
-        void stack?.deliverPortalResponse({ psuri, type: 'PortalResponse', error: { reason, message } });
+        if (this.context.psuriCache.has(psuri)) {
+            void this.context.portalQueue.deliver({ psuri, type: 'PortalResponse', error: { reason, message } });
+        }
     }
 }

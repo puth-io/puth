@@ -29,7 +29,8 @@ import {ContextStatus, Constructors, ConstructorValues, SNAPSHOT_VERSION, type I
 import {tmpdir} from 'node:os';
 import { Browser, ExpectationFailed } from './shims/Browser';
 import { type BrowserRefContext } from './handlers/BrowserHandler';
-import { CallStack, type PortalFailure, type PortalRequest, type PortalResponse } from './utils/CallStack';
+import { CallStack } from './utils/CallStack';
+import { PortalQueue, type PortalFailure, type PortalRequest, type PortalResponse } from './utils/PortalQueue';
 import { Call } from './utils/Call';
 import { createHash } from 'node:crypto';
 import { PageClosedError, isConnectionLost, isNavigationError, isPageClosed } from './utils/TargetErrors';
@@ -293,6 +294,8 @@ class Context extends Generic {
         for (let page of [...this.callStacks.keys()]) {
             this.untrackPage(page)?.dispose('Context destroyed while a call was pending.');
         }
+        // Closing a page keeps the request the client is answering, but nothing answers anything anymore.
+        this.portalQueue.failAll('Aborted', 'Context destroyed before the portal request finished.');
         this.eventFunctions.forEach(([object, event, func]) => {
             object.off(event, func);
         });
@@ -689,7 +692,9 @@ class Context extends Generic {
         this.waitingForDialog = this.waitingForDialog.filter((waiter) => waiter.page !== page);
         waiters.forEach((waiter) => waiter.reject(new Error('Page closed while waiting for a dialog.')));
 
-        stack?.failPortalRequests('Aborted', 'Page closed before the portal request finished.');
+        if (stack !== undefined) {
+            this.portalQueue.failPage(stack, 'Aborted', 'Page closed before the portal request finished.');
+        }
 
         return stack;
     }
@@ -874,6 +879,10 @@ class Context extends Generic {
         return false;
     }
 
+    // The portal requests of a client without a portal socket, see PortalQueue.
+    readonly portalQueue = new PortalQueue(this);
+
+    // Each pending portal request with the stack of the page that sent it.
     psuriCache: Map<string, {
         stack: CallStack;
         handler?: PsuriResponseHandler;
@@ -895,22 +904,40 @@ class Context extends Generic {
         this.psuriCache.set(psuri, cache);
     }
 
+    /**
+     * Every portal request of the context enters here and goes to whoever answers it: the test during a handoff, the
+     * portal socket of the client, or else the calls of the client through the portal queue.
+     */
     public handlePortalRequest(request: PortalRequest) {
         let psuri = this.psuriCache.get(request.psuri);
         if (psuri == null) {
             throw new Error('Received portal request but no stack found.');
         }
-        
-        return psuri.stack.handlePortalRequest(request);
+
+        // while the test waits in a handoff it answers portal requests, no matter who drives the browser
+        if (this.portalHandoff?.active) {
+            return this.portalHandoff.enqueue(request, psuri.stack);
+        }
+
+        // a client with a portal socket answers at any time, so nothing waits for one of its calls
+        if (this.portalSocket !== undefined) {
+            return this.portalSocket.send(request);
+        }
+
+        return this.portalQueue.send(request);
     }
     
     public cancelPortalRequest(psuri: string) {
-        this.psuriCache.get(psuri)?.stack.cancelPortalRequest(psuri);
+        if (this.portalSocket !== undefined) {
+            return this.portalSocket.cancel(psuri);
+        }
+
+        this.portalQueue.cancel(psuri);
     }
 
     public clientDisconnected(response: PromiseWithResolvers<unknown>) {
         this.portalHandoff?.clientDisconnected(response);
-        this.callStacks.forEach(stack => stack.clientDisconnected(response));
+        this.portalQueue.clientDisconnected(response);
     }
 
     public async handlePortalResponse(data: {context: any, response: PortalResponse}, res) {
@@ -918,12 +945,7 @@ class Context extends Generic {
             return this.portalHandoff.respond(data.response, res);
         }
 
-        let psuri = this.psuriCache.get(data.response.psuri);
-        if (psuri == null) {
-            throw new Error('Received portal response but no stack found.');
-        }
-        
-        return psuri.stack.handlePortalResponse(data.response, res);
+        return this.portalQueue.respond(data.response, res);
     }
     
     public async portalRequestDetourToCatcher(psuri: string, {requestId, request}: Protocol.Fetch.RequestPausedEvent, path: string, cdp: CDPSession) {
@@ -1015,9 +1037,7 @@ class Context extends Generic {
         this.portalSocket?.close();
         const socket = this.portalSocket = new PortalSocket(this, peer);
 
-        this.callStacks.forEach((stack) => {
-            stack.portal.queue.backlog.splice(0).forEach((request: PortalRequest) => socket.send(request));
-        });
+        this.portalQueue.backlog.splice(0).forEach((request) => socket.send(request));
 
         return socket;
     }
@@ -1048,8 +1068,11 @@ class Context extends Generic {
         this.recordHandoff('waiting');
 
         // Requests the test did not answer yet belong to it, like the last ones of the page it opened.
-        this.callStacks.forEach((stack) => {
-            stack.portal.queue.backlog.splice(0).forEach((request: PortalRequest) => handoff.enqueue(request, stack));
+        this.portalQueue.backlog.splice(0).forEach((request) => {
+            const stack = this.psuriCache.get(request.psuri)?.stack;
+            if (stack !== undefined) {
+                handoff.enqueue(request, stack);
+            }
         });
 
         return handoff.done;

@@ -17,7 +17,7 @@ import { SnapshotHandler, type RecordingBudgets } from './handlers/SnapshotHandl
 import { createRequire } from 'node:module';
 import { randomUUID } from 'node:crypto';
 import { encode } from '@msgpack/msgpack';
-import { type PortalFailure } from './utils/CallStack';
+import { type PortalFailure } from './utils/PortalQueue';
 import { type PortalSocket } from './utils/PortalSocket';
 import { DEFAULT_SNAPSHOT_RETENTION, type SnapshotRetention } from './utils/SnapshotRetention';
 
