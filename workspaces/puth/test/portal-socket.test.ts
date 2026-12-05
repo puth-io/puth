@@ -95,6 +95,63 @@ describe('Portal socket', () => {
         assert.isTrue(context.callStacks.has(popup));
     });
 
+    it('names the browser of a request by the id it was returned with', async () => {
+        const { context, socket, page, next } = await attached();
+        const answer = (request: any, body = '') => socket.receive(JSON.stringify({ type: 'response', response: {
+            psuri: request.psuri,
+            type: 'PortalResponse',
+            status: 200,
+            headers: { 'Content-Type': 'text/html' },
+            body: btoa(body),
+        } }));
+        // The next request that is not for an icon, which a page asks for at any time.
+        const request = async () => {
+            for (;;) {
+                const { request } = await next();
+                if (! request.url.endsWith('/favicon.ico')) {
+                    return request;
+                }
+                await answer(request);
+            }
+        };
+
+        // A browser that was never returned as a shim has no id.
+        let navigation = page.goto(fixtureUrl('/unnamed'));
+        let sent = await request();
+        assert.strictEqual(sent.browser, undefined);
+        await answer(sent);
+        await navigation;
+
+        const first = await context.createBrowserShim();
+        const second = await context.createBrowserShim();
+        const firstId = context.returnCached(first).id;
+        const secondId = context.returnCached(second).id;
+        assert.notStrictEqual(firstId, secondId);
+
+        navigation = second.site.goto(fixtureUrl('/second'));
+        sent = await request();
+        assert.strictEqual(sent.browser, secondId);
+        await answer(sent);
+        await navigation;
+
+        navigation = first.site.goto(fixtureUrl('/first'));
+        sent = await request();
+        assert.strictEqual(sent.browser, firstId);
+        await answer(sent, '<a href="/opened" target="_blank">Open</a>');
+        await navigation;
+
+        // A shim made from the browser has an id of its own, and its requests keep the one of the browser.
+        const clone = first.clone();
+        assert.notStrictEqual(context.returnCached(clone).id, firstId);
+
+        // A page that the browser opens is a page of that browser.
+        await first.site.click('a');
+        sent = await request();
+        assert.strictEqual(sent.url, fixtureUrl('/opened'));
+        assert.strictEqual(sent.browser, firstId);
+        await answer(sent);
+    });
+
     it('does not pause requests to other URLs', async () => {
         const { page } = await attached();
 

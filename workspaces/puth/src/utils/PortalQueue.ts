@@ -6,6 +6,8 @@ import type { CallStack } from './CallStack';
 
 export type PortalRequest = {
     psuri: string;
+    // The id of the browser that sent the request, see Context.portalBrowserId.
+    browser?: string;
     ip: string|undefined;
     url: string;
     path: string;

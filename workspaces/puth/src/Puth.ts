@@ -52,7 +52,7 @@ export type PuthOptions = {
 };
 
 // Lets clients check what an instance supports before relying on it.
-const CAPABILITIES = ['context-snapshot', 'network-events', 'context-list', 'handoff', 'portal-socket'];
+const CAPABILITIES = ['context-snapshot', 'network-events', 'context-list', 'handoff', 'portal-socket', 'portal-browser-id'];
 
 const NULL_BODY_STATUSES = [101, 204, 205, 304];
 
@@ -304,6 +304,7 @@ export class Puth {
 
                 context.handlePortalRequest({
                     psuri,
+                    browser: event.req.headers.get('puth-portal-browser') ?? undefined,
                     url: decodeURI(url),
                     path: decodeURI(path ?? ''),
                     ip: event.req.ip,

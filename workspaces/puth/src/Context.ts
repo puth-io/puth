@@ -225,6 +225,32 @@ class Context extends Generic {
         return rv;
     }
 
+    // The id under which each browser was first returned to the client, which is the one of createBrowserShim.
+    private browserIds = new WeakMap<BrowserContext, string>();
+
+    /**
+     * The id that tells a client which of its browsers sent a portal request.
+     *
+     * Rules:
+     * - It is the id of the remote object that createBrowserShim returned, so the client has it already.
+     * - Every page of the browser has it: tabs and popups it opens, and their frames.
+     * - Shims made from a browser, like a clone or a frame, are remote objects with ids of their own. Their
+     *   requests still have the id of the browser they were made from.
+     * - A browser that was never returned as a shim, like one of createBrowser, has none.
+     */
+    public portalBrowserId(page: Page): string|undefined {
+        return this.browserIds.get(page.browserContext());
+    }
+
+    returnCached(object, type?: string, represents?: string, id?: string) {
+        const reference = super.returnCached(object, type, represents, id);
+        if (object instanceof Browser && ! this.browserIds.has(object.browserContext)) {
+            this.browserIds.set(object.browserContext, reference.id);
+        }
+
+        return reference;
+    }
+
     public async createBrowser(options: any = {}): Promise<BrowserContext> {
         return await this.createBrowserRef(options).then(({ref, context}) => context);
     }
@@ -948,13 +974,17 @@ class Context extends Generic {
         return this.portalQueue.respond(data.response, res);
     }
     
-    public async portalRequestDetourToCatcher(psuri: string, {requestId, request}: Protocol.Fetch.RequestPausedEvent, path: string, cdp: CDPSession) {
+    public async portalRequestDetourToCatcher(psuri: string, {requestId, request}: Protocol.Fetch.RequestPausedEvent, path: string, cdp: CDPSession, page: Page) {
         let headers: Protocol.Fetch.HeaderEntry[] = [];
         for (let key of Object.keys(request.headers)) {
             headers.push({name: key, value: request.headers[key]});
         }
         headers.push({name: 'puth-portal-context-id', value: this.id});
         headers.push({name: 'puth-portal-psuri', value: psuri});
+        const browser = this.portalBrowserId(page);
+        if (browser !== undefined) {
+            headers.push({name: 'puth-portal-browser', value: browser});
+        }
         headers.push({name: 'puth-portal-url', value: encodeURI(request.url)});
         headers.push({name: 'puth-portal-path', value: encodeURI(path)});
 

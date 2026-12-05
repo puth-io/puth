@@ -176,7 +176,7 @@ export class CallStack {
         if (event.request.hasPostData && data === undefined) {
             if (this.context.isDetourEnabled) {
                 this.logger.debug('[Portal][Detour unreadable body] ' + event.request.url);
-                return this.context.portalRequestDetourToCatcher(psuri, event, path, cdp);
+                return this.context.portalRequestDetourToCatcher(psuri, event, path, cdp, this.page);
             }
             if (event.networkId === undefined) {
                 throw new Error('Portal request body is unavailable and detour handling is disabled.');
@@ -221,6 +221,7 @@ export class CallStack {
         );
         await this.context.handlePortalRequest({
             psuri,
+            browser: this.context.portalBrowserId(this.page),
             url: event.request.url,
             path,
             headers: event.request.headers,
