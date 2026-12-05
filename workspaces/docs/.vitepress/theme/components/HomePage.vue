@@ -2,11 +2,15 @@
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import { withBase } from 'vitepress';
 import { useSdkState } from '../sdk';
-import { client, clients, type Sdk } from '../../lib/sdk';
+import { client, type Sdk } from '../../lib/sdk';
 import GuiMock from './GuiMock.vue';
 
 const { preferred, select } = useSdkState();
 const current = computed(() => client(preferred.value));
+
+// The tabs start with the languages that have the least to offer for browser tests otherwise: Rust, then PHP, then
+// Java, and JavaScript last. A framework comes before the client of its language.
+const tabs = (['laravel-rust', 'rust', 'laravel', 'php', 'spring', 'java', 'js'] as const).map(client);
 
 // The same login test in every client. A line with a number is the step of that number in the GUI.
 type Line = [text: string, step?: number];
@@ -204,7 +208,7 @@ const image = (name: string) => withBase(`/assets/image/${name}`);
           <div class="code-card">
             <div class="code-tabs" role="tablist" aria-label="Client">
               <button
-                v-for="item in clients"
+                v-for="item in tabs"
                 :key="item.id"
                 type="button"
                 role="tab"
