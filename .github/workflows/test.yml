@@ -40,13 +40,19 @@ jobs:
         uses: actions/cache@v4
         with:
           key: node-${{ matrix.node-version != 24 && format('{0}-', matrix.node-version) || '' }}${{ hashFiles('**/package-lock.json') }}
-          path: |
-            /home/runner/.npm
-            workspaces/puth/.cache
+          path: /home/runner/.npm
       - name: install & build
         run: |
           npm ci
           npm run build
+      # Chrome changes only with puppeteer-core, so it has its own cache instead of sharing the key of the lock files.
+      - id: chrome
+        name: chrome version
+        run: echo "version=$(node -p "require('puppeteer-core').PUPPETEER_REVISIONS.chrome")" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@v4
+        with:
+          key: chrome-${{ runner.os }}-${{ steps.chrome.outputs.version }}
+          path: workspaces/puth/.cache/puppeteer
       - name: download browser
         run: npm run ci:browser:install --workspace workspaces/puth
       - name: test
@@ -148,9 +154,7 @@ jobs:
         uses: actions/cache@v4
         with:
           key: node-${{ hashFiles('**/package-lock.json') }}
-          path: |
-            /home/runner/.npm
-            workspaces/puth/.cache
+          path: /home/runner/.npm
       - id: cache-composer
         uses: actions/cache@v4
         with:
@@ -170,6 +174,14 @@ jobs:
         run: |
           npm ci
           npm run build
+      # Chrome changes only with puppeteer-core, so it has its own cache instead of sharing the key of the lock files.
+      - id: chrome
+        name: chrome version
+        run: echo "version=$(node -p "require('puppeteer-core').PUPPETEER_REVISIONS.chrome")" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@v4
+        with:
+          key: chrome-${{ runner.os }}-${{ steps.chrome.outputs.version }}
+          path: workspaces/puth/.cache/puppeteer
       - name: download browser
         run: npm run ci:browser:install --workspace workspaces/puth
       - name: test
@@ -196,13 +208,19 @@ jobs:
         uses: actions/cache@v4
         with:
           key: node-${{ hashFiles('**/package-lock.json') }}
-          path: |
-            /home/runner/.npm
-            workspaces/puth/.cache
+          path: /home/runner/.npm
       - name: npm install & build
         run: |
           npm ci
           npm run build
+      # Chrome changes only with puppeteer-core, so it has its own cache instead of sharing the key of the lock files.
+      - id: chrome
+        name: chrome version
+        run: echo "version=$(node -p "require('puppeteer-core').PUPPETEER_REVISIONS.chrome")" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@v4
+        with:
+          key: chrome-${{ runner.os }}-${{ steps.chrome.outputs.version }}
+          path: workspaces/puth/.cache/puppeteer
       - name: download browser
         run: npm run ci:browser:install --workspace workspaces/puth
       - name: Set up JDK ${{ matrix.java-version }} (${{ matrix.distribution }})
@@ -249,13 +267,19 @@ jobs:
         uses: actions/cache@v4
         with:
           key: node-${{ hashFiles('**/package-lock.json') }}
-          path: |
-            /home/runner/.npm
-            workspaces/puth/.cache
+          path: /home/runner/.npm
       - name: npm install & build
         run: |
           npm ci
           npm run build
+      # Chrome changes only with puppeteer-core, so it has its own cache instead of sharing the key of the lock files.
+      - id: chrome
+        name: chrome version
+        run: echo "version=$(node -p "require('puppeteer-core').PUPPETEER_REVISIONS.chrome")" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@v4
+        with:
+          key: chrome-${{ runner.os }}-${{ steps.chrome.outputs.version }}
+          path: workspaces/puth/.cache/puppeteer
       - name: download browser
         run: npm run ci:browser:install --workspace workspaces/puth
       # The runner comes with rustup.
@@ -308,14 +332,20 @@ jobs:
         uses: actions/cache@v4
         with:
           key: node-${{ hashFiles('**/package-lock.json') }}
-          path: |
-            /home/runner/.npm
-            workspaces/puth/.cache
+          path: /home/runner/.npm
       - name: build
         run: |
           npm ci
           npm run build
           ./docker/pack.sh
+      # Chrome changes only with puppeteer-core, so it has its own cache instead of sharing the key of the lock files.
+      - id: chrome
+        name: chrome version
+        run: echo "version=$(node -p "require('puppeteer-core').PUPPETEER_REVISIONS.chrome")" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@v4
+        with:
+          key: chrome-${{ runner.os }}-${{ steps.chrome.outputs.version }}
+          path: workspaces/puth/.cache/puppeteer
       - name: download browser
         run: npm run ci:browser:install --workspace workspaces/puth
       - name: build image
@@ -362,9 +392,7 @@ jobs:
         uses: actions/cache@v4
         with:
           key: node-${{ hashFiles('**/package-lock.json') }}
-          path: |
-            /home/runner/.npm
-            workspaces/puth/.cache
+          path: /home/runner/.npm
       - id: cache-composer
         uses: actions/cache@v4
         with:
@@ -388,6 +416,14 @@ jobs:
         run: |
           npm ci
           npm run build
+      # Chrome changes only with puppeteer-core, so it has its own cache instead of sharing the key of the lock files.
+      - id: chrome
+        name: chrome version
+        run: echo "version=$(node -p "require('puppeteer-core').PUPPETEER_REVISIONS.chrome")" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@v4
+        with:
+          key: chrome-${{ runner.os }}-${{ steps.chrome.outputs.version }}
+          path: workspaces/puth/.cache/puppeteer
       - name: download browser
         run: npm run ci:browser:install --workspace workspaces/puth
       - name: test
