@@ -1,7 +1,7 @@
 ---
 title: Context
 description: Context lifecycle and server helpers.
-sdks: [java, js]
+sdks: [java, js, rust]
 ---
 
 # Context
@@ -32,10 +32,16 @@ Create it with `await Context.create(serverUrl, options)`.
 
 </SdkContent>
 
+<SdkContent sdk="rust">
+
+`#[puth::test]` creates a context for each test and ends it with the test. Create one yourself with `Context::create(url).await`, with options set before the `await`. The Rust `Context` is written by hand and has `create_browser()`, `test_failed()`, `destroy()` and `assertion_count()`; see [Without the attribute](/guide/rust#without-the-attribute). The other calls on this page are not available in Rust yet.
+
+</SdkContent>
+
 ## Browser lifecycle
 
-- `$context->createBrowserShim(options?, shimOptions?)` creates a Browser shim around a page in a new browser context. The first argument configures browser creation; the second configures shim options such as timeouts.
-- `$context->destroy(options?)` tear down the context (supports delayed destroy).
+- <SdkCall php="$context-&gt;createBrowserShim(options?, shimOptions?)" laravel="$context-&gt;createBrowserShim(options?, shimOptions?)" rust="context.create_browser_with(options, browser_options)" /> creates a Browser shim around a page in a new browser context. The first argument configures browser creation; the second configures shim options such as timeouts.
+- <SdkCall php="$context-&gt;destroy(options?)" laravel="$context-&gt;destroy(options?)" rust="context.destroy()" /> tear down the context (supports delayed destroy).
 
 ## Test status
 

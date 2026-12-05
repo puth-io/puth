@@ -1,7 +1,7 @@
 ---
 title: Browser
 description: Browser shim methods and client naming differences.
-sdks: [java, js]
+sdks: [java, js, rust]
 ---
 
 # Browser
@@ -14,9 +14,15 @@ Generated assertion methods currently expect a bound Laravel test case when proc
 
 </SdkContent>
 
+<SdkContent sdk="rust">
+
+Parameters marked with `?` are optional. In Rust, pass them to the form of the method that ends in `_with`, like `browser.wait_for_with(selector, Some(timeout))`; see [optional parameters](/guide/rust#optional-parameters). The Rust client has the methods that return a value or the Browser. It leaves out those that return elements, which are `find`, `findAll`, `findOrFail`, `firstOrFail` and the `resolveFor…` helpers, and the internal helpers `_type`, `_check` and `_waitFor`.
+
+</SdkContent>
+
 ## Setup and context
 
-- `$browser->clone(site?, options?)` wrap the same or supplied target, copying timeout settings.
+- <SdkCall php="$browser-&gt;clone(site?, options?)" laravel="$browser-&gt;clone(site?, options?)" rust="browser.clone_browser()" /> wrap the same or supplied target, copying timeout settings.
 - `$browser->_withinIframe($selector)` returns a new Browser wrapper scoped to the iframe. The outer Browser stays unchanged.
 - `$browser->setTimeout(ms)` set base timeout.
 - `$browser->setTimeoutMultiplier(factor)` scale timeouts.
@@ -79,7 +85,7 @@ Generated assertion methods currently expect a bound Laravel test case when proc
 
 ## Typing and values
 
-- `$browser->value(selector, value?)` get or set value.
+- <SdkCall php="$browser-&gt;value(selector, value?)" laravel="$browser-&gt;value(selector, value?)" rust="browser.value(selector)" /> get or set value. In Rust, `browser.set_value(selector, value)` sets it.
 - `$browser->text(selector)` get text.
 - `$browser->attribute(selector, attribute)` get attribute.
 - `$browser->_type(selector, value, options?)` low-level typing helper.
@@ -210,6 +216,12 @@ This reference documents the Java client's Browser. Calls return the Browser, so
 <SdkContent sdk="js">
 
 This reference documents the Node.js client's Browser. Every call returns a promise, and assertions reject when they fail. Calls that return the Browser chain under one `await`: they run in order and stop at the first failure. A call that returns a value ends the chain, like `await browser.visit(url).title()`.
+
+</SdkContent>
+
+<SdkContent sdk="rust">
+
+This reference documents the Rust client's Browser. Calls build a chain that runs in order once it is awaited and stops at the first step that fails; awaiting panics with that step, and `.result()` returns the error instead. A call that returns a value ends the chain, like `browser.visit(url).title().await`. The [Laravel Rust integration](/guide/laravel-rust) adds `browser.login_as(&user)` and `browser.logout()`.
 
 </SdkContent>
 

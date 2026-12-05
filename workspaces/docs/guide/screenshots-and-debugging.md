@@ -1,7 +1,7 @@
 ---
 title: Screenshots and debugging
 description: Save screenshots and inspect recorded test failures.
-sdks: [java, js]
+sdks: [java, js, rust]
 ---
 
 # Screenshots and debugging
@@ -63,6 +63,19 @@ The client does not assign a filename or save screenshots automatically.
 
 </SdkContent>
 
+<SdkContent sdk="rust">
+
+`browser.screenshot()` returns the image as bytes. Save it yourself:
+
+```rust
+let image = browser.screenshot_with(json!({ "fullPage": true })).await;
+std::fs::write("checkout.png", image).expect("the screenshot could not be saved");
+```
+
+The client does not assign a filename or save screenshots automatically.
+
+</SdkContent>
+
 `fullPage` captures the whole scrollable page; omit it to capture the viewport. Screenshots are not supported on iframe-scoped browsers. `$browser->fitContent()` changes the viewport to fit the document, which can also change a responsive layout.
 
 ## Replay a captured test
@@ -93,5 +106,11 @@ await context.disableFrames();
 ```
 
 Set `dom` to `false` to record no DOM.
+
+<SdkContent sdk="rust">
+
+In Rust, these are options of the context: `Context::create(url).snapshot(true).option("frames", true)`. See [Recording](./rust#recording) for when a `#[puth::test]` records.
+
+</SdkContent>
 
 See [CI/CD and snapshots](./ci-cd) to save failed test snapshots and collect them as artifacts. In the examples above, screenshot files are saved by the test process; `.puth` snapshots are saved by the Puth server, which may run on a different machine.

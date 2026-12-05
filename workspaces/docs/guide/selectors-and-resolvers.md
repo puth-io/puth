@@ -1,7 +1,7 @@
 ---
 title: Selectors and resolvers
 description: How Puth resolves selectors before querying the page.
-sdks: [java, js]
+sdks: [java, js, rust]
 ---
 
 # Selectors and resolvers
@@ -33,6 +33,10 @@ browser.click("@save");
 await browser.click('@save');
 // resolves to: body [puth="save"]
 ```
+```rust
+browser.click("@save").await;
+// resolves to: body [puth="save"]
+```
 
 ## Prefix and page elements
 
@@ -62,6 +66,16 @@ await browser.setResolverPageElements({
 });
 await browser.click('@save');
 ```
+```rust
+browser
+    .set_resolver_prefix("#app")
+    .set_resolver_page_elements(json!({
+        "@nav": "nav[role=\"navigation\"]",
+        "@save": "button[type=\"submit\"]",
+    }))
+    .click("@save")
+    .await;
+```
 
 ## Special cases
 
@@ -76,5 +90,11 @@ await browser.click('@save');
 - `$browser->findAll(selector)` returns all matches.
 - `$browser->_findOrFail(selector)` returns all matches or throws.
 - `$browser->_firstOrFail(selector)` returns the first match or throws.
+
+<SdkContent sdk="rust">
+
+The Rust client does not return elements, so of these it has `browser.resolver(selector)` only. Read from an element with `browser.text(selector)`, `browser.attribute(selector, name)` or `browser.value(selector)`.
+
+</SdkContent>
 
 Use [browser basics](./browser-basics) for frame scoping and the [Browser reference](/api/browser) for the selected client’s methods. Laravel page and component wrappers are described under [Laravel integration](./laravel).

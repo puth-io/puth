@@ -1,7 +1,7 @@
 # Puth
 
 [Puth](https://puth.io) is a nice browser testing tool with focus on stability, performance and extensive
-feedback. Laravel and PHP are the main clients, with Java and TypeScript available. See the [client support matrix](workspaces/docs/guide/client-support.md).
+feedback. Laravel and PHP are the main clients, with Java, TypeScript and Rust available. See the [client support matrix](workspaces/docs/guide/client-support.md).
 
 Features:
 
@@ -64,6 +64,21 @@ const browser = await context.createBrowserShim();
 await browser.visit('http://localhost:8000');
 await browser.assertSee('Welcome');
 await context.destroy();
+```
+
+### Rust
+
+The [`puth` crate](https://crates.io/crates/puth) runs browser tests with `cargo test`. Its `laravel` feature tests a
+[Laravel Rust](https://laravel.com/rust) application that answers the browser inside the test. See the
+[Rust client](workspaces/docs/guide/rust.md) and [Laravel Rust integration](workspaces/docs/guide/laravel-rust.md) guides.
+
+```rust
+use puth::Browser;
+
+#[puth::test]
+async fn the_page_loads(browser: Browser) {
+    browser.visit("http://localhost:8000").assert_see("Welcome").await;
+}
 ```
 
 ## Agents

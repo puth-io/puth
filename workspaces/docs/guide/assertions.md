@@ -1,12 +1,18 @@
 ---
 title: Assertions
 description: Check navigation, page content, form state and element visibility.
-sdks: [java, js]
+sdks: [java, js, rust]
 ---
 
 # Assertions
 
 Assertions check browser state and fail the test when the result differs from what you expect. The server supplies assertion helpers through every client. Assertion failures are reported as exceptions to the test process.
+
+<SdkContent sdk="rust">
+
+In Rust, awaiting a chain panics when an assertion fails, which fails the test. See [Failures](./rust#failures) to get a `Result` instead.
+
+</SdkContent>
 
 <SdkContent sdk="php">
 
@@ -31,6 +37,13 @@ await browser.visit('https://app.test/settings')
     .assertTitleContains('Settings')
     .assertPathIs('/settings');
 ```
+```rust
+browser
+    .visit("https://app.test/settings")
+    .assert_title_contains("Settings")
+    .assert_path_is("/settings")
+    .await;
+```
 
 Use `$browser->assertTitle()` for an exact title match and `$browser->assertTitleContains()` for a partial match. URL helpers let you check the path, host, scheme, port, query parameters or fragment independently.
 
@@ -45,6 +58,9 @@ browser.assertQueryStringHas("status", "open");
 ```ts
 await browser.assertPathIs('/orders')
     .assertQueryStringHas('status', 'open');
+```
+```rust
+browser.assert_path_is("/orders").assert_query_string_has_with("status", Some("open")).await;
 ```
 
 `$browser->assertUrlIs()` accepts a full URL or a path. A full URL without a query string can match a page that has query parameters, so assert those parameters separately when they matter.
@@ -70,6 +86,14 @@ await browser.assertSee('Dashboard')
     .assertSeeIn('#account-menu', 'Sign out')
     .assertTextIs('#status', 'Saved')
     .assertDontSeeIn('#alerts', 'Payment failed');
+```
+```rust
+browser
+    .assert_see("Dashboard")
+    .assert_see_in("#account-menu", "Sign out")
+    .assert_text_is("#status", "Saved")
+    .assert_dont_see_in("#alerts", "Payment failed")
+    .await;
 ```
 
 Use `$browser->assertSourceHas()` for HTML source and `$browser->assertScript(expression, expected)` for a JavaScript result. If content loads asynchronously, see [waiting and sync](./waiting-and-sync).
@@ -99,6 +123,16 @@ await browser.type('email', 'you@example.com')
     .assertInputValue('email', 'you@example.com')
     .assertChecked('terms')
     .assertSelected('country', 'US');
+```
+```rust
+browser
+    .type_("email", "you@example.com")
+    .check("terms")
+    .select_with("country", "US")
+    .assert_input_value("email", "you@example.com")
+    .assert_checked("terms")
+    .assert_selected("country", "US")
+    .await;
 ```
 
 Other helpers check radio selections, available select options, enabled or disabled buttons, and focused fields. See the [Browser reference](/api/browser#assertions) for the method list.

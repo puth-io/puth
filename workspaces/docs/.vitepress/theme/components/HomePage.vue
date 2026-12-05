@@ -89,11 +89,45 @@ const tests: Record<Sdk, { file: string; origin: string; lines: Line[] }> = {
       ['});'],
     ],
   },
+  'laravel-rust': {
+    file: 'tests/login.rs',
+    origin: 'http://localhost',
+    lines: [
+      ['#[puth::test]'],
+      ['async fn user_can_log_in(_app: Application, browser: Browser) {'],
+      ['    browser'],
+      ['        .visit("/login")', 1],
+      ['        .type_("email", "ada@example.com")', 2],
+      ['        .type_("password", "secret")', 3],
+      ['        .press("Log in")', 4],
+      ['        .assert_path_is("/dashboard")', 5],
+      ['        .assert_see("Welcome back, Ada")', 6],
+      ['        .await;'],
+      ['}'],
+    ],
+  },
+  rust: {
+    file: 'tests/login.rs',
+    origin: 'https://app.test',
+    lines: [
+      ['#[puth::test]'],
+      ['async fn user_can_log_in(browser: Browser) {'],
+      ['    browser'],
+      ['        .visit("https://app.test/login")', 1],
+      ['        .type_("email", "ada@example.com")', 2],
+      ['        .type_("password", "secret")', 3],
+      ['        .press("Log in")', 4],
+      ['        .assert_path_is("/dashboard")', 5],
+      ['        .assert_see("Welcome back, Ada")', 6],
+      ['        .await;'],
+      ['}'],
+    ],
+  },
 };
 const test = computed(() => tests[preferred.value]);
 
 // Colors code like the docs: strings, variables, annotations, keywords, calls and types.
-const KEYWORDS = new Set(['public', 'function', 'void', 'await', 'async', 'test']);
+const KEYWORDS = new Set(['public', 'function', 'void', 'await', 'async', 'test', 'fn']);
 function tokens(line: string) {
   const out: { text: string; kind: string }[] = [];
   const re = /('[^']*'|"[^"]*")|(\$\w+)|(@\w+)|([A-Za-z_]\w*)|(\s+|[^\sA-Za-z_$'"@]+)/g;
@@ -156,7 +190,7 @@ const image = (name: string) => withBase(`/assets/image/${name}`);
         <div class="stage-text">
           <h1 id="home-title">See what your<br>browser tests do.</h1>
           <p>
-            Native browser tests for Laravel, Java and Node.js. Every command shows up in a realtime GUI, and a failure
+            Native browser tests for Laravel, Java, Rust and Node.js. Every command shows up in a realtime GUI, and a failure
             from CI opens on your own machine. <a href="/guide/migration-from-dusk">Migrating from Dusk?</a>
           </p>
           <div class="cta-row">

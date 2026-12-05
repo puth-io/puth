@@ -1,7 +1,7 @@
 ---
 title: What is Puth?
 description: Browser testing with native clients, a realtime GUI and recorded test snapshots.
-sdks: [java, js]
+sdks: [java, js, rust, laravel-rust]
 ---
 
 # What is Puth?
@@ -22,7 +22,7 @@ Save failed test snapshots as CI artifacts, then drag a `.puth` file into your l
 
 ## Choose a client
 
-Use the client selector to switch this documentation between Laravel, Spring Boot, plain PHP, plain Java and Node.js. The selected client changes examples, method signatures and lifecycle guidance.
+Use the client selector to switch this documentation between Laravel, Spring Boot, plain PHP, plain Java, Node.js, Laravel Rust and plain Rust. The selected client changes examples, method signatures and lifecycle guidance.
 
 <SdkContent sdk="laravel">
 
@@ -45,6 +45,18 @@ The Java client connects directly to the Puth server and works with JUnit. You c
 <SdkContent sdk="js">
 
 The Node.js client connects directly to the Puth server and works with any test runner. You create and release contexts explicitly. See [Getting started](./getting-started#connect-a-client) for a first test.
+
+</SdkContent>
+
+<SdkContent sdk="laravel-rust">
+
+The Rust client's `laravel` feature runs browser tests of a Laravel Rust application with `cargo test`. The application answers the browser inside the test, so the tests need no server and share the database with the browser. Follow [Laravel Rust integration](./laravel-rust).
+
+</SdkContent>
+
+<SdkContent sdk="rust">
+
+The `puth` crate connects directly to the Puth server and runs with `cargo test`. `#[puth::test]` gives a test its browsers and ends them with the test. See [Rust client](./rust) for a first test.
 
 </SdkContent>
 

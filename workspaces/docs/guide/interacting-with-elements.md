@@ -1,7 +1,7 @@
 ---
 title: Interacting with elements
 description: Click, type, select, drag, and hover.
-sdks: [java, js]
+sdks: [java, js, rust]
 ---
 
 # Interacting with elements
@@ -29,6 +29,9 @@ browser.rightClick("#menu");
 await browser.click('@save')
     .rightClick('#menu');
 ```
+```rust
+browser.click("@save").right_click("#menu").await;
+```
 
 `$browser->moveMouse(xOffset, yOffset)` is not supported.
 
@@ -42,7 +45,7 @@ Use these for inputs and content:
 - `$browser->appendSlowly(selector, value, pause?)` appends with delay.
 - `$browser->clear(selector)` clears an input.
 - <SdkCall php="$browser-&gt;_keys($selector, $keys = [])" laravel="$browser-&gt;keys($selector, ...$keys)" /> sends key input. Key names use the case-sensitive [Puppeteer keymap](https://pptr.dev/api/puppeteer.keyinput).
-- `$browser->value(selector, value?)` gets or sets the value.
+- <SdkCall php="$browser-&gt;value(selector, value?)" laravel="$browser-&gt;value(selector, value?)" rust="browser.value(selector)" /> gets or sets the value. In Rust, `browser.set_value(selector, value)` sets it.
 - `$browser->text(selector)` returns `innerText`.
 - `$browser->attribute(selector, attribute)` reads an attribute.
 
@@ -82,6 +85,14 @@ await browser.type('password', 'secretx')
 
 </SdkContent>
 
+<SdkContent sdk="rust">
+
+```rust
+browser.type_("password", "secretx").keys("#password", ["{Backspace}"]).await;
+```
+
+</SdkContent>
+
 Wrap special keys in braces, for example `{Backspace}` or `{Enter}`. A bare string such as `Backspace` types that word. Multiple arguments are sent in sequence; combine modifiers and keys in one string, such as `{Control}{a}`.
 
 ## Forms
@@ -101,6 +112,9 @@ browser.check("terms");
 ```ts
 await browser.select('country', 'US')
     .check('terms');
+```
+```rust
+browser.select_with("country", "US").check("terms").await;
 ```
 
 ## Buttons
@@ -124,6 +138,9 @@ browser.assertSee("Changes saved");
 await browser.press('Save')
     .waitForText('Changes saved')
     .assertSee('Changes saved');
+```
+```rust
+browser.press("Save").wait_for_text("Changes saved").assert_see("Changes saved").await;
 ```
 
 ## Mouse and drag

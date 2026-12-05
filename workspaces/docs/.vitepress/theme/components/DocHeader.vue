@@ -16,7 +16,8 @@ const crumb = computed(() => {
   const groups = (Array.isArray(theme.value.sidebar) ? theme.value.sidebar : []) as DefaultTheme.SidebarItem[];
   const lists = [
     ...groups.map(group => ({ text: group.text, items: group.items ?? [] })),
-    ...sdks.map(id => ({ text: client(id).label, items: clientSidebar[id] ?? [] })),
+    // The selected client first: the Rust client page is in the sidebar of two clients.
+    ...[sdk.value, ...sdks.filter(id => id !== sdk.value)].map(id => ({ text: client(id).label, items: clientSidebar[id] ?? [] })),
   ];
   for (const list of lists) {
     const index = list.items.findIndex(item => item.link === link);

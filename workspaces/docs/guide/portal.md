@@ -1,5 +1,5 @@
 ---
-sdks: [java, spring, js]
+sdks: [java, spring, js, rust, laravel-rust]
 ---
 
 # Portal and detours
@@ -54,5 +54,23 @@ Portal needs a client that answers the forwarded requests. For a Spring Boot app
 <SdkContent sdk="js">
 
 The Node.js client cannot answer portal requests yet. Leave the URL prefixes empty, so every request loads normally from the application.
+
+</SdkContent>
+
+<SdkContent sdk="laravel-rust">
+
+A `#[puth::test]` that takes an `Application` enables portal for the `APP_URL` of the application and answers matching requests with its router, inside the test process. All other requests load normally. See [How a test runs](./laravel-rust#how-a-test-runs).
+
+</SdkContent>
+
+<SdkContent sdk="rust">
+
+A context has portal enabled once it is given a handler, with the URL of the application as its only prefix:
+
+```rust
+let context = Context::create("http://127.0.0.1:7345").portal("http://app.test", handler).await;
+```
+
+The handler turns each matching `http::Request` into an `http::Response`; see [Answer requests from the test](./rust#answer-requests-from-the-test). Without a handler, a context sets no prefixes and every request loads normally. Requests reach the client over a socket, so they are answered at any time while the test awaits.
 
 </SdkContent>

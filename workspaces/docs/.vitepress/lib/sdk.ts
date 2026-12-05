@@ -1,4 +1,4 @@
-export const sdks = ['laravel', 'spring', 'php', 'java', 'js'] as const;
+export const sdks = ['laravel', 'spring', 'php', 'java', 'js', 'laravel-rust', 'rust'] as const;
 export type Sdk = typeof sdks[number];
 
 // Pages are written for Laravel and plain PHP. A page lists further variants in
@@ -21,11 +21,13 @@ export const clients: Client[] = [
   { id: 'php', label: 'Plain PHP', language: 'PHP', status: 'Supported', description: 'Standalone client for any PHPUnit project.', install: 'composer require --dev puth/php', run: 'vendor/bin/phpunit' },
   { id: 'java', label: 'Plain Java', language: 'Java', status: 'Beta', description: 'Standalone client for JUnit.', install: 'io.puth.client:client (Maven)', run: 'mvn test' },
   { id: 'js', label: 'Node.js', language: 'JavaScript', status: 'Beta', description: 'TypeScript client for any test runner.', install: 'npm install --save-dev @puth/client', run: 'npm test' },
+  { id: 'laravel-rust', label: 'Laravel Rust', language: 'Rust', status: 'Beta', description: 'Your application answers the browser inside the test, no server needed.', install: 'cargo add --dev puth --features laravel', run: 'cargo test' },
+  { id: 'rust', label: 'Plain Rust', language: 'Rust', status: 'Beta', description: 'The puth crate with #[puth::test], for any Rust project.', install: 'cargo add --dev puth', run: 'cargo test' },
 ];
 
 // Languages shown in the client selector. Planned ones have no clients yet.
-export const languages = ['PHP', 'Java', 'JavaScript', 'Go', 'Rust'] as const;
-export const plannedLanguages = new Set<string>(['Go', 'Rust']);
+export const languages = ['PHP', 'Java', 'JavaScript', 'Rust', 'Go'] as const;
+export const plannedLanguages = new Set<string>(['Go']);
 
 // Pages that only apply to one client. Readers see them for that client.
 export const clientPages: Record<string, Sdk> = {
@@ -34,6 +36,8 @@ export const clientPages: Record<string, Sdk> = {
   '/guide/laravel-debugging': 'laravel',
   '/guide/migration-from-dusk': 'laravel',
   '/guide/spring-boot': 'spring',
+  '/guide/laravel-rust': 'laravel-rust',
+  '/guide/rust': 'rust',
 };
 export const laravelPages = new Set(Object.keys(clientPages).filter(page => clientPages[page] === 'laravel'));
 
@@ -48,6 +52,14 @@ export const clientSidebar: Partial<Record<Sdk, { text: string; link: string }[]
   spring: [
     { text: 'Spring Boot integration', link: '/guide/spring-boot' },
   ],
+  // The Laravel Rust integration is a feature of the Rust client, so its readers get both pages.
+  'laravel-rust': [
+    { text: 'Laravel Rust integration', link: '/guide/laravel-rust' },
+    { text: 'Rust client', link: '/guide/rust' },
+  ],
+  rust: [
+    { text: 'Rust client', link: '/guide/rust' },
+  ],
 };
 
 export function isSdk(value: unknown): value is Sdk {
@@ -58,10 +70,11 @@ export function client(sdk: Sdk): Client {
   return clients.find(c => c.id === sdk)!;
 }
 
-/** The variant shown for a client on a page that has the given variants. Spring Boot uses the Java client. */
+/** The variant shown for a client on a page that has the given variants. Spring Boot uses the Java client and Laravel Rust the Rust one. */
 export function contentSdk(sdk: Sdk, available: readonly Sdk[] = defaultContentSdks): Sdk {
   if (available.includes(sdk)) return sdk;
   if (sdk === 'spring' && available.includes('java')) return 'java';
+  if (sdk === 'laravel-rust' && available.includes('rust')) return 'rust';
   return 'php';
 }
 
@@ -70,23 +83,51 @@ export function hasOwnExamples(sdk: Sdk, available: readonly Sdk[] = defaultCont
 }
 
 /** The language of a client's code blocks. */
-export type CodeLanguage = 'php' | 'java' | 'ts';
+export type CodeLanguage = 'php' | 'java' | 'ts' | 'rust';
 export function codeLanguage(sdk: Sdk): CodeLanguage {
   if (sdk === 'java' || sdk === 'spring') return 'java';
   if (sdk === 'js') return 'ts';
+  if (sdk === 'rust' || sdk === 'laravel-rust') return 'rust';
   return 'php';
+}
+
+// Methods the Rust client names differently than their snake case: keywords, and what `Clone` already means.
+const RUST_NAMES: Record<string, string> = {
+  type: 'type_',
+  move: 'move_',
+  clone: 'clone_browser',
+  create_browser_shim: 'create_browser',
+};
+
+/** `assertSeeIn` as the Rust client names it: `assert_see_in`. */
+function snakeCase(name: string): string {
+  return name.replace(/XPath/g, 'Xpath').replace(/([a-z0-9])([A-Z])/g, '$1_$2').toLowerCase();
+}
+
+/** Text in quotes stays as it is, apart from the quotes, which Rust needs to be double. */
+function rustCall(call: string): string {
+  return call
+    .split(/('[^']*'|"[^"]*")/)
+    .map((part, index) => {
+      if (index % 2) return `"${part.slice(1, -1)}"`;
+      return snakeCase(part).replace(/\.(\w+)\(/g, (_, name: string) => `.${RUST_NAMES[name] ?? name}(`);
+    })
+    .join('');
 }
 
 /**
  * Writes a PHP method reference, like `$browser->_keys($selector, $keys = [])`, as the Java and JavaScript clients
- * call it: `browser.keys(selector, keys = [])`. Their methods have no underscore prefix.
+ * call it: `browser.keys(selector, keys = [])`. Their methods have no underscore prefix. The Rust client has them
+ * in snake case: `$browser->assertSee($text)` is `browser.assert_see(text)`.
  */
 export function clientCall(php: string, sdk: Sdk): string {
-  if (codeLanguage(sdk) === 'php') return php;
-  return php
+  const language = codeLanguage(sdk);
+  if (language === 'php') return php;
+  const call = php
     .replace(/\$(\w+)->_?/g, '$1.')
     .replace(/->_?/g, '.')
     .replace(/\$(\w+)/g, '$1');
+  return language === 'rust' ? rustCall(call) : call;
 }
 
 export function pageSdks(frontmatter: { sdks?: unknown }): readonly Sdk[] {

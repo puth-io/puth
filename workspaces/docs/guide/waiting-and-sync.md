@@ -1,7 +1,7 @@
 ---
 title: Waiting and sync
 description: Timeouts and wait helpers.
-sdks: [java, js]
+sdks: [java, js, rust]
 ---
 
 # Waiting and sync
@@ -19,6 +19,9 @@ browser.waitForTextIn("#status", "Saved");
 ```ts
 await browser.press('Save')
     .waitForTextIn('#status', 'Saved');
+```
+```rust
+browser.press("Save").wait_for_text_in("#status", "Saved").await;
 ```
 
 ## Automatic waiting
@@ -43,6 +46,9 @@ browser.press("Continue").assertPathIs("/next").type("name", "Puth");
 ```ts
 await browser.press('Continue').assertPathIs('/next').type('name', 'Puth');
 ```
+```rust
+browser.press("Continue").assert_path_is("/next").type_("name", "Puth").await;
+```
 
 `timeouts.actionSettle` additionally holds back that call for the given milliseconds after an action, `0` by default. Both timeouts are context options:
 
@@ -55,6 +61,9 @@ Context context = Context.create("http://127.0.0.1:7345", Map.of("timeouts", Map
 ```ts
 const context = await Context.create('http://127.0.0.1:7345', { timeouts: { actionSettle: 50 } });
 ```
+```rust
+let context = Context::create("http://127.0.0.1:7345").option("timeouts", json!({ "actionSettle": 50 })).await;
+```
 
 Pass `force` to `click` to skip the checks, or set the `actionability` Browser option to `false` to skip them for a whole Browser.
 
@@ -65,6 +74,12 @@ Browser wait timeouts are in milliseconds. The default Browser timeout is 3000 m
 - `$browser->setTimeout(ms)` sets the base timeout used by wait helpers.
 - `$browser->setTimeoutMultiplier(factor)` scales explicit timeouts in helpers that use the Browser timeout resolver. It applies to this Browser instance, not every browser.
 
+<SdkContent sdk="rust">
+
+Both can also be set when the browser is started, with `puth::test::browser().timeout(5000).timeout_multiplier(2).await`. A timeout of a call is the last parameter of its `_with` form, like `browser.wait_for_with("#done", Some(10_000))`.
+
+</SdkContent>
+
 ```php
 $browser->setTimeout(5000)->setTimeoutMultiplier(2);
 ```
@@ -73,6 +88,9 @@ browser.setTimeout(5000).setTimeoutMultiplier(2);
 ```
 ```ts
 await browser.setTimeout(5000).setTimeoutMultiplier(2);
+```
+```rust
+browser.set_timeout(5000).set_timeout_multiplier(2).await;
 ```
 
 ## Element waits
@@ -99,6 +117,9 @@ browser.waitUntilMissing("[puth=\"toast\"]");
 await browser.waitFor('[puth="toast"]')
     .waitUntilMissing('[puth="toast"]');
 ```
+```rust
+browser.wait_for("[puth=\"toast\"]").wait_until_missing("[puth=\"toast\"]").await;
+```
 
 Use CSS selectors for `$browser->waitFor()` and `$browser->waitUntilMissing()`: these server helpers pass selectors directly to Puppeteer. Unlike `$browser->click()` and `$browser->waitForTextIn()`, they do not expand `@` shortcuts or apply the resolver prefix. Attribute and enabled/disabled waits also need CSS selectors.
 
@@ -117,6 +138,9 @@ browser.waitForLocation("/checkout");
 ```
 ```ts
 await browser.waitForLocation('/checkout');
+```
+```rust
+browser.wait_for_location("/checkout").await;
 ```
 
 ## Custom waits
@@ -146,6 +170,16 @@ await browser.waitUntil(
     'App did not boot in time',
     { timeout: 5000 },
 );
+```
+```rust
+browser
+    .wait_until_with(
+        "() => window.__booted === true",
+        json!([]),
+        Some("App did not boot in time"),
+        json!({ "timeout": 5000 }),
+    )
+    .await;
 ```
 
 <SdkContent sdk="laravel">

@@ -1,7 +1,7 @@
 ---
 title: Pages and elements
 description: Page and ElementHandle methods supplied by the standard plugin.
-sdks: [java, js]
+sdks: [java, js, rust]
 ---
 
 # Pages and elements
@@ -10,9 +10,9 @@ The Browser shim is a high-level testing API. You can also access remote Puppete
 
 ## Get the page or an element
 
-<SdkContent sdk="java js">
+<SdkContent sdk="java js rust">
 
-The Java and Node.js clients do not expose remote Page and ElementHandle objects yet. Use the [Browser API](./browser), which covers navigation, element interaction and page data.
+The Java, Node.js and Rust clients do not expose remote Page and ElementHandle objects yet. Use the [Browser API](./browser), which covers navigation, element interaction and page data.
 
 </SdkContent>
 

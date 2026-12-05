@@ -51,3 +51,27 @@ test('Spring Boot variants and pages are labeled', async () => {
   assert.match(html, /<strong>Spring Boot<\/strong>/);
   assert.match(await render('# Spring Boot integration\n\nJUnit.', 'guide/spring-boot.md'), /Spring Boot integration · Spring Boot <a/);
 });
+
+test('Rust variants, pages and signatures are labeled', async () => {
+  const html = await render(`# Cookies
+
+<SdkContent sdk="laravel-rust">
+
+Answered by the application.
+
+</SdkContent>
+
+<SdkContent sdk="java js rust">
+
+No remote objects.
+
+</SdkContent>
+
+<SdkCall php="$browser-&gt;value(selector, value?)" laravel="$browser-&gt;value(selector, value?)" rust="browser.value(selector)" />
+`, 'guide/cookies.md');
+  assert.match(html, /<strong>Laravel Rust<\/strong>/);
+  assert.match(html, /<strong>Java \/ Node\.js \/ Rust<\/strong>/);
+  assert.doesNotMatch(html, /SdkContent|SdkCall/);
+  assert.match(await render('# Rust client\n\nCargo.', 'guide/rust.md'), /Rust client · Plain Rust <a/);
+  assert.match(await render('# Laravel Rust integration\n\nCargo.', 'guide/laravel-rust.md'), /Laravel Rust integration · Laravel Rust <a/);
+});

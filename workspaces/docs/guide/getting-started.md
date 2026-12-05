@@ -1,5 +1,5 @@
 ---
-sdks: [spring, java, js]
+sdks: [spring, java, js, rust, laravel-rust]
 ---
 
 # Getting started
@@ -165,6 +165,35 @@ try {
 
 </SdkContent>
 
+<SdkContent sdk="laravel-rust">
+
+Follow [Laravel Rust integration](./laravel-rust) to add the `puth` crate with its `laravel` feature and run your first `#[puth::test]` that takes your `Application`.
+
+</SdkContent>
+
+<SdkContent sdk="rust">
+
+Add the crate to the dev-dependencies of your project. It needs Rust 1.85 or newer:
+
+```sh
+cargo add --dev puth
+```
+
+`#[puth::test]` replaces `#[test]` on an `async fn`. Every `Browser` argument is a browser of its own, closed when the test returned or panicked. Calls build a chain that runs once it is awaited, and awaiting panics when a step fails:
+
+```rust
+use puth::Browser;
+
+#[puth::test]
+async fn shows_puth(browser: Browser) {
+    browser.visit("https://playground.puth.dev").assert_see("Puth").await;
+}
+```
+
+Run it with `cargo test`. Tests connect to `http://127.0.0.1:7345`; set `PUTH_INSTANCE_URL` to use another instance. [Rust client](./rust) describes browsers, chains and how the method names differ from the other clients.
+
+</SdkContent>
+
 </div>
 
 ## Learn the Browser API
@@ -177,4 +206,4 @@ Once your first test runs, explore:
 - [Waiting and sync](./waiting-and-sync) for asynchronous page changes.
 - [Assertions](./assertions) for checking test results.
 
-Moving existing tests? See [migrating from Dusk](./migration-from-dusk). For individual methods, use the [Browser](/api/browser) and [Context](/api/context) references.
+Moving existing Laravel tests? See [migrating from Dusk](./migration-from-dusk). For individual methods, use the [Browser](/api/browser) and [Context](/api/context) references.

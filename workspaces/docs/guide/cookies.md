@@ -1,7 +1,7 @@
 ---
 title: Cookies
 description: Read, write and delete browser cookies with Puth.
-sdks: [java, js]
+sdks: [java, js, rust]
 ---
 
 # Cookies
@@ -32,6 +32,13 @@ await browser.setCookie([
     { name: 'preference', value: 'dark', url: 'https://app.test' },
 ]);
 const cookie = await browser.getCookieByName('preference');
+```
+```rust
+browser
+    .visit("https://app.test")
+    .set_cookie(json!([{ "name": "preference", "value": "dark", "url": "https://app.test" }]))
+    .await;
+let cookie = browser.get_cookie_by_name("preference").await;
 ```
 
 `$browser->getCookieByName()` returns the cookie object when it exists. Inspect that object for its value, domain and path.
@@ -86,6 +93,16 @@ await browser.assertHasCookie('preference')
 
 </SdkContent>
 
+<SdkContent sdk="rust">
+
+Raw-cookie assertions panic when the check fails. They do not encrypt or decrypt cookie values.
+
+```rust
+browser.assert_has_cookie("preference").assert_cookie_value("preference", "dark").await;
+```
+
+</SdkContent>
+
 ## Delete a cookie
 
 Remove a cookie for the current page:
@@ -98,6 +115,9 @@ browser.deleteCookie("preference");
 ```
 ```ts
 await browser.deleteCookie('preference');
+```
+```rust
+browser.delete_cookie("preference").await;
 ```
 
 <SdkContent sdk="laravel">
@@ -128,6 +148,14 @@ browser.assertCookieMissing("preference");
 
 ```ts
 await browser.assertCookieMissing('preference');
+```
+
+</SdkContent>
+
+<SdkContent sdk="rust">
+
+```rust
+browser.assert_cookie_missing("preference").await;
 ```
 
 </SdkContent>

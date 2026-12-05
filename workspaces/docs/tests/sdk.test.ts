@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { contentSdk, hasOwnExamples, pageSdk, pageSdks, sdkFromUrl, sdkHref, sdkParam } from '../.vitepress/lib/sdk.ts';
+import { clientCall, codeLanguage, contentSdk, hasOwnExamples, pageSdk, pageSdks, sdkFromUrl, sdkHref, sdkParam } from '../.vitepress/lib/sdk.ts';
 
 const base = 'https://puth.io/guide/cookies?sdk=php';
 
@@ -67,6 +67,41 @@ test('the Spring Boot page always uses Spring Boot', () => {
   assert.equal(pageSdk('/guide/example-laravel'), undefined);
   assert.equal(sdkFromUrl(new URL('/guide/spring-boot?sdk=php', base)), 'spring');
   assert.equal(sdkHref('/guide/spring-boot', 'laravel', base), '/guide/spring-boot?sdk=spring');
+});
+
+test('Rust and Laravel Rust are selectable and have their own pages', () => {
+  for (const sdk of ['rust', 'laravel-rust'] as const) {
+    assert.equal(sdkFromUrl(new URL(`/guide/cookies?sdk=${sdk}`, base)), sdk);
+    assert.equal(sdkHref('/guide/browser-basics', sdk, base), `/guide/browser-basics?sdk=${sdk}`);
+    assert.equal(codeLanguage(sdk), 'rust');
+  }
+  assert.equal(pageSdk('/guide/rust'), 'rust');
+  assert.equal(pageSdk('/guide/laravel-rust'), 'laravel-rust');
+  assert.equal(pageSdk('/guide/laravel'), 'laravel');
+  assert.equal(sdkHref('/guide/laravel-rust', 'php', base), '/guide/laravel-rust?sdk=laravel-rust');
+  assert.equal(sdkHref('/guide/rust', 'laravel-rust', base), '/guide/rust?sdk=rust');
+});
+
+test('Laravel Rust shows the Rust variant of a page that has no variant for it', () => {
+  const available = pageSdks({ sdks: ['java', 'rust'] });
+  assert.equal(contentSdk('rust', available), 'rust');
+  assert.equal(contentSdk('laravel-rust', available), 'rust');
+  assert.equal(contentSdk('laravel-rust', pageSdks({ sdks: ['rust', 'laravel-rust'] })), 'laravel-rust');
+  assert.equal(contentSdk('laravel-rust'), 'php');
+  assert.equal(hasOwnExamples('laravel-rust', available), true);
+});
+
+test('method references are written as each client calls them', () => {
+  const keys = '$browser->_keys($selector, $keys = [])';
+  assert.equal(clientCall(keys, 'laravel'), keys);
+  assert.equal(clientCall(keys, 'java'), 'browser.keys(selector, keys = [])');
+  assert.equal(clientCall('$browser->assertSeeIn(selector, text, ignoreCase?)', 'rust'), 'browser.assert_see_in(selector, text, ignore_case?)');
+  assert.equal(clientCall('$browser->clickAtXPath(expression)', 'laravel-rust'), 'browser.click_at_xpath(expression)');
+  assert.equal(clientCall("$browser->assertPathIs('/orders/OpenOrders')", 'rust'), 'browser.assert_path_is("/orders/OpenOrders")');
+  assert.equal(clientCall('$browser->type(selector, value)', 'rust'), 'browser.type_(selector, value)');
+  assert.equal(clientCall('$browser->typeSlowly(selector, value, pause?)', 'rust'), 'browser.type_slowly(selector, value, pause?)');
+  assert.equal(clientCall('$browser->move(x, y)', 'rust'), 'browser.move_(x, y)');
+  assert.equal(clientCall('$browser->_waitUntil(pageFunction, args?)', 'rust'), 'browser.wait_until(page_function, args?)');
 });
 
 test('URLs without an SDK leave the choice to the reader', () => {
