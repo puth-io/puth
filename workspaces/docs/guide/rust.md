@@ -172,7 +172,7 @@ browser.visit("/hello").assert_see("You asked for /hello").await;
 context.destroy().await;
 ```
 
-Paths like `/hello` are resolved against the URL of the portal. Requests to other URLs load normally. The handler is asked while the test awaits, not while it blocks its thread, and it answers each request with one whole response; see the [limits of portal](./portal#limits). The [Laravel Rust integration](./laravel-rust) is built on this.
+Paths like `/hello` are resolved against the URL of the portal. Requests to other URLs load normally. A handler finds the browser that sent a request as the `puth::portal::BrowserId` extension of the request, which equals `browser.id()`. The handler is asked while the test awaits, not while it blocks its thread, and it answers each request with one whole response; see the [limits of portal](./portal#limits). The [Laravel Rust integration](./laravel-rust) is built on this.
 
 ## Without the attribute
 

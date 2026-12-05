@@ -1,5 +1,6 @@
 use std::future::IntoFuture;
 use std::panic::Location;
+use std::sync::Arc;
 
 use serde::de::DeserializeOwned;
 use serde_json::{Value, json};
@@ -15,11 +16,21 @@ use crate::{Context, Error, OrPanic, Pending, Result};
 pub struct Browser {
     context: Context,
     representation: Representation,
+    /// The id the instance names this browser with on its portal requests. A page or frame of a browser is an
+    /// object of its own on the instance, and keeps the id of the browser it came from.
+    id: Arc<str>,
 }
 
 impl Browser {
     pub(crate) fn new(context: Context, representation: Representation) -> Self {
-        Self { context, representation }
+        let id = Arc::from(representation.id.as_str());
+
+        Self { context, representation, id }
+    }
+
+    /// The id of the browser, which a portal handler finds on a request as [`portal::BrowserId`](crate::portal::BrowserId).
+    pub fn id(&self) -> &str {
+        &self.id
     }
 
     pub fn representation(&self) -> &Representation {
@@ -46,7 +57,11 @@ struct Step {
     function: &'static str,
     parameters: Vec<Value>,
     location: &'static Location<'static>,
+    /// What a step does in the test process instead of calling the instance.
+    local: Option<Local>,
 }
+
+type Local = Box<dyn FnOnce() -> Result<()> + Send>;
 
 impl Step {
     /// The step as the test called it, with long parameters like HTML cut off.
@@ -76,8 +91,22 @@ impl Chain {
 
     #[track_caller]
     pub(crate) fn step(mut self, name: &'static str, function: &'static str, parameters: Vec<Value>) -> Self {
-        self.steps.push(Step { name, function, parameters, location: Location::caller() });
+        self.steps.push(Step { name, function, parameters, location: Location::caller(), local: None });
         self
+    }
+
+    /// Adds a step that runs in the test process, in its place between the calls of the chain.
+    #[track_caller]
+    #[cfg_attr(not(feature = "laravel"), allow(dead_code))]
+    pub(crate) fn local(mut self, name: &'static str, run: impl FnOnce() -> Result<()> + Send + 'static) -> Self {
+        let local = Some(Box::new(run) as Local);
+        self.steps.push(Step { name, function: "", parameters: Vec::new(), location: Location::caller(), local });
+        self
+    }
+
+    #[cfg_attr(not(feature = "laravel"), allow(dead_code))]
+    pub(crate) fn browser_id(&self) -> &str {
+        self.browser.id()
     }
 
     /// Ends the chain with a step that returns a value.
@@ -103,8 +132,10 @@ impl Chain {
     /// Ends the chain with a step that returns another page or frame.
     #[track_caller]
     pub(crate) fn returns_browser(self, name: &'static str, function: &'static str, parameters: Vec<Value>) -> Pending<Browser> {
-        self.end(name, function, parameters, |context, resolved| match resolved {
-            Resolved::Object(representation) => Ok(Browser::new(context, representation)),
+        let id = Arc::clone(&self.browser.id);
+
+        self.end(name, function, parameters, move |context, resolved| match resolved {
+            Resolved::Object(representation) => Ok(Browser { context, representation, id }),
             other => Err(Error::protocol(format!("expected a browser, got {other:?}"))),
         })
     }
@@ -115,7 +146,7 @@ impl Chain {
         name: &'static str,
         function: &'static str,
         parameters: Vec<Value>,
-        convert: fn(Context, Resolved) -> Result<T>,
+        convert: impl FnOnce(Context, Resolved) -> Result<T> + Send + 'static,
     ) -> Pending<T> {
         let chain = self.step(name, function, parameters);
         let (label, location) = chain.steps.last().map(|step| (step.label(), step.location)).expect("just added");
@@ -132,6 +163,10 @@ impl Chain {
 
         for step in self.steps {
             let label = step.label();
+            if let Some(local) = step.local {
+                local().map_err(|error| error.at(label, step.location))?;
+                continue;
+            }
             last = self
                 .browser
                 .context

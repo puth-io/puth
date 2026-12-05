@@ -13,6 +13,8 @@ async fn a_browser_is_logged_in_as_a_user(_app: Application, browser: Browser) -
 
     browser.visit("/dashboard").assert_dont_see("Dashboard").await;
     browser.login_as(&ada).visit("/dashboard").assert_see("Dashboard of Ada").await;
+    // The login is known to the test only, so nothing in the browser tells of it.
+    browser.assert_cookie_missing("puth_login").await;
 
     Ok(())
 }

@@ -23,6 +23,8 @@ struct Inner {
     representation: Representation,
     assertions: AtomicU64,
     application: Option<(String, Handler)>,
+    /// Whether the instance names the browser of a portal request, which older ones do not.
+    names_browsers: bool,
     /// Kept for as long as the context is used, and closed with its last clone.
     _socket: Option<Socket>,
 }
@@ -106,6 +108,12 @@ impl Context {
 
     pub fn representation(&self) -> &Representation {
         &self.inner.representation
+    }
+
+    /// Whether a portal handler finds the [`BrowserId`](crate::portal::BrowserId) on its requests, which needs an
+    /// instance with the `portal-browser-id` capability.
+    pub fn names_browsers(&self) -> bool {
+        self.inner.names_browsers
     }
 
     #[cfg_attr(not(feature = "laravel"), allow(dead_code))]
@@ -202,6 +210,14 @@ impl CreateContext {
                 Some((_, handler)) => Some(Socket::connect(&base_url, &representation.id, handler.clone()).await?),
                 None => None,
             };
+            let names_browsers = match &self.application {
+                Some(_) => {
+                    let health: Value = checked(http.get(format!("{base_url}/health")).send().await?)?.json().await?;
+                    let capabilities = health.get("capabilities").and_then(Value::as_array);
+                    capabilities.is_some_and(|capabilities| capabilities.iter().any(|name| name == "portal-browser-id"))
+                }
+                None => false,
+            };
 
             Ok(Context {
                 inner: Arc::new(Inner {
@@ -210,6 +226,7 @@ impl CreateContext {
                     representation,
                     assertions: AtomicU64::new(0),
                     application: self.application,
+                    names_browsers,
                     _socket: socket,
                 }),
             })

@@ -23,14 +23,12 @@ use ::laravel::Application;
 use ::laravel::auth::Authenticatable;
 use ::laravel::axum::body::{Body, to_bytes};
 use ::laravel::axum::extract::ConnectInfo;
-use http::header::COOKIE;
 use laravel_http::auth::RequestUser;
-use serde_json::json;
 use tower::ServiceExt;
 
-use crate::portal::{Handler, Request, Response};
+use crate::portal::{BrowserId, Handler, Request, Response};
 use crate::test::Test;
-use crate::{Browser, Chain, CreateBrowser};
+use crate::{Browser, Chain, CreateBrowser, ErrorKind};
 
 pub mod prelude {
     pub use super::{BrowserExt, LoginAs};
@@ -88,74 +86,78 @@ impl LoginAs for &Browser {
 impl LoginAs for Chain {
     #[track_caller]
     fn login_as<U: Authenticatable>(self, user: &U) -> Chain {
-        let (url, logins) = application(&self, "login_as");
-        let cookie = json!({ "name": LOGIN_COOKIE, "value": logins.add(user.clone()), "url": url, "httpOnly": true });
+        let (logins, names_browsers) = application(&self, "login_as");
+        let (browser, user) = (self.browser_id().to_owned(), user.clone());
 
-        self.step("login_as", "setCookie", vec![json!([cookie])])
+        self.local("login_as", move || {
+            if !names_browsers {
+                return Err(ErrorKind::Portal(
+                    "login_as needs a Puth instance with the portal-browser-id capability, which tells the test which \
+                     browser sent a request"
+                        .to_owned(),
+                )
+                .into());
+            }
+            logins.add(browser, user);
+
+            Ok(())
+        })
     }
 
     #[track_caller]
     fn logout(self) -> Chain {
-        let (url, _) = application(&self, "logout");
+        let (logins, _) = application(&self, "logout");
+        let browser = self.browser_id().to_owned();
 
-        self.step("logout", "deleteCookie", vec![json!([{ "name": LOGIN_COOKIE, "url": url }])])
+        self.local("logout", move || {
+            logins.remove(&browser);
+
+            Ok(())
+        })
     }
 }
 
-/// The URL of the application that answers the browser of the chain, and the logins of its test.
+/// The logins of the test of the chain, and whether its instance names the browser of a request.
 #[track_caller]
-fn application(chain: &Chain, method: &str) -> (String, Arc<Logins>) {
+fn application(chain: &Chain, method: &str) -> (Arc<Logins>, bool) {
     let context = chain.context();
 
-    match (context.base_url(), context.handler().and_then(Handler::state::<Logins>)) {
-        (Some(url), Some(logins)) => (url.to_owned(), logins),
-        _ => panic!(
+    match context.handler().and_then(Handler::state::<Logins>) {
+        Some(logins) => (logins, context.names_browsers()),
+        None => panic!(
             "{method} needs a browser of a #[puth::test] that takes an Application\n\nat {}",
             Location::caller()
         ),
     }
 }
 
-/// The cookie that says which login a browser has. The application never sees it.
-const LOGIN_COOKIE: &str = "puth_login";
-
 type Login = Arc<dyn Fn(&mut http::Extensions) + Send + Sync>;
 
-/// The users of the calls to `login_as` in a test, by the value of the cookie that each call gives its browser.
+/// The users that the browsers of a test are logged in as, by the id of the browser. A page or frame of a browser
+/// has the id of that browser, so a login holds for all of them.
 #[derive(Default)]
 struct Logins {
     users: Mutex<HashMap<String, Login>>,
 }
 
 impl Logins {
-    fn add<U: Authenticatable>(&self, user: U) -> String {
-        let mut users = self.users.lock().unwrap_or_else(PoisonError::into_inner);
-        let value = (users.len() + 1).to_string();
-        users.insert(value.clone(), Arc::new(move |extensions| RequestUser::insert(extensions, user.clone())));
+    fn add<U: Authenticatable>(&self, browser: String, user: U) {
+        let login: Login = Arc::new(move |extensions| RequestUser::insert(extensions, user.clone()));
 
-        value
+        self.users.lock().unwrap_or_else(PoisonError::into_inner).insert(browser, login);
     }
 
-    /// Takes the login cookie off the request and makes the request the one of its user.
+    fn remove(&self, browser: &str) {
+        self.users.lock().unwrap_or_else(PoisonError::into_inner).remove(browser);
+    }
+
+    /// Makes the request the one of the user that its browser is logged in as.
     fn apply(&self, request: &mut Request) {
-        let Some(header) = request.headers().get(COOKIE).and_then(|header| header.to_str().ok()).map(str::to_owned) else {
-            return;
-        };
-        let (login, cookies): (Vec<&str>, Vec<&str>) = header
-            .split(';')
-            .map(str::trim)
-            .filter(|cookie| !cookie.is_empty())
-            .partition(|cookie| cookie.split_once('=').is_some_and(|(name, _)| name == LOGIN_COOKIE));
-        let Some((_, value)) = login.first().and_then(|cookie| cookie.split_once('=')) else {
+        let Some(BrowserId(browser)) = request.extensions().get::<BrowserId>().cloned() else {
             return;
         };
 
-        match http::HeaderValue::from_str(&cookies.join("; ")) {
-            Ok(cookies) if !cookies.is_empty() => request.headers_mut().insert(COOKIE, cookies),
-            _ => request.headers_mut().remove(COOKIE),
-        };
-
-        let login = self.users.lock().unwrap_or_else(PoisonError::into_inner).get(value).cloned();
+        let login = self.users.lock().unwrap_or_else(PoisonError::into_inner).get(&browser).cloned();
         if let Some(login) = login {
             login(request.extensions_mut());
         }

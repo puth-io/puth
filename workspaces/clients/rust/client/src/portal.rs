@@ -18,6 +18,10 @@ pub type Response = http::Response<Vec<u8>>;
 
 type Answer = Pin<Box<dyn Future<Output = Response> + Send>>;
 
+/// The [id](crate::Browser::id) of the browser that sent a request, as an extension of the request.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct BrowserId(pub String);
+
 /// Answers the requests of the browser.
 #[derive(Clone)]
 pub struct Handler {
@@ -69,6 +73,10 @@ pub(crate) fn request(wire: &Value) -> Result<Request> {
     }
 
     let body = BASE64.decode(wire.get("data").and_then(Value::as_str).unwrap_or_default()).map_err(|_| invalid("data"))?;
+
+    if let Some(browser) = wire.get("browser").and_then(Value::as_str) {
+        request = request.extension(BrowserId(browser.to_owned()));
+    }
 
     request.uri(url).body(body).map_err(|_| invalid("headers"))
 }
