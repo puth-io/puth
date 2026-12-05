@@ -7,6 +7,7 @@ import { Return } from '../context/Return';
 import { type BrowserRef, type BrowserRefContext } from '../handlers/BrowserHandler';
 import { type CallAttempt } from '../utils/CallRetry';
 import { rethrowTargetChange } from '../utils/TargetErrors';
+import { mousePosition } from '../utils/MousePosition';
 
 const ACTIONABILITY_RETRY_DELAY = 50;
 const ANIMATION_SAMPLE_DELAY = 20;
@@ -411,11 +412,9 @@ export class Browser {
             await this.act(() => this.firstOrFail(selector), selector, (element) => element.click({ count: 2 }), { pointer: true });
         } else {
             this.dispatched();
-            await this.page.mouse.down();
-            await this.page.mouse.up();
-            // Without the count the page gets two clicks, but no dblclick.
-            await this.page.mouse.down({ clickCount: 2 });
-            await this.page.mouse.up({ clickCount: 2 });
+            // Only a click with a count makes the page get a dblclick, and it needs the position of the mouse.
+            const { x, y } = mousePosition(this.page);
+            await this.page.mouse.click(x, y, { count: 2 });
         }
 
         return this.self();

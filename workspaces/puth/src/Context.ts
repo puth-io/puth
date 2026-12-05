@@ -40,6 +40,7 @@ import { PortalSocket } from './utils/PortalSocket';
 import { DomRecorder, type DomFrameLink, type DomRecorderPacket } from './utils/DomRecorder';
 import { pruneSnapshots } from './utils/SnapshotRetention';
 import { compress } from './utils/Compression';
+import { trackMousePosition } from './utils/MousePosition';
 
 const {writeFile, mkdtemp} = fsPromise;
 
@@ -437,6 +438,7 @@ class Context extends Generic {
             return false;
         }
         this.trackedPages.add(page);
+        trackMousePosition(page);
 
         let stack = this.callStacks.get(page);
         if (stack == null) {
