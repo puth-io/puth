@@ -31,12 +31,15 @@ impl Context {
     /// Creates a context on the Puth instance at the given URL.
     #[track_caller]
     pub fn create(base_url: impl Into<String>) -> CreateContext {
-        CreateContext {
+        let create = CreateContext {
             base_url: base_url.into(),
             options: Map::new(),
             application: None,
             location: Location::caller(),
-        }
+        };
+
+        // The server records only when it is asked to, and a test that is not recorded is missing in the GUI.
+        create.snapshot(true)
     }
 
     /// Starts a browser and returns its first page: `context.create_browser().viewport(1280, 720).await`.
@@ -319,5 +322,20 @@ fn checked(response: reqwest::Response) -> Result<reqwest::Response> {
     match response.status() {
         reqwest::StatusCode::OK => Ok(response),
         status => Err(Error::protocol(format!("the Puth instance answered with status {status}"))),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use serde_json::json;
+
+    use super::Context;
+
+    // The server records only what asks for it, apart from a server in debug mode, which a test can't tell apart.
+    #[test]
+    fn a_context_asks_to_be_recorded_unless_it_is_told_not_to() {
+        assert_eq!(Context::create("http://puth").options["snapshot"], json!(true));
+        assert_eq!(Context::create("http://puth").test("name", "group").options["snapshot"], json!(true));
+        assert_eq!(Context::create("http://puth").snapshot(false).options["snapshot"], json!(false));
     }
 }
