@@ -61,6 +61,8 @@ jobs:
     permissions:
       contents: read
     uses: ./.github/workflows/test.yml
+    with:
+      full: true
 
   pack:
     if: needs.select-mode.outputs.mode == 'publish'

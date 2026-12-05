@@ -1,7 +1,19 @@
 name: Tests
 
+# Pushes and pull requests run one entry of every matrix, to save runner minutes. The release in changeset.yml runs
+# all of them with full, and so can a manual run.
 on:
   workflow_call:
+    inputs:
+      full:
+        type: boolean
+        default: false
+  workflow_dispatch:
+    inputs:
+      full:
+        description: Run every entry of every matrix
+        type: boolean
+        default: true
   push:
     branches:
       - master
@@ -16,7 +28,7 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        node-version: ${{ fromJSON(github.event_name == 'pull_request' && '[24]' || '[24, 26]') }}
+        node-version: ${{ fromJSON(! inputs.full && '[24]' || '[24, 26]') }}
     name: puth | node ${{ matrix.node-version }}
     steps:
       - uses: actions/checkout@v4
@@ -40,8 +52,8 @@ jobs:
       - name: test
         run: npm run test --workspace workspaces/puth
 
-  # A pull request runs one entry of every matrix, everything else runs all of them. The matrices that are lists are
-  # here, their entry for pull requests is marked with pull_request; the others choose in their own job.
+  # Without full, a run takes one entry of every matrix. The matrices that are lists are here, that entry is marked
+  # with pull_request; the others choose in their own job.
   matrix:
     name: matrix
     runs-on: ubuntu-latest
@@ -51,7 +63,7 @@ jobs:
     steps:
       - id: select
         env:
-          ALL: ${{ github.event_name != 'pull_request' }}
+          ALL: ${{ inputs.full == true }}
           JAVA: |
             # The client depends on Spring Boot 4, which requires Java 17.
             - name: java-client | Temurin | JDK 17
@@ -125,7 +137,7 @@ jobs:
     strategy:
       fail-fast: true
       matrix:
-        php: ${{ fromJSON(github.event_name == 'pull_request' && '["8.5"]' || '["8.3", "8.4", "8.5"]') }}
+        php: ${{ fromJSON(! inputs.full && '["8.5"]' || '["8.3", "8.4", "8.5"]') }}
     name: PHP ${{ matrix.php }}
     steps:
       - uses: actions/checkout@v4
@@ -327,9 +339,9 @@ jobs:
     strategy:
       fail-fast: true
       matrix:
-        php: ${{ fromJSON(github.event_name == 'pull_request' && '["8.5"]' || '["8.3", "8.4", "8.5"]') }}
-        laravel: ${{ fromJSON(github.event_name == 'pull_request' && '["13.*"]' || '["12.*", "13.*"]') }}
-        phpunit: ${{ fromJSON(github.event_name == 'pull_request' && '[12]' || '[11, 12]') }}
+        php: ${{ fromJSON(! inputs.full && '["8.5"]' || '["8.3", "8.4", "8.5"]') }}
+        laravel: ${{ fromJSON(! inputs.full && '["13.*"]' || '["12.*", "13.*"]') }}
+        phpunit: ${{ fromJSON(! inputs.full && '[12]' || '[11, 12]') }}
         collision: [ 8 ]
         experimental: [ false ]
         exclude:
@@ -338,7 +350,7 @@ jobs:
         # Track Laravel's development branch for the next major release. It has no version of its own, so it is
         # installed as 13.99.0: packages like puth/php, Tinker and Collision accept that, and the code is master.
         include: >-
-          ${{ fromJSON(github.event_name == 'pull_request' && '[]'
+          ${{ fromJSON(! inputs.full && '[]'
           || '[{"php": "8.4", "laravel": "dev-master as 13.99.0", "phpunit": 12, "collision": 8, "experimental": true}]') }}
     name: PHP ${{ matrix.php }}, Laravel ${{ matrix.laravel }}, Phpunit ${{ matrix.phpunit }}, Collision ${{ matrix.collision }}
     steps:
