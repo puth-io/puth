@@ -2,22 +2,30 @@
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import { withBase } from 'vitepress';
 import { useSdkState } from '../sdk';
-import { client, type Sdk } from '../../lib/sdk';
-import { languageLogos } from '../../lib/logos';
+import { client, frameworkName, languages, plannedLanguages, type Sdk } from '../../lib/sdk';
+import { frameworkLogos, languageColors, languageLogos } from '../../lib/logos';
 import GuiMock from './GuiMock.vue';
 
 const { preferred, select } = useSdkState();
 const current = computed(() => client(preferred.value));
 
-// The tabs start with the languages that have the least to offer for browser tests otherwise: Rust, then PHP, then
-// Java, and JavaScript last. A framework comes before the client of its language. The logo of the language names
-// it, so its clients go by their framework: Laravel is there for Rust and for PHP.
-const tabs = (['laravel-rust', 'rust', 'laravel', 'php', 'spring', 'java', 'js'] as const).map(client);
-const tabGroups = [...new Set(tabs.map(item => item.language))].map(language => ({
+// The reader picks a language first, then one of its clients: a framework before the client of the language itself.
+// The languages that have the least to offer for browser tests otherwise come first, and planned ones last.
+const order: Sdk[] = ['laravel-rust', 'rust', 'laravel', 'php', 'spring', 'java', 'js'];
+const stacks = ['Rust', 'PHP', 'Java', 'JavaScript', ...languages.filter(name => plannedLanguages.has(name))].map(language => ({
   language,
   logo: languageLogos[language],
-  clients: tabs.filter(item => item.language === language),
+  color: languageColors[language],
+  planned: plannedLanguages.has(language),
+  clients: order.map(client).filter(item => item.language === language),
 }));
+const stack = computed(() => stacks.find(item => item.language === current.value.language)!);
+const tabs = computed(() => stack.value.clients.map(item => ({
+  ...item,
+  name: frameworkName(item),
+  // A framework shows its own logo, the client of the language itself the logo of the language, without its color.
+  logo: frameworkLogos[frameworkName(item)] ?? { path: stack.value.logo, color: '#a3a3a3' },
+})));
 
 // The same login test in every client. A line with a number is the step of that number in the GUI.
 type Line = [text: string, step?: number];
@@ -201,7 +209,7 @@ const image = (name: string) => withBase(`/assets/image/${name}`);
         <div class="stage-text">
           <h1 id="home-title">See what your<br>browser tests do.</h1>
           <p>
-            Native browser tests for Laravel, Java, Rust and JavaScript. Every command shows up in a realtime GUI, and a failure
+            Browser tests in the language of your application. Every command shows up in a realtime GUI, and a failure
             from CI opens on your own machine. <a href="/guide/migration-from-dusk">Migrating from Dusk?</a>
           </p>
           <div class="cta-row">
@@ -212,23 +220,45 @@ const image = (name: string) => withBase(`/assets/image/${name}`);
             <span class="install"><span aria-hidden="true">&gt;</span> {{ current.install }}</span>
           </div>
 
+          <div class="stacks">
+            <div id="home-stacks" class="stacks-label">Your language</div>
+            <div class="stack-list" role="group" aria-labelledby="home-stacks">
+              <button
+                v-for="item in stacks"
+                :key="item.language"
+                type="button"
+                class="stack"
+                :class="{ active: item.language === stack.language, planned: item.planned }"
+                :aria-pressed="item.planned ? undefined : item.language === stack.language"
+                :disabled="item.planned"
+                @click="select(item.clients[0].id)"
+              >
+                <svg width="20" height="20" viewBox="0 0 24 24" :fill="item.color" aria-hidden="true"><path :d="item.logo" /></svg>
+                {{ item.language }}
+                <span v-if="item.planned" class="soon">Soon</span>
+              </button>
+            </div>
+          </div>
+
           <div class="code-card">
-            <div class="code-tabs" role="tablist" aria-label="Client">
-              <div v-for="group in tabGroups" :key="group.language" class="tab-group" role="presentation">
-                <svg class="tab-logo" :class="{ active: group.language === current.language }" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" role="img" :aria-label="group.language"><path :d="group.logo" /></svg>
+            <div class="code-tabs">
+              <div class="tabs" role="tablist" :aria-label="`${stack.language} client`">
                 <button
-                  v-for="item in group.clients"
+                  v-for="item in tabs"
                   :key="item.id"
                   type="button"
                   role="tab"
-                  :aria-label="item.framework ? `${item.framework} (${item.language})` : item.label"
                   :aria-selected="item.id === preferred"
                   :class="{ active: item.id === preferred }"
                   @click="select(item.id)"
-                >{{ item.framework ?? item.label }}</button>
+                >
+                  <svg width="15" height="15" viewBox="0 0 24 24" :fill="item.logo.color" aria-hidden="true"><path :d="item.logo.path" /></svg>
+                  {{ item.name }}
+                  <span v-if="item.status === 'Beta'" class="beta">Beta</span>
+                </button>
               </div>
+              <span class="code-file">{{ test.file }}</span>
             </div>
-            <div class="code-file">{{ test.file }}</div>
             <div class="code-lines" role="tabpanel">
               <div
                 v-for="(line, index) in lines"
@@ -354,18 +384,29 @@ const image = (name: string) => withBase(`/assets/image/${name}`);
   display: flex; flex-direction: column; margin: 8px -56px 0 0; overflow: hidden;
   border: 1px solid rgba(163, 163, 163, .14); border-radius: 10px; background: #0a0a0a; box-shadow: 0 30px 80px rgba(0, 0, 0, .6);
 }
-.code-tabs { display: flex; flex-wrap: wrap; gap: 6px 16px; padding: 6px 10px; border-bottom: 1px dashed #333; }
-.tab-group { display: flex; align-items: center; gap: 4px; }
-.tab-logo { flex: none; margin-right: 2px; color: #737373; transition: color .2s; }
-.tab-logo.active { color: #93c5fd; }
-.code-tabs button {
-  height: 28px; padding: 0 10px; border: 1px solid transparent; border-radius: 6px; color: var(--vp-c-text-2); font-size: 12.5px;
-  cursor: pointer; transition: color .2s, background-color .2s;
+.stacks { display: flex; flex-direction: column; gap: 8px; margin-right: -56px; }
+.stacks-label { font-family: var(--vp-font-family-mono); font-size: 11.5px; color: #dbeafe; }
+.stack-list { display: flex; flex-wrap: wrap; gap: 5px; }
+.stack {
+  display: flex; align-items: center; gap: 8px; height: 44px; padding: 0 11px; border: 1px solid rgba(219, 234, 254, .26); border-radius: 8px;
+  background: rgba(10, 10, 10, .5); color: #eff6ff; font-size: 14px; font-weight: 500; cursor: pointer; transition: border-color .2s, background-color .2s;
 }
-.code-tabs button:hover { color: var(--vp-c-text-1); }
-.code-tabs button.active { border-color: rgba(96, 165, 250, .45); background: rgba(37, 99, 235, .12); color: var(--vp-c-text-1); }
-.code-tabs button:focus-visible, .line-step:focus-visible { outline: 2px solid var(--vp-c-brand-1); outline-offset: 2px; }
-.code-file { padding: 7px 16px; border-bottom: 1px dashed #333; font-family: var(--vp-font-family-mono); font-size: 11px; color: var(--vp-c-text-2); }
+.stack:hover { border-color: rgba(219, 234, 254, .6); }
+.stack.active { border-color: #60a5fa; background: rgba(10, 10, 10, .82); color: #fff; }
+.stack.planned { border-style: dashed; background: rgba(10, 10, 10, .25); color: #bfdbfe; cursor: default; }
+.stack.planned:hover { border-color: rgba(219, 234, 254, .26); }
+.soon { font-family: var(--vp-font-family-mono); font-size: 10.5px; font-weight: 400; }
+.code-tabs { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; padding: 6px 8px; border-bottom: 1px dashed #333; }
+.tabs { display: flex; gap: 4px; }
+.tabs button {
+  display: flex; align-items: center; gap: 7px; height: 32px; padding: 0 10px; border: 1px solid transparent; border-radius: 6px;
+  color: var(--vp-c-text-2); font-size: 13px; cursor: pointer; transition: color .2s, background-color .2s;
+}
+.tabs button:hover { color: var(--vp-c-text-1); }
+.tabs button.active { border-color: rgba(96, 165, 250, .45); background: rgba(37, 99, 235, .12); color: var(--vp-c-text-1); }
+.beta { padding: 0 5px; border-radius: 4px; background: rgba(245, 158, 11, .14); color: #fcd34d; font-family: var(--vp-font-family-mono); font-size: 10px; }
+.stack:focus-visible, .tabs button:focus-visible, .line-step:focus-visible { outline: 2px solid var(--vp-c-brand-1); outline-offset: 2px; }
+.code-file { padding-right: 8px; font-family: var(--vp-font-family-mono); font-size: 11px; color: var(--vp-c-text-2); }
 .code-lines { min-height: 300px; padding: 12px 0; overflow-x: auto; font-family: var(--vp-font-family-mono); font-size: 13px; line-height: 1.6; }
 .line { display: flex; align-items: center; gap: 12px; min-height: 26px; padding-right: 14px; white-space: pre; transition: background-color .2s; }
 .line.stepped { cursor: pointer; }
@@ -428,7 +469,7 @@ const image = (name: string) => withBase(`/assets/image/${name}`);
 /* Below this width text, code and GUI stack, so the code no longer overlaps the GUI. */
 @media (max-width: 1099px) {
   .stage-text { max-width: none; }
-  .code-card { margin-right: 0; }
+  .code-card, .stacks { margin-right: 0; }
 }
 @media (max-width: 767px) {
   .stage { padding: 40px 0 56px; }

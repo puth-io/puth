@@ -74,6 +74,11 @@ export function isBaseClient(client: Client): boolean {
 }
 const baseClients = new Set<Sdk>(['php', 'java', 'js', 'rust']);
 
+/** What a client is called next to its language: "Laravel" for Rust / Laravel, "Plain" for the client of the language itself. */
+export function frameworkName(client: Client): string {
+  return isBaseClient(client) ? 'Plain' : client.framework ?? client.label;
+}
+
 export function client(sdk: Sdk): Client {
   return clients.find(c => c.id === sdk)!;
 }

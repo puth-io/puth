@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref } from 'vue';
 import { useSdkState } from '../sdk';
-import { languageLogos } from '../../lib/logos';
-import { client, clients, isBaseClient, languages, plannedLanguages, type Sdk } from '../../lib/sdk';
+import { languageColors, languageLogos } from '../../lib/logos';
+import { client, clients, frameworkName, isBaseClient, languages, plannedLanguages, type Sdk } from '../../lib/sdk';
 
 const { sdk, select } = useSdkState();
 const open = ref(false);
@@ -55,6 +55,7 @@ onBeforeUnmount(() => clearTimeout(closeTimer));
       aria-haspopup="true"
       @click="toggle"
     >
+      <svg width="15" height="15" viewBox="0 0 24 24" :fill="languageColors[current.language]" aria-hidden="true"><path :d="languageLogos[current.language]" /></svg>
       <!-- A client without a framework is named by its language alone: "Rust", not "Rust / Rust". -->
       <span v-if="isBaseClient(current)" class="framework">{{ current.language }}</span>
       <template v-else>
@@ -79,7 +80,7 @@ onBeforeUnmount(() => clearTimeout(closeTimer));
             @focus="language = name"
             @click="language = name"
           >
-            <svg class="logo" width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path :d="languageLogos[name]" /></svg>
+            <svg class="logo" width="16" height="16" viewBox="0 0 24 24" :fill="languageColors[name]" aria-hidden="true"><path :d="languageLogos[name]" /></svg>
             <span class="language-name">{{ name }}</span>
             <span v-if="plannedLanguages.has(name)" class="note">Soon</span>
           </button>
@@ -95,7 +96,7 @@ onBeforeUnmount(() => clearTimeout(closeTimer));
             :aria-pressed="item.id === sdk"
             @click="pick(item.id)"
           >
-            <span class="row"><span class="name">{{ isBaseClient(item) ? 'No framework' : item.framework ?? item.label }}</span><span v-if="item.status === 'Beta'" class="status">Beta</span></span>
+            <span class="row"><span class="name">{{ frameworkName(item) }}</span><span v-if="item.status === 'Beta'" class="status">Beta</span></span>
             <span class="description">{{ item.description }}</span>
           </button>
           <p v-if="!frameworks.length" class="planned-note">{{ language }} support is coming soon.</p>
@@ -133,8 +134,8 @@ onBeforeUnmount(() => clearTimeout(closeTimer));
   color: var(--vp-c-text-1); font-size: 14px; text-align: left; cursor: pointer;
 }
 .language-name { flex: 1; }
-.logo { flex: none; color: var(--vp-c-text-2); }
-.language-item.active .logo { color: #93c5fd; }
+.logo { flex: none; }
+.language-item.planned .logo { opacity: .6; }
 .language-item.planned { color: var(--vp-c-text-2); }
 .language-item.active { background: #262626; }
 .note { font-size: 11px; color: var(--vp-c-text-2); }
