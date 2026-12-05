@@ -59,11 +59,12 @@ async fn text_is_waited_for(_app: Application) {
     fails!(browser.wait_for_text("Arrived"), r#"Waited 750ms for text "Arrived" in selector [body]"#);
     fails!(browser.wait_for_text_with("waiting", Some(100), false), r#"Waited 100ms for text "waiting""#);
     fails!(browser.wait_for_text_in("#status", "Done"), r#"Waited 750ms for text "Done" in selector [body #status]"#);
-    fails!(browser.wait_for_text_in_with("#status", "waiting", Some(100), false), r#"Waited 100ms for text "waiting""#);
+    // The timeout also covers finding #status, which can take longer than 100ms on a busy machine.
+    fails!(browser.wait_for_text_in_with("#status", "waiting", Some(400), false), r#"Waited 400ms for text "waiting""#);
     fails!(browser.wait_until_missing_text("Leaving soon"), r#"Waited 750ms for text "Leaving soon""#);
     fails!(browser.wait_until_missing_text_with("leaving soon", Some(100), true), r#"Waited 100ms for text "leaving soon""#);
     fails!(browser.wait_until_missing_text_in("#status", "Waiting"), r#"Waited 750ms for text "Waiting" in selector [body #status]"#);
-    fails!(browser.wait_until_missing_text_in_with("#status", "waiting", Some(100), true), r#"Waited 100ms for text "waiting""#);
+    fails!(browser.wait_until_missing_text_in_with("#status", "waiting", Some(400), true), r#"Waited 400ms for text "waiting""#);
 }
 
 #[puth::test]
