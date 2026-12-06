@@ -24,6 +24,7 @@ func Web(route *routing.Router, cfg *config.Config) {
 	route.Post("/notes", storeNote)
 	members(route)
 	shim(route)
+	orders(route)
 	route.Get("/dashboard", dashboard)
 	route.Post("/logout", logout)
 }

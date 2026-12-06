@@ -29,6 +29,7 @@ pub fn web(route: &mut Router) {
     route.post("/notes", store_note);
     crate::members::routes(route);
     crate::shim::routes(route);
+    crate::orders::routes(route);
     route.get("/dashboard", dashboard);
     route.post("/logout", logout);
 }

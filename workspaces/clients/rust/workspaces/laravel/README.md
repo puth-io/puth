@@ -13,6 +13,7 @@ application.
 | `tests/browser.rs` | Pages, forms and sessions in a browser |
 | `tests/database.rs` | The test and its browser sharing one database |
 | `tests/login.rs` | `acting_as` and `guest`, with several browsers |
+| `tests/fakes.rs` | A swapped service and the HTTP, event and queue fakes of a test, as the browser gets them |
 | `tests/validation.rs` | Validation errors in the browser |
 | `tests/http.rs` | Tests without a browser |
 | `tests/shim_*.rs` | Every browser method, once passing and once failing |

@@ -4,6 +4,7 @@ go 1.27
 
 require (
 	go.laravel.com v0.2.0
+	go.puth.io v0.0.0
 	go.puth.io/laravel v0.0.0
 )
 
@@ -33,7 +34,6 @@ require (
 	go.opentelemetry.io/otel/sdk v1.47.0 // indirect
 	go.opentelemetry.io/otel/trace v1.47.0 // indirect
 	go.opentelemetry.io/proto/otlp v1.11.0 // indirect
-	go.puth.io v0.0.0 // indirect
 	go.uber.org/atomic v1.12.0 // indirect
 	golang.org/x/crypto v0.59.0 // indirect
 	golang.org/x/net v0.62.0 // indirect

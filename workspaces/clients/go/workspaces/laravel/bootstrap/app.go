@@ -9,9 +9,12 @@ import (
 	"go.laravel.com/inertia"
 
 	"app/database/migrations"
+	"app/jobs"
+	"app/listeners"
 	"app/models"
 	"app/resources"
 	"app/routes"
+	"app/services"
 )
 
 func Options() laravel.Options {
@@ -28,5 +31,10 @@ func Options() laravel.Options {
 
 		Drivers:    []db.Driver{sqlite.Driver},
 		Migrations: migrations.All,
+
+		Listeners: listeners.All,
+		Jobs:      jobs.All,
+
+		Services: laravel.BuildServices(services.New),
 	}
 }

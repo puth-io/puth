@@ -103,6 +103,25 @@ func TestTheBrowserSeesTheTimeOfTheTest(t *testing.T) {
 }
 ```
 
+### Fakes and swapped services
+
+A fake that the test installs, and a service that it replaces, are those of the requests of its browser too:
+
+```go
+func TestTheBrowserGetsAFakedHTTPResponse(t *testing.T) {
+	client := tests.New(t)
+	stock := httpclienttest.New(client).Respond("*/stock", httpclienttest.Text("7"))
+	services.From(client.Context()).Shipping = &express{}
+	browser := puthlaravel.NewBrowser(t, client)
+
+	browser.Visit("/orders").AssertSee("In stock: 7").AssertSee("Express shipping")
+
+	stock.AssertSentCount(1)
+}
+```
+
+The same holds for `eventtest`, `queuetest`, `mailtest` and the other fakes of Laravel: the browser triggers what the fake records. A mock of your own may call `t.Fatal` when a request calls it in a way the test did not expect, because requests are answered on the goroutine of the test. Install fakes before the browser makes the requests that use them.
+
 Give every test a database of its own, for example SQLite in memory with `DATABASE_URL=sqlite::memory:` and `laraveltest.RefreshDatabase` in `tests.New`.
 
 ## Several browsers
@@ -165,4 +184,4 @@ Start from `client.NewBrowser()`. A test client keeps the cookies of its respons
 
 ## Example application
 
-[`workspaces/clients/go/workspaces/laravel`](https://github.com/puth-io/puth/tree/master/workspaces/clients/go/workspaces/laravel) in the Puth repository is a Laravel Go application with Inertia and Vue. Its tests cover pages, forms and sessions, the shared database, `ActingAs` with several browsers, validation errors, and every browser method once passing and once failing. Use it as a starting point or to check your setup.
+[`workspaces/clients/go/workspaces/laravel`](https://github.com/puth-io/puth/tree/master/workspaces/clients/go/workspaces/laravel) in the Puth repository is a Laravel Go application with Inertia and Vue. Its tests cover pages, forms and sessions, the shared database, fakes and swapped services, `ActingAs` with several browsers, validation errors, and every browser method once passing and once failing. Use it as a starting point or to check your setup.

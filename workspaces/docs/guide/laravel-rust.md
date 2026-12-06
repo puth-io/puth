@@ -104,6 +104,24 @@ async fn the_browser_sees_the_time_of_the_test(app: Application, browser: Browse
 }
 ```
 
+### Fakes and swapped services
+
+A fake that the test starts, and a service that it swaps, are those of the requests of its browser too:
+
+```rust
+#[puth::test]
+async fn the_browser_gets_a_faked_http_response(app: Application, browser: Browser) {
+    let http = client::fake().with("*/stock", "7");
+    app.swap(Shipping::new("Express shipping"));
+
+    browser.visit("/orders").assert_see("In stock: 7").assert_see("Express shipping").await;
+
+    http.assert_sent_count(1);
+}
+```
+
+The same holds for `event::fake()`, `queue::fake()`, `mail::fake()` and the other fakes of Laravel: the browser triggers what the fake records. A fake lasts as long as its handle, so keep it in a variable while the browser needs it, and swap a service before the browser makes the requests that use it.
+
 A database in a file is shared between the tests of a run. Give every test a database of its own, for example SQLite in memory with `DATABASE_URL=sqlite::memory:` and `refresh_database()` in the test configuration of the application.
 
 ## Several browsers
@@ -151,4 +169,4 @@ This is not a login in the session, so the logout of the application does not en
 
 ## Example application
 
-[`workspaces/clients/rust/workspaces/laravel`](https://github.com/puth-io/puth/tree/master/workspaces/clients/rust/workspaces/laravel) in the Puth repository is a Laravel Rust application with Inertia and Vue. Its tests cover pages, forms and sessions, the shared database, `acting_as` with several browsers, validation errors, and every browser method once passing and once failing. Use it as a starting point or to check your setup.
+[`workspaces/clients/rust/workspaces/laravel`](https://github.com/puth-io/puth/tree/master/workspaces/clients/rust/workspaces/laravel) in the Puth repository is a Laravel Rust application with Inertia and Vue. Its tests cover pages, forms and sessions, the shared database, fakes and swapped services, `acting_as` with several browsers, validation errors, and every browser method once passing and once failing. Use it as a starting point or to check your setup.

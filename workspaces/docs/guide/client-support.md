@@ -13,7 +13,7 @@ This matrix reflects what the test suites cover. Every client talks to the same 
 | Package | `puth/php` | `puth/php` | `io.puth` client | `@puth/client` | `puth` crate | `go.puth.io` module |
 | Readiness | Primary | Supported | Beta | Beta | Beta | Beta |
 | Generated `Browser` and `Context` | Yes | Yes | Yes | Yes | `Browser` | `Browser` |
-| Browser suite | 80 tests | 19 tests | 45 tests | Runs in Puth's suite, including its GUI tests | 13 tests, and 62 in the Laravel Rust example | 24 tests, and 65 in the Laravel Go example |
+| Browser suite | 80 tests | 19 tests | 45 tests | Runs in Puth's suite, including its GUI tests | 13 tests, and 68 in the Laravel Rust example | 24 tests, and 74 in the Laravel Go example |
 | Tested in CI with | PHP 8.2 to 8.5, Laravel 12 and 13 | PHP 8.2 to 8.4 | Java 17 | Node 24 | Rust 1.85 and stable, Laravel Rust 0.2 | Go 1.25 and stable, Laravel Go 0.2 |
 | Portal | Tested end to end | Not supported | Tested end to end with Spring Boot | Not supported | Tested end to end with Laravel Rust | Tested end to end with Laravel Go |
 | MCP test drafts | Run by real test runner | Run by real test runner | Not available | Not available | Not available | Not available |

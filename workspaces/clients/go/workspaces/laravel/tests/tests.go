@@ -18,6 +18,8 @@ func New(t testing.TB, with ...laraveltest.Option) *laraveltest.Client {
 			// Every test builds a database of its own in memory.
 			"DATABASE_URL":   "sqlite::memory:",
 			"SESSION_DRIVER": "database",
+			// A queued job runs when it is dispatched.
+			"QUEUE_CONNECTION": "sync",
 		}),
 		laraveltest.RefreshDatabase,
 	}, with...)
