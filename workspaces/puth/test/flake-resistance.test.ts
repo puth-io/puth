@@ -93,15 +93,17 @@ describe('Page transitions', () => {
         assert.isBelow(await timed(() => browser.title()), 300);
     });
 
+    // A wait after every action would slow every call of the chain, while a busy machine only slows some of them, so
+    // the fastest call shows it. The waits that the round trip replaced, 20 ms and before that 50 ms, would keep it
+    // above the limit.
     it('do not hold back a chain of actions on an idle page', async () => {
         const { browser } = await open('<p>idle</p>');
-        const elapsed = await timed(async () => {
-            for (let i = 0; i < 20; i++) {
-                await browser.evaluate('1');
-            }
-        });
+        const durations: number[] = [];
+        for (let i = 0; i < 20; i++) {
+            durations.push(await timed(() => browser.evaluate('1')));
+        }
 
-        assert.isBelow(elapsed, 200);
+        assert.isBelow(Math.min(...durations), 15);
     });
 
     it('do not hold back calls on an idle page', async () => {
