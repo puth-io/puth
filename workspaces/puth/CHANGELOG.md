@@ -1,5 +1,12 @@
 # puth
 
+## 0.12.2
+
+### Patch Changes
+
+- 71ab6ad: The readme says that the Java artifacts are on Maven Central.
+- db284b0: Without a terminal, `puth start` no longer crashes on the prompt to download Chrome when none is installed. It exits with an error that names `puth browser install home` and `puth browser install cwd`, which the help now lists.
+
 ## 0.12.1
 
 ### Patch Changes
