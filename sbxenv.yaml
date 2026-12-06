@@ -25,6 +25,7 @@ lifecycle:
     - command: sbx policy allow network --sandbox "$SBX_SANDBOX_NAME" deb.debian.org:80
     - command: sbx policy allow network --sandbox "$SBX_SANDBOX_NAME" pecl.php.net
     - command: sbx policy allow network --sandbox "$SBX_SANDBOX_NAME" nginx.org
+    - command: sbx policy allow network --sandbox "$SBX_SANDBOX_NAME" "*.maven.org"
 
 env:
   PUTH_ADDRESS: 0.0.0.0
