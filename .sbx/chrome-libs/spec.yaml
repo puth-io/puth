@@ -1,0 +1,45 @@
+# syntax=docker/sandbox-kit:3
+schemaVersion: "3"
+kind: mixin
+displayName: Chrome system libraries
+description: Install the system libraries and fonts that the Chrome of Puppeteer needs, so browser tests run without Compose.
+
+capabilities:
+  - type: com.docker.sandbox/network-policy@1
+    config:
+      runtime:
+        allow:
+          - deb.debian.org:80
+          - dhi.io:80
+  - type: com.docker.sandbox/lifecycle@1
+    config:
+      install:
+        - description: Install the shared libraries Chrome links against
+          user: "0"
+          command: |
+            set -eu
+            # The names are those of Debian trixie. Chrome itself is downloaded by Puth, not installed here.
+            # To find what a new Chrome lacks: ldd .cache/puppeteer/chrome/*/chrome-linux64/chrome | grep 'not found'
+            apt-get update
+            DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+              fonts-liberation \
+              libasound2t64 \
+              libatk-bridge2.0-0t64 \
+              libatk1.0-0t64 \
+              libatspi2.0-0t64 \
+              libcairo2 \
+              libcups2t64 \
+              libdbus-1-3 \
+              libgbm1 \
+              libglib2.0-0t64 \
+              libnspr4 \
+              libnss3 \
+              libpango-1.0-0 \
+              libx11-6 \
+              libxcb1 \
+              libxcomposite1 \
+              libxdamage1 \
+              libxext6 \
+              libxfixes3 \
+              libxkbcommon0 \
+              libxrandr2

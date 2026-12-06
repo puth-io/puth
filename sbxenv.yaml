@@ -4,6 +4,7 @@ name: puth
 
 kits:
   - ./.sbx/node26
+  - ./.sbx/chrome-libs
 
 lifecycle:
   postCreate:
