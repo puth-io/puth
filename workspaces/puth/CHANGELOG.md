@@ -1,5 +1,31 @@
 # puth
 
+## 0.12.0
+
+### Minor Changes
+
+- 812ccbf: `assertMissing`, `assertInputMissing` and `assertDontSeeLink` pass for an element that is in the page but not displayed, as in Dusk. They failed for it. When they fail, the message is `Saw unexpected element [selector].`
+- 8d4d925: `assertSeeLink`, `assertDontSeeLink` and `waitForLink` look for a displayed link that contains the given text, as in Dusk. They matched the `href` of the link. Their messages are those of Dusk, `Did not see expected link [text] within [body].` and `Saw unexpected link [text] within [body].`
+- cc23121: A portal request names the browser that sent it. Its `browser` field is the id of the object that `createBrowserShim` returned, also for the tabs, popups and frames of that browser, so a client with several browsers in one context can answer each of them differently. Instances that do this have the `portal-browser-id` capability.
+- c6a7ac9: A client can connect a portal socket for its context at `/portal/socket?context=<id>`. Portal requests then reach it as they happen and are answered in any order, also while none of its calls is open. Instances list this as the `portal-socket` capability. Without a socket the portal works through calls as before.
+
+### Patch Changes
+
+- 8629904: `drag` moves the mouse to the target in several steps before it releases. With a single move Chrome could get the release before the drag had started, which dropped nothing on a busy browser.
+- 98b0a9e: `dragOffset`, `dragUp`, `dragDown`, `dragLeft` and `dragRight` move the element by the offset and release the mouse. They moved the mouse to the offset as a point of the page and kept it pressed. `doubleClick` without a selector now sends a double click instead of two clicks.
+- 98b0a9e: `inputValue` returns the value of the field. It threw `value is not a function` for every field.
+- b89a621: The clients are licensed under MIT, so they can be added to a project like any other test dependency. The server, the GUI, the core and the MCP server state the licence they already had, FSL-1.1-MIT, in their package and ship its text.
+- 9e333f1: A page that the page opens, with `target="_blank"` or `window.open`, is answered through the portal from its first request. It got a connection error. The portal now only pauses the requests to its URL prefixes; other requests no longer wait for Puth.
+- 236a347: A client without a portal socket now answers the portal requests of every page through its open call, whichever page that call is on. A request from a page without a call waited until the test called that page, so a call on another page that depended on it hung until it timed out, for example when a tab waited for a message that a request from another tab saved.
+- f249f86: Portal responses with a status code that has no standard phrase, like Laravel's 419, reach the browser instead of failing the request.
+- 83b8eb7: An assertion that never passes reports why it failed. When its last attempt started just before the timeout, it could report `Waited 1ms for selector [...]` instead.
+- 002dba9: `waitUntil` and `waitUntilAttribute` take their timeout like every other wait: multiplied by the timeout multiplier of the browser, and the timeout of the browser when none is given. The PHP client's `waitUntil($script, 3)` waited 3 milliseconds per attempt instead of 3 seconds.
+- 2ecb64c: The websockets of a server with CORS enabled, which is the default, work again. The CORS headers made the server lose the handlers of its websocket routes: a connection was accepted but nothing was sent or received, so the GUI got no live updates and the portal socket of a client was never attached.
+- Updated dependencies [b89a621]
+  - @puth/client@0.3.1
+  - @puth/core@0.1.1
+  - @puth/gui@0.4.1
+
 ## 0.11.0
 
 ### Minor Changes
