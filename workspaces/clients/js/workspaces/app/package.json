@@ -1,0 +1,15 @@
+{
+  "name": "@puth/example-js",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "An application that is tested in a browser with the Puth client for JavaScript.",
+  "scripts": {
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@puth/client": "*",
+    "vitest": "^5.1.0",
+    "vue": "^3.5.0"
+  }
+}

@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Dialogs</title></head>
+<body>
+<div id="app"></div>
+<script type="text/x-template" id="page">
+    <h1>Dialogs</h1>
+    <button type="button" @click="open('alert')">Alert</button>
+    <button type="button" @click="open('confirm')">Confirm</button>
+    <button type="button" @click="open('prompt')">Prompt</button>
+    <p id="result">{{ result }}</p>
+</script>
+<script src="/vendor/vue.js"></script>
+<script>
+Vue.createApp({
+    template: '#page',
+    setup() {
+        const result = Vue.ref('');
+
+        function open(kind) {
+            if (kind === 'alert') {
+                window.alert('Saved!');
+                result.value = 'Alert closed';
+            } else if (kind === 'confirm') {
+                result.value = `Confirmed: ${window.confirm('Are you sure?')}`;
+            } else {
+                result.value = `Prompted: ${window.prompt('Your name?')}`;
+            }
+        }
+
+        return { result, open };
+    },
+}).mount('#app');
+</script>
+</body>
+</html>
