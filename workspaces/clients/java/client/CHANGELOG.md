@@ -1,5 +1,22 @@
 # @puth/client-java
 
+## 0.4.0
+
+### Minor Changes
+
+- b5da4ab: Signatures of the generated `Browser` that were wrong from Java are fixed. `isPage()` returns a `boolean` and `resolveSelectOptions()` a `String[]`, `waitUntil()` and `waitUntilAttribute()` return the browser so they chain, the `resolveFor…` methods return their element, `screenshot()` is declared as `byte[]`, and `attribute()` returns an `Object`, since a property can be a boolean or missing. A parameter that takes a string, an int or null is a `String` or an `Integer` instead of an `Object`, like the timeout of `waitFor("#late", 700)` and the selector of `click()`.
+  
+  Fixed: a method that returns a list threw a `ClassCastException` when the list was empty or held objects, like `openPages()`, `getSnapshotsByType()` and `evaluate()` with a list of expressions that return objects. A method that returns a value returned the browser when the server had nothing to return, like `attribute()` of a property that does not exist and `evaluate("undefined")`; it returns `null` now.
+- b5da4ab: The Java client is two artifacts. `io.puth:puth` no longer depends on Spring: it has `PuthExtension` for JUnit, where every `Browser` parameter of a test is a browser of its own in a context that is named after the test, marked as failed and destroyed, and `Session` for other test frameworks. Its portal answers the requests of a browser with a `PortalHandler` over the portal socket, on the thread of the test while it is inside a call, or on threads of their own with `concurrent()`.
+  
+  `io.puth:puth-spring` has `@PuthTest` for a `@SpringBootTest`. It answers the browser with the MockMvc of the test, or sends its requests to the server that the test started, and resolves paths like `visit("/login")` against `portal`, which is `http://localhost` by default. It replaces `PuthPortalExtension.forMockMvc(...)` and `forRandomPort(...)`, and the `supports.portal.urlPrefixes` option that went with them.
+  
+  Also changed: a parameter that is `null` is sent in its place instead of being left out, which shifted the parameters after it. `screenshot()` returns a `byte[]`. A call that the instance could not run throws a `PuthException` with the step and the code instead of nested `RuntimeException`s, and the message of a failed assertion starts with the call.
+
+### Patch Changes
+
+- e8b83f2: The parameter of `waitForLocation` is named `url` instead of `selector`, and the one of `assertPathIs` and `assertPathIsNot` is `path` instead of `scheme`. Only a call with named arguments notices. The internal `_assertLocationProperty` and `_assertQueryStringParameter` return nothing, as their signatures say, instead of a handle of the page.
+
 ## 0.3.1
 
 ### Patch Changes

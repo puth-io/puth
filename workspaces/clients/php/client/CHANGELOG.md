@@ -1,5 +1,11 @@
 # @puth/client-php
 
+## 0.13.2
+
+### Patch Changes
+
+- e8b83f2: The parameter of `waitForLocation` is named `url` instead of `selector`, and the one of `assertPathIs` and `assertPathIsNot` is `path` instead of `scheme`. Only a call with named arguments notices. The internal `_assertLocationProperty` and `_assertQueryStringParameter` return nothing, as their signatures say, instead of a handle of the page.
+
 ## 0.13.1
 
 ### Patch Changes

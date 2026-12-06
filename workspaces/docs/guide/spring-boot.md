@@ -27,7 +27,7 @@ Then add the integration to the test dependencies of your project. It brings the
 <dependency>
     <groupId>io.puth</groupId>
     <artifactId>puth-spring</artifactId>
-    <version>0.3.1</version>
+    <version>0.4.0</version>
     <scope>test</scope>
 </dependency>
 ```

@@ -4,8 +4,8 @@ go 1.27
 
 require (
 	go.laravel.com v0.2.0
-	go.puth.io v0.1.0
-	go.puth.io/laravel v0.1.0
+	go.puth.io v0.1.1
+	go.puth.io/laravel v0.1.1
 )
 
 require (

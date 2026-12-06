@@ -1,6 +1,6 @@
 [package]
 name = "puth-macros"
-version = "0.2.0"
+version = "0.2.1"
 edition = "2024"
 rust-version = "1.85"
 description = "The #[puth::test] attribute. Use it through the puth crate."
