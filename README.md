@@ -47,9 +47,9 @@ The npm package needs Node.js 24 or newer and downloads Chrome on first start.
 | --- | --- | --- | --- | --- |
 | Rust | Laravel Rust | `cargo add --dev puth --features laravel` | Beta | [Laravel Rust integration](workspaces/docs/guide/laravel-rust.md) |
 | Rust | Plain | `cargo add --dev puth` | Beta | [Rust client](workspaces/docs/guide/rust.md) |
-| Go | Laravel Go | `go get go.puth.io/laravel` | Beta, not released yet | [Laravel Go integration](workspaces/docs/guide/laravel-go.md) |
-| Go | Plain | `go get go.puth.io` | Beta, not released yet | [Go client](workspaces/docs/guide/go.md) |
-| PHP | Laravel | `composer require --dev puth/php` | Primary | [Laravel](workspaces/docs/guide/laravel.md) |
+| Go | Laravel Go | `go get go.puth.io/laravel` | Beta | [Laravel Go integration](workspaces/docs/guide/laravel-go.md) |
+| Go | Plain | `go get go.puth.io` | Beta | [Go client](workspaces/docs/guide/go.md) |
+| PHP | Laravel | `composer require --dev puth/php` | Supported | [Laravel](workspaces/docs/guide/laravel.md) |
 | PHP | Plain | `composer require --dev puth/php` | Supported | [Getting started](workspaces/docs/guide/getting-started.md#connect-a-client) |
 | Java | Spring Boot | `io.puth.client:client`, built from this repository | Beta | [Spring Boot integration](workspaces/docs/guide/spring-boot.md) |
 | Java | Plain | `io.puth.client:client`, built from this repository | Beta | [Getting started](workspaces/docs/guide/getting-started.md#connect-a-client) |
