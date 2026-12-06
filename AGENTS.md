@@ -56,7 +56,8 @@ writes the versions into their Cargo.toml and Cargo.lock files. The tag of
 The Go modules `go.puth.io` (`workspaces/clients/go`) and `go.puth.io/laravel`
 (`workspaces/clients/go/laravel`) are the private npm packages `@puth/client-go` and
 `@puth/client-go-laravel`, also a fixed group. `version-packages` writes their version
-into the `go.mod` of the integration, which requires the client at the same version;
+into the `go.mod` of the integration, which requires the client at the same version, and
+into the one of the example;
 the `replace` next to it only counts inside this repository. The tag of
 `@puth/client-go` pushes the tags that release both modules (`tag.yml`); the repository
 `puth-io/go.puth.io` is the site that tells Go where they are. `dev/specs/go-client.md`
