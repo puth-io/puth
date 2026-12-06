@@ -7,6 +7,7 @@ on:
       - '@puth/client-php@*'
       - '@puth/client-rust@*'
       - '@puth/client-go@*'
+      - '@puth/client-java@*'
 
 jobs:
   # PUTH ###############################################################################################################
@@ -177,3 +178,46 @@ jobs:
             echo "proxy.golang.org does not serve $module@$VERSION"
             exit 1
           done
+
+  # JAVA ###############################################################################################################
+  # io.puth:puth and io.puth:puth-spring share a version (a fixed group of Changesets), so the tag of the client
+  # releases both, with their parent pom. The pattern of the tag does not match @puth/client-java-spring@*. The
+  # Changeset workflow ran the tests before it pushed the tag.
+  # The job does nothing until the repository variable MAVEN_CENTRAL_PUBLISH is true. Before that, Maven Central needs
+  # the namespace io.puth verified, and the repository the secrets MAVEN_CENTRAL_USERNAME and MAVEN_CENTRAL_PASSWORD
+  # (a user token of central.sonatype.com), MAVEN_GPG_PRIVATE_KEY and MAVEN_GPG_PASSPHRASE (a key whose public part
+  # is on a key server). A version on Maven Central cannot be changed or removed.
+  release-client-java:
+    if: startsWith(github.ref, 'refs/tags/@puth/client-java@') && vars.MAVEN_CENTRAL_PUBLISH == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - name: check version
+        run: |
+          version="${GITHUB_REF_NAME#@puth/client-java@}"
+          for package in workspaces/clients/java/client/package.json workspaces/clients/java/spring/package.json; do
+            [ "$(jq -r .version "$package")" = "$version" ] || { echo "$package is not at $version"; exit 1; }
+          done
+          # The poms follow the packages, bin/sync-maven-versions.mjs writes them.
+          node bin/sync-maven-versions.mjs
+          git diff --exit-code -- workspaces/clients/java || { echo "the poms are not at $version"; exit 1; }
+      - uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: temurin
+          cache: maven
+          cache-dependency-path: workspaces/clients/java/**/pom.xml
+          server-id: central
+          server-username: MAVEN_CENTRAL_USERNAME
+          server-password: MAVEN_CENTRAL_PASSWORD
+          gpg-private-key: ${{ secrets.MAVEN_GPG_PRIVATE_KEY }}
+          gpg-passphrase: MAVEN_GPG_PASSPHRASE
+      - name: publish
+        working-directory: workspaces/clients/java
+        env:
+          MAVEN_CENTRAL_USERNAME: ${{ secrets.MAVEN_CENTRAL_USERNAME }}
+          MAVEN_CENTRAL_PASSWORD: ${{ secrets.MAVEN_CENTRAL_PASSWORD }}
+          MAVEN_GPG_PASSPHRASE: ${{ secrets.MAVEN_GPG_PASSPHRASE }}
+        run: mvn --batch-mode --no-transfer-progress -P release -DskipTests deploy

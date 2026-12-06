@@ -72,46 +72,46 @@ jobs:
         env:
           ALL: ${{ inputs.full == true }}
           JAVA: |
-            # The client depends on Spring Boot 4, which requires Java 17.
+            # Both artifacts, the client and its Spring integration. Spring Boot 4 requires Java 17.
             - name: java-client | Temurin | JDK 17
-              client_dir: workspaces/clients/java/client
+              client_dir: workspaces/clients/java
               java-version: '17'
               distribution: temurin
             - name: java-client | Temurin | JDK 21
-              client_dir: workspaces/clients/java/client
+              client_dir: workspaces/clients/java
               java-version: '21'
               distribution: temurin
               pull_request: true
             - name: java-client | Temurin | JDK 25
-              client_dir: workspaces/clients/java/client
+              client_dir: workspaces/clients/java
               java-version: '25'
               distribution: temurin
             # The newest release, while it is not an LTS line.
             - name: java-client | Temurin | JDK 27
-              client_dir: workspaces/clients/java/client
+              client_dir: workspaces/clients/java
               java-version: '27'
               distribution: temurin
             - name: java-client | Corretto | JDK 21
-              client_dir: workspaces/clients/java/client
+              client_dir: workspaces/clients/java
               java-version: '21'
               distribution: corretto
             - name: java-client | Liberica | JDK 21
-              client_dir: workspaces/clients/java/client
+              client_dir: workspaces/clients/java
               java-version: '21'
               distribution: liberica
             - name: java-client | Microsoft | JDK 21
-              client_dir: workspaces/clients/java/client
+              client_dir: workspaces/clients/java
               java-version: '21'
               distribution: microsoft
             - name: java-client | Zulu | JDK 21
-              client_dir: workspaces/clients/java/client
+              client_dir: workspaces/clients/java
               java-version: '21'
               distribution: zulu
             - name: java-spring | JDK 17
               client_dir: workspaces/clients/java/workspaces/spring
               java-version: '17'
               distribution: temurin
-              # The example depends on the client from this checkout.
+              # The example depends on the artifacts from this checkout.
               install_client: true
             # The newest Java that Spring Boot 4.1 supports and an LTS line.
             - name: java-spring | JDK 25
@@ -207,6 +207,51 @@ jobs:
           timeout 10 bash -c 'until $(curl --output /dev/null --silent --fail http://127.0.0.1:7345); do printf "." && sleep 1; done'
           cd workspaces/clients/php/client && ./vendor/bin/phpunit
 
+  # The JS client and its example against a running instance. The Node suite above covers the generated classes.
+  js:
+    name: js-client
+    needs: [ test-puth-node ]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - id: cache-npm
+        uses: actions/cache@v4
+        with:
+          key: node-${{ hashFiles('**/package-lock.json') }}
+          path: /home/runner/.npm
+      - name: npm install & build
+        run: |
+          npm ci
+          npm run build
+      # Chrome changes only with puppeteer-core, so it has its own cache instead of sharing the key of the lock files.
+      - id: chrome
+        name: chrome version
+        run: echo "version=$(node -p "require('puppeteer-core').PUPPETEER_REVISIONS.chrome")" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@v4
+        with:
+          key: chrome-${{ runner.os }}-${{ steps.chrome.outputs.version }}
+          path: workspaces/puth/.cache/puppeteer
+      - name: download browser
+        run: npm run ci:browser:install --workspace workspaces/puth
+      - name: test
+        run: |
+          npm -w puth run ci:server &
+          timeout 10 bash -c 'until $(curl --output /dev/null --silent --fail http://127.0.0.1:7345); do printf "." && sleep 1; done'
+          npm -w @puth/client run test
+          npm -w @puth/example-js run test
+      - name: Upload artifacts
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: js-client
+          path: |
+            workspaces/puth/puth.log
+            workspaces/puth/puth.cdp.log
+            workspaces/puth/storage
+
   java:
     name: ${{ matrix.name }}
     needs: [ test-puth-node, matrix ]
@@ -245,14 +290,14 @@ jobs:
           java-version: ${{ matrix.java-version }}
           distribution: ${{ matrix.distribution }}
           cache: maven
-          cache-dependency-path: ${{ matrix.client_dir }}/pom.xml
+          cache-dependency-path: workspaces/clients/java/**/pom.xml
       - name: test
         run: |
           node dev/fixtures/server.mjs &
           npm -w puth run ci:server &
           timeout 10 bash -c 'until $(curl --output /dev/null --silent --fail http://127.0.0.1:7345); do printf "." && sleep 1; done'
           if [ "${{ matrix.install_client }}" = "true" ]; then
-            mvn -f workspaces/clients/java/client/pom.xml --batch-mode --no-transfer-progress install -DskipTests
+            mvn -f workspaces/clients/java/pom.xml --batch-mode --no-transfer-progress install -DskipTests
           fi
           cd ${{ matrix.client_dir }} && mvn --batch-mode --no-transfer-progress test
       - name: Upload artifacts

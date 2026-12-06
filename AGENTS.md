@@ -2,7 +2,8 @@
 
 This is a Bun/Node monorepo. The server is `workspaces/puth`; shared code is in
 `workspaces/core`; the GUI is `workspaces/gui`; client libraries live in
-`workspaces/clients/`. `workspaces/zstd-decoder` and `workspaces/zstd-encoder` are
+`workspaces/clients/`, each with an example application under its `workspaces/` whose
+tests call every browser method. `workspaces/zstd-decoder` and `workspaces/zstd-encoder` are
 zstd built to WebAssembly and committed as binaries; don't rebuild them as a side
 effect of other work (their READMEs say how).
 
@@ -62,6 +63,14 @@ the `replace` next to it only counts inside this repository. The tag of
 `@puth/client-go` pushes the tags that release both modules (`tag.yml`); the repository
 `puth-io/go.puth.io` is the site that tells Go where they are. `dev/specs/go-client.md`
 lists what is left before the first release.
+
+The Java artifacts `io.puth:puth` (`workspaces/clients/java/client`) and `io.puth:puth-spring`
+(`workspaces/clients/java/spring`) are the private npm packages `@puth/client-java` and
+`@puth/client-java-spring`, a fixed group too. `version-packages` writes their version into
+the parent pom, the poms of both modules and the one of the Spring example. The tag of
+`@puth/client-java` publishes them to Maven Central (`tag.yml`), once the repository
+variable `MAVEN_CENTRAL_PUBLISH` is set; the comment above that job lists what Maven
+Central needs first.
 
 ## Client code generation
 

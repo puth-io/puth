@@ -31,8 +31,8 @@ container dependencies separate from host installations. Laravel screenshots,
 console logs, and page sources use shared named volumes to preserve existing
 host artifacts and avoid permission conflicts; PHPUnit's cache is temporary.
 
-This runs the active Node, docs, PHP client, Java client, Spring Boot, Rust client, Laravel Rust example, and Laravel
-suites. It does not reproduce CI's PHP/Laravel version matrix or Docker
+This runs the active Node, docs, JS client and its example, PHP client, Java client, Spring Boot, Rust client, Laravel
+Rust example, Go client, Laravel Go example, and Laravel suites. It does not reproduce CI's PHP/Laravel version matrix or Docker
 release-image smoke tests.
 
 ## Individual suites
@@ -50,8 +50,10 @@ Then run any suite without restarting setup or its dependencies:
 | --- | --- | --- |
 | `node-test` | Puth unit and browser tests | `docker compose run --rm --no-deps node-test` |
 | `docs-test` | Documentation tests | `docker compose run --rm --no-deps docs-test` |
+| `js-test` | JS client: sessions, portal and the Vitest fixture | `docker compose run --rm --no-deps js-test` |
+| `js-example-test` | Example of the JS client and its browser tests | `docker compose run --rm --no-deps js-example-test` |
 | `php-test` | Standalone PHP client | `docker compose run --rm --no-deps php-test` |
-| `java-test` | Java client | `docker compose run --rm --no-deps java-test` |
+| `java-test` | Java client and its Spring integration | `docker compose run --rm --no-deps java-test` |
 | `rust-test` | Rust client | `docker compose run --rm --no-deps rust-test` |
 | `rust-laravel-assets` | Builds the Inertia pages of the Laravel Rust example | `docker compose run --rm --no-deps rust-laravel-assets` |
 | `rust-laravel-test` | Laravel Rust example and its browser tests | `docker compose run --rm --no-deps rust-laravel-test` |
@@ -74,12 +76,14 @@ Focused Node and Laravel examples:
 ```sh
 docker compose run --rm --no-deps node-test npm -w puth run test -- test/utils/portal-detour-response.test.ts
 docker compose run --rm --no-deps laravel-test php artisan test --without-tty --cache-directory=/tmp/phpunit-cache --filter=PortalTest
-docker compose run --rm --no-deps java-test mvn --batch-mode --no-transfer-progress -Dtest=InteractsWithElementsTest test
+docker compose run --rm --no-deps java-test mvn --batch-mode --no-transfer-progress -Dtest=InteractsWithElementsTest -Dsurefire.failIfNoSpecifiedTests=false test
 ```
 
 The Node suite creates its own local and HTTP servers, including ephemeral fixture
-origins. Java, Spring Boot, Rust, Go and Laravel connect to `http://puth:7345`. The Spring
-Boot example installs the Java client from the checkout into the shared Maven
+origins. The JS client and its example, Java, Spring Boot, Rust, Go and Laravel connect to
+`http://puth:7345`. The JS suites use the built `@puth/client`, so rebuild it with
+`npm -w @puth/client run build` after changing its source. The Spring
+Boot example installs the Java artifacts from the checkout into the shared Maven
 cache before it runs, so it always tests the current client. Its portal tests run
 every browser scenario twice, answered by MockMvc and by a server on a random
 port. The standalone PHP test

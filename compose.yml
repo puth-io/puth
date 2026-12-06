@@ -176,10 +176,33 @@ services:
       puth:
         condition: service_healthy
 
+  # The JS client against a running instance: its sessions, its portal and its Vitest fixture.
+  js-test:
+    <<: *node
+    profiles: ["test"]
+    command: npm -w @puth/client run test
+    environment: &js-environment
+      <<: *node-environment
+      PUTH_INSTANCE_URL: http://puth:7345
+    depends_on:
+      puth:
+        condition: service_healthy
+
+  # The example of the JS client. Its application answers the browser inside the tests, so it needs no server.
+  js-example-test:
+    <<: *node
+    profiles: ["test"]
+    command: npm -w @puth/example-js run test
+    environment: *js-environment
+    depends_on:
+      puth:
+        condition: service_healthy
+
+  # Both Java artifacts: the client and its Spring integration.
   java-test:
     image: maven:3.9-eclipse-temurin-17
     profiles: ["test"]
-    working_dir: /workspace/workspaces/clients/java/client
+    working_dir: /workspace/workspaces/clients/java
     command: mvn --batch-mode --no-transfer-progress test
     environment:
       <<: *fixture-environment
@@ -191,12 +214,12 @@ services:
       puth:
         condition: service_healthy
 
-  # The Spring example depends on the Java client, so install it into the Maven cache first.
+  # The Spring example depends on the Java artifacts, so install them into the Maven cache first.
   spring-test:
     image: maven:3.9-eclipse-temurin-17
     profiles: ["test"]
     working_dir: /workspace/workspaces/clients/java/workspaces/spring
-    command: ["sh", "-ec", "mvn -f ../../client/pom.xml --batch-mode --no-transfer-progress -q install -DskipTests && mvn --batch-mode --no-transfer-progress test"]
+    command: ["sh", "-ec", "mvn -f ../../pom.xml --batch-mode --no-transfer-progress -q install -DskipTests && mvn --batch-mode --no-transfer-progress test"]
     environment:
       PUTH_INSTANCE_URL: http://puth:7345
     volumes:
