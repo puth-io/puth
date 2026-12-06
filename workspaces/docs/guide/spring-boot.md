@@ -15,13 +15,7 @@ The `io.puth:puth-spring` artifact connects the [Java client](./java) to Spring 
 
 ## Install the integration
 
-The artifacts are not on Maven Central yet. Install them into your local Maven repository from a checkout of the Puth repository:
-
-```sh
-mvn -f workspaces/clients/java/pom.xml install -DskipTests
-```
-
-Then add the integration to the test dependencies of your project. It brings the Java client, `io.puth:puth`, with it:
+Add the integration to the test dependencies of your project. It is on Maven Central and brings the Java client, `io.puth:puth`, with it:
 
 ```xml
 <dependency>
@@ -30,6 +24,12 @@ Then add the integration to the test dependencies of your project. It brings the
     <version>0.4.0</version>
     <scope>test</scope>
 </dependency>
+```
+
+With Gradle:
+
+```kotlin
+testImplementation("io.puth:puth-spring:0.4.0")
 ```
 
 The integration needs Spring Boot 4 and Java 17 or newer. For `@AutoConfigureMockMvc`, also add `spring-boot-starter-webmvc-test` to the test dependencies.

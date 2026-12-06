@@ -15,13 +15,7 @@ The `io.puth:puth` artifact drives a browser from a JUnit test. Its `Browser` me
 
 ## Install the client
 
-The artifacts are not on Maven Central yet. Install them into your local Maven repository from a checkout of the Puth repository:
-
-```sh
-mvn -f workspaces/clients/java/pom.xml install -DskipTests
-```
-
-Then add the client to the test dependencies of your project:
+Add the client to the test dependencies of your project. It is on Maven Central:
 
 ```xml
 <dependency>
@@ -30,6 +24,12 @@ Then add the client to the test dependencies of your project:
     <version>0.4.0</version>
     <scope>test</scope>
 </dependency>
+```
+
+With Gradle:
+
+```kotlin
+testImplementation("io.puth:puth:0.4.0")
 ```
 
 The client needs Java 17 or newer. The extension is one for JUnit Jupiter, which your project brings itself.

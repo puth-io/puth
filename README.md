@@ -51,8 +51,8 @@ The npm package needs Node.js 24 or newer and downloads Chrome on first start.
 | Go | Plain | `go get go.puth.io` | Beta | [Go client](workspaces/docs/guide/go.md) |
 | PHP | Laravel | `composer require --dev puth/php` | Supported | [Laravel](workspaces/docs/guide/laravel.md) |
 | PHP | Plain | `composer require --dev puth/php` | Supported | [Getting started](workspaces/docs/guide/getting-started.md#connect-a-client) |
-| Java | Spring Boot | `io.puth:puth-spring`, built from this repository | Beta | [Spring Boot integration](workspaces/docs/guide/spring-boot.md) |
-| Java | Plain | `io.puth:puth`, built from this repository | Beta | [Java client](workspaces/docs/guide/java.md) |
+| Java | Spring Boot | `io.puth:puth-spring` on Maven Central | Beta | [Spring Boot integration](workspaces/docs/guide/spring-boot.md) |
+| Java | Plain | `io.puth:puth` on Maven Central | Beta | [Java client](workspaces/docs/guide/java.md) |
 | TypeScript | Plain | `npm install --save-dev @puth/client` | Beta | [JS client](workspaces/docs/guide/js.md) |
 
 The [client support matrix](workspaces/docs/guide/client-support.md) lists what each client supports and how it is

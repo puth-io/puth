@@ -34,7 +34,10 @@ for (const [file, artifact] of versions) {
     if (! pattern.test(before)) {
         throw new Error(`the version of ${artifact} was not found in ${file}`);
     }
-    const after = before.replace(pattern, `$1${version}$2`);
+    // And the coordinates as Gradle takes them: "io.puth:puth:0.4.0".
+    const after = before
+        .replace(pattern, `$1${version}$2`)
+        .replace(new RegExp(`(io\\.puth:${artifact}:)[0-9][^"']*`, 'g'), `$1${version}`);
     if (after !== before) {
         fs.writeFileSync(new URL(file, root), after);
         console.log(`updated ${file}`);

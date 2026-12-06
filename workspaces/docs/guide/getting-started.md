@@ -110,7 +110,7 @@ try {
 
 <SdkContent sdk="java">
 
-The Java client is not published to Maven Central yet. Install it from a checkout of the Puth repository and add `io.puth:puth` to your test dependencies, as described in [Install the client](./java#install-the-client). It needs Java 17 or newer.
+Add `io.puth:puth` from Maven Central to your test dependencies, as described in [Install the client](./java#install-the-client). It needs Java 17 or newer.
 
 `PuthExtension` is an extension for JUnit Jupiter. Every `Browser` parameter of a test is a browser of its own, closed when the test ends. Calls return the browser, so they chain, and assertions throw when they fail:
 

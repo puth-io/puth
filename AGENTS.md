@@ -67,10 +67,11 @@ lists what is left before the first release.
 The Java artifacts `io.puth:puth` (`workspaces/clients/java/client`) and `io.puth:puth-spring`
 (`workspaces/clients/java/spring`) are the private npm packages `@puth/client-java` and
 `@puth/client-java-spring`, a fixed group too. `version-packages` writes their version into
-the parent pom, the poms of both modules and the one of the Spring example. The tag of
-`@puth/client-java` publishes them to Maven Central (`tag.yml`), once the repository
-variable `MAVEN_CENTRAL_PUBLISH` is set; the comment above that job lists what Maven
-Central needs first.
+the parent pom, the poms of both modules, the one of the Spring example and the
+dependency snippets of the readme and the documentation. The tag of `@puth/client-java`
+uploads them to Maven Central (`tag.yml`), while the repository variable
+`MAVEN_CENTRAL_PUBLISH` is true. The upload is then published by hand on
+central.sonatype.com (Deployments), until `autoPublish` is set in the parent pom.
 
 ## Client code generation
 

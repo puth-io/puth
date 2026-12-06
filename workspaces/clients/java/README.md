@@ -20,12 +20,7 @@ There are two artifacts:
 
 ## Installation
 
-The artifacts are not on Maven Central yet. Install them into your local Maven repository from a checkout of this
-repository:
-
-```bash
-mvn -f workspaces/clients/java/pom.xml install -DskipTests
-```
+The artifacts are on Maven Central. Add the client to the test dependencies of your project:
 
 ```xml
 <dependency>
@@ -34,6 +29,12 @@ mvn -f workspaces/clients/java/pom.xml install -DskipTests
     <version>0.4.0</version>
     <scope>test</scope>
 </dependency>
+```
+
+With Gradle:
+
+```kotlin
+testImplementation("io.puth:puth:0.4.0")
 ```
 
 The tests need a running Puth instance. Start one with Docker or npm:
