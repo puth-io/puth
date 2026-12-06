@@ -22,7 +22,7 @@ Save failed test snapshots as CI artifacts, then drag a `.puth` file into your l
 
 ## Choose a client
 
-Use the client selector to switch this documentation between Laravel, Spring Boot, plain PHP, plain Java, Node.js, Laravel Rust, plain Rust, Laravel Go and plain Go. The selected client changes examples, method signatures and lifecycle guidance.
+Use the client selector to switch this documentation between Laravel, Spring Boot, plain PHP, plain Java, JS, Laravel Rust, plain Rust, Laravel Go and plain Go. The selected client changes examples, method signatures and lifecycle guidance.
 
 <SdkContent sdk="laravel">
 
@@ -38,13 +38,13 @@ The standalone PHP client connects directly to the Puth server. You create and r
 
 <SdkContent sdk="java">
 
-The Java client connects directly to the Puth server and works with JUnit. You create and release contexts explicitly, or let the [Spring Boot integration](./spring-boot) do it for a Spring application. See [Getting started](./getting-started#connect-a-client) for a first test.
+The `io.puth:puth` artifact connects directly to the Puth server and runs with JUnit. `PuthExtension` gives a test its browsers and ends them with the test. See [Java client](./java) for a first test, or the [Spring Boot integration](./spring-boot) for a Spring application.
 
 </SdkContent>
 
 <SdkContent sdk="js">
 
-The Node.js client connects directly to the Puth server and works with any test runner. You create and release contexts explicitly. See [Getting started](./getting-started#connect-a-client) for a first test.
+The `@puth/client` package connects directly to the Puth server. Its `test` for Vitest gives a test its browsers and ends them with the test, and other test runners use its session. See [JS client](./js) for a first test.
 
 </SdkContent>
 

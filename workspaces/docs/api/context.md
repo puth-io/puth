@@ -22,13 +22,13 @@ In standalone PHP, create it with `\Puth\Context::create($serverUrl, $options)`.
 
 <SdkContent sdk="java">
 
-Create it with `Context.create(serverUrl, options)`. With the [Spring Boot integration](/guide/spring-boot), the extension creates it for each test.
+`PuthExtension` and `@PuthTest` create a context for each test and end it with the test. A `Context` parameter of the test method gives it to the test, and so does `session.context()` of a [session of your own](/guide/java#other-test-frameworks). Context options are passed with `PuthExtension.create().context(key, value)` or `new SessionOptions().context(key, value)`. `Context.create(serverUrl, options)` creates one without a session, which the test then has to destroy.
 
 </SdkContent>
 
 <SdkContent sdk="js">
 
-Create it with `await Context.create(serverUrl, options)`.
+The Vitest fixture creates a context for each test and ends it with the test. `(await puth.session()).context` gives it to the test, and so does `session.context` of a [session of your own](/guide/js#other-test-runners). Context options are passed as `context` of `puthOptions` or of `start()`, like `start({context: {frames: true}})`. `await Context.create(serverUrl, options)` creates one without a session, which the test then has to destroy.
 
 </SdkContent>
 

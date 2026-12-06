@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { clientCall, codeLanguage, contentSdk, isHiddenFor, hasOwnExamples, pageSdk, pageSdks, sdkFromUrl, sdkHref, sdkParam } from '../.vitepress/lib/sdk.ts';
+import { clientCall, clientSidebar, codeLanguage, contentSdk, isHiddenFor, hasOwnExamples, pageSdk, pageSdks, sdkFromUrl, sdkHref, sdkParam } from '../.vitepress/lib/sdk.ts';
 
 const base = 'https://puth.io/guide/cookies?sdk=php';
 
@@ -67,6 +67,18 @@ test('the Spring Boot page always uses Spring Boot', () => {
   assert.equal(pageSdk('/guide/example-laravel'), undefined);
   assert.equal(sdkFromUrl(new URL('/guide/spring-boot?sdk=php', base)), 'spring');
   assert.equal(sdkHref('/guide/spring-boot', 'laravel', base), '/guide/spring-boot?sdk=spring');
+});
+
+test('Java and JS have their own pages, and Spring Boot keeps its own', () => {
+  assert.equal(pageSdk('/guide/java'), 'java');
+  assert.equal(pageSdk('/guide/js'), 'js');
+  assert.equal(pageSdk('/guide/spring-boot'), 'spring');
+  assert.equal(sdkHref('/guide/java', 'spring', base), '/guide/java?sdk=java');
+  assert.equal(sdkHref('/guide/js', 'laravel', base), '/guide/js?sdk=js');
+  assert.equal(sdkFromUrl(new URL('/guide/js?sdk=php', base)), 'js');
+  assert.deepEqual(clientSidebar.spring?.map(item => item.link), ['/guide/spring-boot', '/guide/java']);
+  assert.deepEqual(clientSidebar.java?.map(item => item.link), ['/guide/java']);
+  assert.deepEqual(clientSidebar.js?.map(item => item.link), ['/guide/js']);
 });
 
 test('Rust and Laravel Rust are selectable and have their own pages', () => {

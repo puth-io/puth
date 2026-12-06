@@ -43,19 +43,35 @@ Portal forwards matching requests to the client, so use it only when your client
 
 <SdkContent sdk="java">
 
-Portal needs a client that answers the forwarded requests. For a Spring Boot application, `PuthPortalExtension` answers them through MockMvc and configures the prefixes; see the [Spring Boot integration](./spring-boot#register-the-extension). A plain Java context has no request handler, so leave its URL prefixes empty.
+A test has portal enabled once it is given a handler, with the URL of the application as its only prefix:
+
+```java
+@RegisterExtension
+PuthExtension puth = PuthExtension.create()
+        .portal("http://app.test", request -> PortalResponse.html("You asked for " + request.path()));
+```
+
+The handler is a `PortalHandler`, which turns a `PortalRequest` into a `PortalResponse`; see [Answer requests from the test](./java#answer-requests-from-the-test). Without a handler, a test sets no prefixes and every request loads normally. For a Spring Boot application, `@PuthTest` of the [Spring Boot integration](./spring-boot) brings the handler.
 
 </SdkContent>
 
 <SdkContent sdk="spring">
 
-`PuthPortalExtension` creates contexts with portal enabled, answers matching requests through MockMvc and lets all other requests load normally. See [Register the extension](./spring-boot#register-the-extension) for the prefixes and options.
+`@PuthTest` enables portal for its `portal` URL, which is `http://localhost` by default, and answers matching requests with the MockMvc of the test, or sends them to the server that the test started. All other requests load normally. See [Annotate the test](./spring-boot#annotate-the-test) and [Options](./spring-boot#options).
 
 </SdkContent>
 
 <SdkContent sdk="js">
 
-The Node.js client cannot answer portal requests yet. Leave the URL prefixes empty, so every request loads normally from the application.
+A test has portal enabled once it is given a handler, with the URL of the application as its only prefix:
+
+```ts
+test.override({puthOptions: {
+    portal: ['http://app.test', request => new Response(`You asked for ${new URL(request.url).pathname}`)],
+}});
+```
+
+The handler is a fetch handler, a function from a `Request` to a `Response`; see [Answer requests from the test](./js#answer-requests-from-the-test). Without a handler, a test sets no prefixes and every request loads normally.
 
 </SdkContent>
 
@@ -99,6 +115,28 @@ The handler is an `http.Handler`; see [Answer requests from the test](./go#answe
 
 The test process answers a portal request, so it matters what the test is doing when one arrives. With most clients a request is answered while the test is in a call to Puth, and waits otherwise.
 
+<SdkContent sdk="java spring">
+
+Requests reach the Java client over a socket, and the test chooses where they are answered:
+
+| | On the thread of the test (default) | `concurrent()` |
+| --- | --- | --- |
+| A request is answered | While the test is inside a call on its browser, one at a time. | At any time, each on a thread of its own. |
+| What the test and the handler share | Needs no lock, they never run at once. | Has to be safe for threads. |
+| What is bound to the thread of the test, like a transaction or a security context | Is the one of the handler too. | Is not the one of the handler. |
+| An exception of a handler | Is thrown by the call that it answered. | Fails the request, and the test when it ends. |
+| The test sleeps or waits for something else | Nothing is answered until the next call. Use `browser.pause(milliseconds)` to let time pass. | Requests are answered. |
+
+Use `concurrent()` when a page has to be answered while the test is not calling its browser. With `@PuthTest` it is the attribute `concurrent = true`.
+
+</SdkContent>
+
+<SdkContent sdk="js">
+
+Requests reach the JS client over a socket and are answered on the event loop of the test, whenever the test awaits anything, also between calls on the browser. The test and its handlers never run at the same time. Nothing is answered while the test blocks the event loop with synchronous work. A handler that throws fails its request in the browser, and the test when it ends.
+
+</SdkContent>
+
 <SdkContent sdk="rust laravel-rust">
 
 Requests reach the Rust client over a socket and are answered whenever the test awaits, also between calls on the browser.
@@ -137,9 +175,21 @@ A handler finds the id as the `puth::portal::BrowserId` extension of the request
 
 </SdkContent>
 
-<SdkContent sdk="laravel php java spring js">
+<SdkContent sdk="java spring">
 
-The other clients don't read the id yet.
+`request.browserId()` returns the id for a `PortalRequest`, and it equals `browser.getId()`. A browser can also have a handler of its own; see [Several browsers](./java#several-browsers).
+
+</SdkContent>
+
+<SdkContent sdk="js">
+
+`browserId(request)` of `@puth/client` returns the id for a request, and it equals the `id` of the browser that the test started. A browser can also have a handler of its own; see [Several browsers](./js#several-browsers).
+
+</SdkContent>
+
+<SdkContent sdk="laravel php">
+
+The PHP client does not read the id yet.
 
 </SdkContent>
 
@@ -150,12 +200,12 @@ The client answers a portal request once, with its status, its headers and its w
 | Request | What happens through portal |
 | --- | --- |
 | Server-sent events (`EventSource`) and other streamed responses | The page receives nothing while the connection is open. The request fails after `timeouts.portal` milliseconds (120000 by default), and an `EventSource` then connects again. A response that ends earlier arrives in one piece. |
-| Long polling | A request that is held longer than `timeouts.portal` fails. Where the client answers one request at a time, as the Laravel and Spring Boot integrations do, a held request also keeps every other request of the page waiting. |
+| Long polling | A request that is held longer than `timeouts.portal` fails. Where the client answers one request at a time, as the Laravel integration does and the Java client on the thread of the test, a held request also keeps every other request of the page waiting. |
 | WebSockets | Not intercepted. The connection goes to the network and never reaches the test process. |
 
 Two more things follow from the test process answering the requests:
 
-- Requests are answered while the test is in a call to Puth, with the Rust client whenever the test awaits, and with `Concurrent()` of the Go client at any time. Otherwise a request that arrives while the test does something else waits until then.
+- Requests are answered while the test is in a call to Puth, with the Rust and JS clients whenever the test awaits, and with `Concurrent()` of the Go client and `concurrent()` of the Java client at any time. Otherwise a request that arrives while the test does something else waits until then.
 - Request and response bodies are held in memory as a whole. A request body that the browser cannot hand over directly, such as an upload of a file, takes the [detour](#context-options).
 
 ### Keep these requests out of portal
@@ -179,13 +229,13 @@ Set the prefixes in `supports.portal.urlPrefixes` when creating the context.
 
 <SdkContent sdk="java spring">
 
-Set the prefixes in `supports.portal.urlPrefixes` of the context options, as in [Register the extension](./spring-boot#register-the-extension).
+The Java client uses the URL of the portal as its only prefix, for a Spring Boot test the `portal` of `@PuthTest`. Serve such an endpoint from another origin.
 
 </SdkContent>
 
 <SdkContent sdk="js">
 
-The Node.js client sets no prefixes, so every request already loads from the network.
+The JS client uses the URL of the portal as its only prefix. Serve such an endpoint from another origin.
 
 </SdkContent>
 

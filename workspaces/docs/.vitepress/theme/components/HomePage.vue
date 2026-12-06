@@ -52,7 +52,7 @@ const tests: Record<Sdk, { file: string; origin: string; lines: Line[] }> = {
     lines: [
       ['@Test'],
       ['void user_can_log_in(Browser browser) {'],
-      ['    browser.visit("http://localhost/login")', 1],
+      ['    browser.visit("/login")', 1],
       ['        .type("email", "ada@example.com")', 2],
       ['        .type("password", "secret")', 3],
       ['        .press("Log in")', 4],
@@ -82,8 +82,7 @@ const tests: Record<Sdk, { file: string; origin: string; lines: Line[] }> = {
     origin: 'https://app.test',
     lines: [
       ['@Test'],
-      ['void user_can_log_in() {'],
-      ['    Browser browser = context.createBrowserShim();'],
+      ['void user_can_log_in(Browser browser) {'],
       ['    browser.visit("https://app.test/login")', 1],
       ['        .type("email", "ada@example.com")', 2],
       ['        .type("password", "secret")', 3],
@@ -97,7 +96,7 @@ const tests: Record<Sdk, { file: string; origin: string; lines: Line[] }> = {
     file: 'tests/login.test.ts',
     origin: 'https://app.test',
     lines: [
-      ["test('user can log in', async () => {"],
+      ["test('user can log in', async ({browser}) => {"],
       ["    await browser.visit('https://app.test/login')", 1],
       ["        .type('email', 'ada@example.com')", 2],
       ["        .type('password', 'secret')", 3],

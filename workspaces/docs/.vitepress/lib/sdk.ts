@@ -19,10 +19,10 @@ export interface Client {
 
 export const clients: Client[] = [
   { id: 'laravel', label: 'Laravel', language: 'PHP', status: 'Primary', description: 'Dusk-style API, runs with php artisan test.', install: 'composer require --dev puth/php', run: 'php artisan test' },
-  { id: 'spring', label: 'Spring Boot', language: 'Java', status: 'Beta', description: 'JUnit extension that serves your app through MockMvc.', install: 'io.puth.client:client (Maven)', run: 'mvn test' },
+  { id: 'spring', label: 'Spring Boot', language: 'Java', status: 'Beta', description: '@PuthTest answers the browser with MockMvc inside the test, no server needed.', install: 'io.puth:puth-spring (Maven)', run: 'mvn test' },
   { id: 'php', label: 'PHP', language: 'PHP', status: 'Supported', description: 'Standalone client for any PHPUnit project.', install: 'composer require --dev puth/php', run: 'vendor/bin/phpunit' },
-  { id: 'java', label: 'Java', language: 'Java', status: 'Beta', description: 'Standalone client for JUnit.', install: 'io.puth.client:client (Maven)', run: 'mvn test' },
-  { id: 'js', label: 'JS', language: 'JavaScript', status: 'Beta', description: 'TypeScript client for any test runner.', install: 'npm install --save-dev @puth/client', run: 'npm test' },
+  { id: 'java', label: 'Java', language: 'Java', status: 'Beta', description: 'The io.puth:puth artifact with PuthExtension for JUnit, for any Java project.', install: 'io.puth:puth (Maven)', run: 'mvn test' },
+  { id: 'js', label: 'JS', language: 'JavaScript', status: 'Beta', description: 'The @puth/client package with a Vitest fixture, for any JavaScript or TypeScript project.', install: 'npm install --save-dev @puth/client', run: 'npm test' },
   { id: 'laravel-rust', label: 'Laravel Rust', framework: 'Laravel', language: 'Rust', status: 'Beta', description: 'Your application answers the browser inside the test, no server needed.', install: 'cargo add --dev puth --features laravel', run: 'cargo test' },
   { id: 'rust', label: 'Rust', language: 'Rust', status: 'Beta', description: 'The puth crate with #[puth::test], for any Rust project.', install: 'cargo add --dev puth', run: 'cargo test' },
   { id: 'laravel-go', label: 'Laravel Go', framework: 'Laravel', language: 'Go', status: 'Beta', description: 'Your application answers the browser on the goroutine of the test, no server needed.', install: 'go get go.puth.io/laravel', run: 'go test ./...' },
@@ -41,6 +41,8 @@ export const clientPages: Record<string, Sdk> = {
   '/guide/laravel-debugging': 'laravel',
   '/guide/migration-from-dusk': 'laravel',
   '/guide/spring-boot': 'spring',
+  '/guide/java': 'java',
+  '/guide/js': 'js',
   '/guide/laravel-rust': 'laravel-rust',
   '/guide/rust': 'rust',
   '/guide/laravel-go': 'laravel-go',
@@ -56,8 +58,16 @@ export const clientSidebar: Partial<Record<Sdk, { text: string; link: string }[]
     { text: 'Laravel test artifacts', link: '/guide/laravel-debugging' },
     { text: 'Migrating from Dusk', link: '/guide/migration-from-dusk' },
   ],
+  // The Spring Boot integration is an artifact on top of the Java client, so its readers get both pages.
   spring: [
     { text: 'Spring Boot integration', link: '/guide/spring-boot' },
+    { text: 'Java client', link: '/guide/java' },
+  ],
+  java: [
+    { text: 'Java client', link: '/guide/java' },
+  ],
+  js: [
+    { text: 'JS client', link: '/guide/js' },
   ],
   // The Laravel Rust integration is a feature of the Rust client, so its readers get both pages.
   'laravel-rust': [

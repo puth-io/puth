@@ -73,7 +73,7 @@ Follow [Laravel setup](./laravel) to install `puth/php`, configure the server ad
 
 <SdkContent sdk="spring">
 
-Follow [Spring Boot integration](./spring-boot) to install the Java client, register `PuthPortalExtension` on a `@SpringBootTest` and run your first test with `mvn test`.
+Follow [Spring Boot integration](./spring-boot) to install `io.puth:puth-spring`, put `@PuthTest` on a `@SpringBootTest` and run your first test with `mvn test`.
 
 </SdkContent>
 
@@ -110,58 +110,48 @@ try {
 
 <SdkContent sdk="java">
 
-The Java client is not published to Maven Central yet. Install it from a checkout of the Puth repository and add it to your test dependencies, as described in [Install the Java client](./spring-boot#install-the-java-client).
+The Java client is not published to Maven Central yet. Install it from a checkout of the Puth repository and add `io.puth:puth` to your test dependencies, as described in [Install the client](./java#install-the-client). It needs Java 17 or newer.
 
-Create a context, then a Browser shim. Calls return the Browser, so they chain, and assertions throw when they fail:
+`PuthExtension` is an extension for JUnit Jupiter. Every `Browser` parameter of a test is a browser of its own, closed when the test ends. Calls return the browser, so they chain, and assertions throw when they fail:
 
 ```java
-import io.puth.client.Context;
+import io.puth.client.junit.PuthExtension;
 import io.puth.client.remote.Browser;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 
+@ExtendWith(PuthExtension.class)
 class ExampleTest {
     @Test
-    void shows_puth() {
-        Context context = Context.create("http://127.0.0.1:7345");
-        try {
-            Browser browser = context.createBrowserShim();
-            browser.visit("https://playground.puth.dev")
-                .assertSee("Puth");
-        } finally {
-            context.destroy();
-        }
+    void shows_puth(Browser browser) {
+        browser.visit("https://playground.puth.dev").assertSee("Puth");
     }
 }
 ```
 
-`context.destroy()` releases the context and its browsers. For Spring Boot applications, the [Spring Boot integration](./spring-boot) creates and destroys contexts for you.
+Run it with `mvn test`. Tests connect to `http://127.0.0.1:7345`; set `PUTH_INSTANCE_URL` to use another instance. [Java client](./java) describes browsers, options, failures and how a test answers the requests of its browser. For a Spring Boot application, use the [Spring Boot integration](./spring-boot).
 
 </SdkContent>
 
 <SdkContent sdk="js">
 
-Install the client in your project:
+Install the client in your project. It needs Node 22 or newer:
 
 ```sh
 npm install --save-dev @puth/client
 ```
 
-Create a context, then a Browser shim. Every call returns a promise, and assertions reject when they fail. Calls that return the browser can be chained under one `await`: they run one after another and stop at the first failure. This works with any test runner:
+`test` of `@puth/client/vitest` is the `test` of Vitest with a `browser` that is started for the test and closed when it ends. Every call returns a promise, and assertions reject when they fail. Calls that return the browser can be chained under one `await`: they run one after another and stop at the first failure:
 
 ```ts
-import { Context } from '@puth/client';
+import {test} from '@puth/client/vitest';
 
-const context = await Context.create('http://127.0.0.1:7345');
-try {
-    const browser = await context.createBrowserShim();
-    await browser.visit('https://playground.puth.dev')
-        .assertSee('Puth');
-} finally {
-    await context.destroy({ immediately: true });
-}
+test('shows Puth', async ({browser}) => {
+    await browser.visit('https://playground.puth.dev').assertSee('Puth');
+});
 ```
 
-`context.destroy()` releases the context and its browsers.
+Run it with `npx vitest run`. Tests connect to `http://127.0.0.1:7345`; set `PUTH_INSTANCE_URL` to use another instance. [JS client](./js) describes browsers, options, failures, how a test answers the requests of its browser and how [other test runners](./js#other-test-runners) use the client.
 
 </SdkContent>
 

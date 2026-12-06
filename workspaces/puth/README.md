@@ -52,9 +52,9 @@ docker run -it --rm -p 127.0.0.1:7345:7345 ghcr.io/puth-io/puth
 | Go | Plain | `go get go.puth.io` | Beta | [Go client](https://puth.io/guide/go) |
 | PHP | Laravel | `composer require --dev puth/php` | Primary | [Laravel](https://puth.io/guide/laravel) |
 | PHP | Plain | `composer require --dev puth/php` | Supported | [Getting started](https://puth.io/guide/getting-started?sdk=php#connect-a-client) |
-| Java | Spring Boot | `io.puth.client:client`, built from the repository | Beta | [Spring Boot integration](https://puth.io/guide/spring-boot) |
-| Java | Plain | `io.puth.client:client`, built from the repository | Beta | [Getting started](https://puth.io/guide/getting-started?sdk=java#connect-a-client) |
-| TypeScript | Plain | `npm install --save-dev @puth/client` | Beta | [Getting started](https://puth.io/guide/getting-started?sdk=js#connect-a-client) |
+| Java | Spring Boot | `io.puth:puth-spring`, built from the repository | Beta | [Spring Boot integration](https://puth.io/guide/spring-boot) |
+| Java | Plain | `io.puth:puth`, built from the repository | Beta | [Java client](https://puth.io/guide/java) |
+| TypeScript | Plain | `npm install --save-dev @puth/client` | Beta | [JS client](https://puth.io/guide/js) |
 
 The [client support matrix](https://puth.io/guide/client-support) lists what each client supports and how it is
 tested.

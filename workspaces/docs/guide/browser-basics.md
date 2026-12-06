@@ -22,13 +22,13 @@ Create `$context` with `\Puth\Context::create($serverUrl)`, then use `$context->
 
 <SdkContent sdk="java">
 
-Create `context` with `Context.create(serverUrl)`, then use `context.createBrowserShim()` to obtain `browser`. Calls return the Browser, so they chain. See [Getting started](./getting-started#connect-a-client) for a complete example.
+Examples use the `Browser` parameter of a test with `PuthExtension`, or with `@PuthTest` in a Spring Boot test. Every call runs when it is called and returns the browser, like `browser.visit(url).assertSee("Welcome")`. See [Java client](./java) for optional parameters and failures.
 
 </SdkContent>
 
 <SdkContent sdk="js">
 
-Create `context` with `await Context.create(serverUrl)`, then use `await context.createBrowserShim()` to obtain `browser`. Every call returns a promise. Calls that return the Browser chain under one `await`, like `await browser.visit(url).assertSee('Welcome')`. See [Getting started](./getting-started#connect-a-client) for a complete example.
+Examples use the `browser` fixture of `test` from `@puth/client/vitest`. Every call returns a promise. Calls that return the browser chain under one `await`, like `await browser.visit(url).assertSee('Welcome')`. See [JS client](./js) for chains, optional parameters and failures.
 
 </SdkContent>
 
@@ -257,13 +257,13 @@ Call `$browser->quit()` to close its browser context. When finished with the Put
 
 <SdkContent sdk="java">
 
-Call `browser.quit()` to close its browser context, and `context.destroy()` to release the Puth test context. Do both in an `@AfterEach` method or a `finally` block, so cleanup runs after failures too.
+`PuthExtension` closes the browsers of a test and ends their context when the test ends, also when it failed. There is nothing to call. With a [session of your own](./java#other-test-frameworks), call `session.end(failed)`.
 
 </SdkContent>
 
 <SdkContent sdk="js">
 
-Call `await browser.quit()` to close its browser context, and `await context.destroy()` to release the Puth test context. Do both in an `afterEach` hook or a `finally` block, so cleanup runs after failures too.
+The Vitest fixture closes the browsers of a test and ends their context when the test ends, also when it failed. There is nothing to call. With a [session of your own](./js#other-test-runners), call `await session.end({failed})`.
 
 </SdkContent>
 

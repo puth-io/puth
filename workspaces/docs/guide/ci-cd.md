@@ -44,49 +44,17 @@ Unlike the Laravel test case, the standalone PHP client does not interpret the `
 
 <SdkContent sdk="java">
 
-Enable snapshot recording when creating the context. Report a failure and request a saved snapshot before cleanup:
+The Java client records every test, and `PuthExtension` and `@PuthTest` mark a test that failed as failed on the server. The session cannot ask the server to save a snapshot file yet. Run the server in debug mode in CI (`puth start --debug`): it saves the snapshot of each failed test on its own.
 
-```java
-Context context = Context.create("http://127.0.0.1:7345", Map.of("snapshot", true));
-Map<String, Object> cleanup = new HashMap<>(Map.of("immediately", true));
-try {
-    Browser browser = context.createBrowserShim();
-    browser.visit("https://playground.puth.dev")
-        .assertSee("Puth");
-} catch (Throwable error) {
-    context.testFailed();
-    cleanup.put("save", Map.of("to", "file"));
-    throw error;
-} finally {
-    context.destroy(cleanup);
-}
-```
-
-The client does not interpret the `CI` variable to save failures automatically. In a JUnit suite, a [`TestWatcher`](https://junit.org/junit5/docs/current/api/org.junit.jupiter.api/org/junit/jupiter/api/extension/TestWatcher.html) extension can do this for every test.
+A recorded context can also be downloaded from the running instance at `/context/<id>/snapshot`. The id is `context.getId()` of a `Context` parameter.
 
 </SdkContent>
 
 <SdkContent sdk="js">
 
-Enable snapshot recording when creating the context. Report a failure and request a saved snapshot before cleanup:
+The JS client records every test, and the Vitest fixture marks a test that failed as failed on the server. The session cannot ask the server to save a snapshot file yet. Run the server in debug mode in CI (`puth start --debug`): it saves the snapshot of each failed test on its own.
 
-```ts
-const context = await Context.create('http://127.0.0.1:7345', { snapshot: true });
-const cleanup: Record<string, unknown> = { immediately: true };
-try {
-    const browser = await context.createBrowserShim();
-    await browser.visit('https://playground.puth.dev')
-        .assertSee('Puth');
-} catch (error) {
-    await context.testFailed();
-    cleanup.save = { to: 'file' };
-    throw error;
-} finally {
-    await context.destroy(cleanup);
-}
-```
-
-The client does not interpret the `CI` variable to save failures automatically.
+A recorded context can also be downloaded from the running instance at `/context/<id>/snapshot`. The id is `session.context.id`.
 
 </SdkContent>
 

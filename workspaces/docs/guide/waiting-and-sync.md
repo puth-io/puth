@@ -62,10 +62,11 @@ browser.Press("Continue").AssertPathIs("/next").Type("name", "Puth")
 $context = \Puth\Context::create('http://127.0.0.1:7345', ['timeouts' => ['actionSettle' => 50]]);
 ```
 ```java
-Context context = Context.create("http://127.0.0.1:7345", Map.of("timeouts", Map.of("actionSettle", 50)));
+@RegisterExtension
+PuthExtension puth = PuthExtension.create().context("timeouts", Map.of("actionSettle", 50));
 ```
 ```ts
-const context = await Context.create('http://127.0.0.1:7345', { timeouts: { actionSettle: 50 } });
+test.override({puthOptions: {context: {timeouts: {actionSettle: 50}}}});
 ```
 ```rust
 let context = Context::create("http://127.0.0.1:7345").option("timeouts", json!({ "actionSettle": 50 })).await;
@@ -79,6 +80,18 @@ Browser wait timeouts are in milliseconds. The default Browser timeout is 3000 m
 
 - `$browser->setTimeout(ms)` sets the base timeout used by wait helpers.
 - `$browser->setTimeoutMultiplier(factor)` scales explicit timeouts in helpers that use the Browser timeout resolver. It applies to this Browser instance, not every browser.
+
+<SdkContent sdk="java">
+
+Both can also be set when the browser is started, with `session.browser(new BrowserOptions().timeout(5000).timeoutMultiplier(2))`, and the timeout for every browser of a class with `PuthExtension.create().timeout(5000)`. A timeout of a call is a parameter of one of its overloads, like `browser.waitFor("#done", 10_000)`.
+
+</SdkContent>
+
+<SdkContent sdk="js">
+
+Both can also be set when the browser is started, with `puth.browser({timeout: 5000, timeoutMultiplier: 2})`, and for every browser with `test.override({puthOptions: {browser: {timeout: 5000}}})`. A timeout of a call is one of its optional parameters, like `browser.waitFor('#done', 10_000)`.
+
+</SdkContent>
 
 <SdkContent sdk="rust">
 

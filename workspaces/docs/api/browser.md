@@ -215,13 +215,13 @@ This reference documents the standalone PHP remote Browser. Framework wrappers a
 
 <SdkContent sdk="java">
 
-This reference documents the Java client's Browser. Calls return the Browser, so they chain, and assertions throw when they fail. Optional parameters are overloads.
+This reference documents the Java client's Browser. Calls return the Browser, so they chain, and assertions throw when they fail. Optional parameters are overloads; see [Java client](/guide/java#optional-parameters).
 
 </SdkContent>
 
 <SdkContent sdk="js">
 
-This reference documents the Node.js client's Browser. Every call returns a promise, and assertions reject when they fail. Calls that return the Browser chain under one `await`: they run in order and stop at the first failure. A call that returns a value ends the chain, like `await browser.visit(url).title()`.
+This reference documents the JS client's Browser. Every call returns a promise, and assertions reject when they fail. Calls that return the Browser chain under one `await`: they run in order and stop at the first failure. A call that returns a value ends the chain, like `await browser.visit(url).title()`. See [JS client](/guide/js#chains).
 
 </SdkContent>
 

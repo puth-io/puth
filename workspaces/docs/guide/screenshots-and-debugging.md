@@ -37,12 +37,11 @@ The standalone client does not assign a filename or save screenshots automatical
 
 <SdkContent sdk="java">
 
-`browser.screenshot()` returns the image as a stream. Save it yourself:
+`browser.screenshot()` returns the image as a `byte[]`, declared as `Object`. Save it yourself:
 
 ```java
-try (InputStream image = (InputStream) browser.screenshot(Map.of("fullPage", true))) {
-    Files.copy(image, Path.of("checkout.png"));
-}
+byte[] image = browser.screenshot(Map.of("fullPage", true));
+Files.write(Path.of("checkout.png"), image);
 ```
 
 The client does not assign a filename or save screenshots automatically.
@@ -115,9 +114,26 @@ Some content is not part of the recording and shows up empty or unstyled: `<canv
 
 Frames are the pictures Chrome paints. They are off by default; turn them on with the context option `frames`, or for a part of a test with `enableFrames()` and `disableFrames()`. A step then offers **Frame** next to **DOM**. In Laravel tests, use the [`PuthEnableFrames` trait](./laravel#recorded-frames).
 
+```php
+$context = \Puth\Context::create('http://127.0.0.1:7345', ['snapshot' => true, 'frames' => true]);
+$context->disableFrames();
+```
+```java
+@RegisterExtension
+PuthExtension puth = PuthExtension.create().context("frames", true);
+
+@Test
+void records_frames(Browser browser, Context context) {
+    context.disableFrames();
+}
+```
 ```ts
-const context = await Context.create('http://127.0.0.1:7345', { snapshot: true, frames: true });
-await context.disableFrames();
+test.override({puthOptions: {context: {frames: true}}});
+
+test('records frames', async ({browser, puth}) => {
+    const session = await puth.session();
+    await session.context.disableFrames();
+});
 ```
 
 Set `dom` to `false` to record no DOM.
