@@ -16,7 +16,7 @@ RUN ln -s /usr/local/lib/node_modules/npm/bin/npm-cli.js /usr/local/bin/npm \
 COPY --chmod=755 --chown=www-data:www-data docker/dev/laravel-entrypoint.sh /etc/entrypoint.d/20-puth-development.sh
 
 RUN rm -rf /var/www/html \
-    && ln -s /workspace/workspaces/clients/php/workspaces/laravel /var/www/html
+    && ln -s /workspace/workspaces/clients/php/examples/laravel /var/www/html
 
 USER root
 WORKDIR /var/www/html

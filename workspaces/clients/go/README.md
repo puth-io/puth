@@ -102,7 +102,7 @@ every request on a goroutine of its own instead, for a page that has to be answe
 ## Laravel
 
 [`go.puth.io/laravel`](laravel) lets a [Laravel Go](https://laravel.com/go) application answer the browsers of its
-tests. The [example application](workspaces/laravel) has tests for the database, several users, validation and Inertia
+tests. The [example application](examples/laravel) has tests for the database, several users, validation and Inertia
 pages.
 
 ## Development

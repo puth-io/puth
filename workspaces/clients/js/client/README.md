@@ -128,7 +128,7 @@ try {
 
 ## Example
 
-[`workspaces/app`](../workspaces/app) is a small application behind the portal, with tests that call every method of
+[`examples/app`](../examples/app) is a small application behind the portal, with tests that call every method of
 the browser.
 
 ## Development

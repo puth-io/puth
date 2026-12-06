@@ -3,7 +3,7 @@ set -eu
 
 cd "$(dirname "$0")/../.."
 
-test_file=workspaces/clients/php/workspaces/laravel/tests/Browser/McpHandoffTest.php
+test_file=workspaces/clients/php/examples/laravel/tests/Browser/McpHandoffTest.php
 
 test_container=puth-dev-mcp-handoff-test
 

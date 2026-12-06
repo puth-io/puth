@@ -15,7 +15,7 @@ Puth's GUI is now at `http://localhost:7345`, and the application is at `http://
 
 ## Capture a failure
 
-Add a failing test to `workspaces/clients/php/workspaces/laravel/tests/Browser/ExampleFailureTest.php`:
+Add a failing test to `workspaces/clients/php/examples/laravel/tests/Browser/ExampleFailureTest.php`:
 
 ```php
 <?php

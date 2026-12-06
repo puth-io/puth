@@ -2,7 +2,7 @@
 
 The Go client (`workspaces/clients/go`, module `go.puth.io`), its Laravel Go integration
 (`workspaces/clients/go/laravel`, module `go.puth.io/laravel`, package `puthlaravel`) and
-the example (`workspaces/clients/go/workspaces/laravel`) are built, tested in Compose
+the example (`workspaces/clients/go/examples/laravel`) are built, tested in Compose
 and CI, and documented. The rules of each part are in the header comments of `puth.go`,
 `portal.go` and `laravel/laravel.go`. This file lists what was left open.
 

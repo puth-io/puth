@@ -155,9 +155,9 @@ docker compose down
 Copy Laravel browser artifacts out of the running service when needed:
 
 ```sh
-docker compose cp laravel:/workspace/workspaces/clients/php/workspaces/laravel/tests/Browser/console /tmp/puth-console
-docker compose cp laravel:/workspace/workspaces/clients/php/workspaces/laravel/tests/Browser/screenshots /tmp/puth-screenshots
-docker compose cp laravel:/workspace/workspaces/clients/php/workspaces/laravel/tests/Browser/source /tmp/puth-source
+docker compose cp laravel:/workspace/workspaces/clients/php/examples/laravel/tests/Browser/console /tmp/puth-console
+docker compose cp laravel:/workspace/workspaces/clients/php/examples/laravel/tests/Browser/screenshots /tmp/puth-screenshots
+docker compose cp laravel:/workspace/workspaces/clients/php/examples/laravel/tests/Browser/source /tmp/puth-source
 ```
 
 Image builds and dependency installation need access to the configured Docker,

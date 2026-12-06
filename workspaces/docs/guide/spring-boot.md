@@ -143,4 +143,4 @@ The other side of it: nothing is answered while the test does something else, li
 
 ## Example application
 
-`workspaces/clients/java/workspaces/spring` in the Puth repository is a small Spring Boot application with tests for links, forms, query strings and script requests, each run with MockMvc and with a server on a random port. It also has tests that call every method of the browser. Use it as a starting point or to check your setup.
+`workspaces/clients/java/examples/spring` in the Puth repository is a small Spring Boot application with tests for links, forms, query strings and script requests, each run with MockMvc and with a server on a random port. It also has tests that call every method of the browser. Use it as a starting point or to check your setup.

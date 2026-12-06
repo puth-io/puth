@@ -12,7 +12,7 @@
     "workspaces/puth",
     "workspaces/gui",
     "workspaces/clients/js/client",
-    "workspaces/clients/js/workspaces/app",
+    "workspaces/clients/js/examples/app",
     "workspaces/mcp",
     "workspaces/clients/java/client",
     "workspaces/clients/java/spring",

@@ -49,8 +49,8 @@ describe('Fixture origins', () => {
             'dev/fixtures',
             'workspaces/puth/test',
             'workspaces/clients/php/client/tests',
-            'workspaces/clients/php/workspaces/laravel/tests',
-            'workspaces/clients/php/workspaces/laravel/config',
+            'workspaces/clients/php/examples/laravel/tests',
+            'workspaces/clients/php/examples/laravel/config',
             'workspaces/clients/java/client/src/test',
         ]
             .flatMap((directory) => sourceFiles(path.join(root, directory)))

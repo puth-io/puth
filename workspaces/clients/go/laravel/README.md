@@ -49,7 +49,7 @@ browser.As(client.NewBrowser().WithHeader("X-Tenant", "acme")).Visit("/orders")
 
 These three start a chain. The other methods return the `*puth.Browser` inside, which does not have them.
 
-The [example application](../workspaces/laravel) is the test suite of this module.
+The [example application](../examples/laravel) is the test suite of this module.
 
 ## License
 

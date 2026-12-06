@@ -42,7 +42,7 @@ x-laravel-environment: &laravel-environment
   APP_ENV: testing
   APP_URL: http://laravel:8080
   DB_CONNECTION: sqlite
-  DB_DATABASE: /workspace/workspaces/clients/php/workspaces/laravel/database/database.sqlite
+  DB_DATABASE: /workspace/workspaces/clients/php/examples/laravel/database/database.sqlite
   PUTH_INSTANCE_URL: http://puth:7345
   PHP_OPCACHE_ENABLE: "0"
 
@@ -106,20 +106,20 @@ services:
       - .:/workspace
       - type: volume
         source: laravel-console
-        target: /workspace/workspaces/clients/php/workspaces/laravel/tests/Browser/console
+        target: /workspace/workspaces/clients/php/examples/laravel/tests/Browser/console
         volume:
           nocopy: true
       - type: volume
         source: laravel-screenshots
-        target: /workspace/workspaces/clients/php/workspaces/laravel/tests/Browser/screenshots
+        target: /workspace/workspaces/clients/php/examples/laravel/tests/Browser/screenshots
         volume:
           nocopy: true
       - type: volume
         source: laravel-source
-        target: /workspace/workspaces/clients/php/workspaces/laravel/tests/Browser/source
+        target: /workspace/workspaces/clients/php/examples/laravel/tests/Browser/source
         volume:
           nocopy: true
-    working_dir: /workspace/workspaces/clients/php/workspaces/laravel
+    working_dir: /workspace/workspaces/clients/php/examples/laravel
     environment: *laravel-environment
     ports:
       - "8000:8080"
@@ -155,7 +155,7 @@ services:
     profiles: ["test"]
     user: www-data
     entrypoint: []
-    working_dir: /workspace/workspaces/clients/php/workspaces/laravel
+    working_dir: /workspace/workspaces/clients/php/examples/laravel
     environment: *laravel-environment
     command: php artisan test --without-tty --cache-directory=/tmp/phpunit-cache
     depends_on:
@@ -218,7 +218,7 @@ services:
   spring-test:
     image: maven:3.9-eclipse-temurin-17
     profiles: ["test"]
-    working_dir: /workspace/workspaces/clients/java/workspaces/spring
+    working_dir: /workspace/workspaces/clients/java/examples/spring
     command: ["sh", "-ec", "mvn -f ../../pom.xml --batch-mode --no-transfer-progress -q install -DskipTests && mvn --batch-mode --no-transfer-progress test"]
     environment:
       PUTH_INSTANCE_URL: http://puth:7345
@@ -251,7 +251,7 @@ services:
   rust-laravel-assets:
     <<: *node
     profiles: ["test"]
-    working_dir: /workspace/workspaces/clients/rust/workspaces/laravel
+    working_dir: /workspace/workspaces/clients/rust/examples/laravel
     command: sh -c "npm ci --no-audit --no-fund && npm run build"
     volumes:
       - .:/workspace
@@ -261,7 +261,7 @@ services:
   rust-laravel-test:
     image: rust:1-slim-trixie
     profiles: ["test"]
-    working_dir: /workspace/workspaces/clients/rust/workspaces/laravel
+    working_dir: /workspace/workspaces/clients/rust/examples/laravel
     command: cargo test --locked
     environment:
       PUTH_INSTANCE_URL: http://puth:7345
@@ -297,7 +297,7 @@ services:
   go-laravel-assets:
     <<: *node
     profiles: ["test"]
-    working_dir: /workspace/workspaces/clients/go/workspaces/laravel
+    working_dir: /workspace/workspaces/clients/go/examples/laravel
     command: sh -c "npm ci --no-audit --no-fund && npm run build"
     volumes:
       - .:/workspace
@@ -308,7 +308,7 @@ services:
   go-laravel-test:
     image: golang:1-alpine
     profiles: ["test"]
-    working_dir: /workspace/workspaces/clients/go/workspaces/laravel
+    working_dir: /workspace/workspaces/clients/go/examples/laravel
     command: sh -c "(cd ../../laravel && go vet ./...) && go test ./... -count=1"
     environment: *go-environment
     volumes:

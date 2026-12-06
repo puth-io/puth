@@ -22,7 +22,7 @@ const versions = [
     ['pom.xml', 'puth-parent'],
     ['client/pom.xml', 'puth-parent'],
     ['spring/pom.xml', 'puth-parent'],
-    ['workspaces/spring/pom.xml', 'puth-spring'],
+    ['examples/spring/pom.xml', 'puth-spring'],
     ['README.md', 'puth'],
     ['../../docs/guide/java.md', 'puth'],
     ['../../docs/guide/spring-boot.md', 'puth-spring'],

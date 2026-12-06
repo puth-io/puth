@@ -130,7 +130,7 @@ class HomePageTest {
 }
 ```
 
-The [example application](workspaces/spring) has tests for links, forms and script requests, and tests that call every
+The [example application](examples/spring) has tests for links, forms and script requests, and tests that call every
 method of the browser.
 
 ## Other test frameworks

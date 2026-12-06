@@ -49,9 +49,9 @@ bun run dev:client
 ### Laravel
 
 ```bash
-cd workspaces/clients/php/workspaces/laravel/ && php artisan serve
+cd workspaces/clients/php/examples/laravel/ && php artisan serve
 ```
 
 ### Java
 
-Open `workspaces/clients/java/client` and `workspaces/clients/java/workspaces/spring` in your IDE and add client as a dependency for the spring project. Run the spring tests.
+Open `workspaces/clients/java/client` and `workspaces/clients/java/examples/spring` in your IDE and add client as a dependency for the spring project. Run the spring tests.

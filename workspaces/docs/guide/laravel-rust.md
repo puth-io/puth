@@ -169,4 +169,4 @@ This is not a login in the session, so the logout of the application does not en
 
 ## Example application
 
-[`workspaces/clients/rust/workspaces/laravel`](https://github.com/puth-io/puth/tree/master/workspaces/clients/rust/workspaces/laravel) in the Puth repository is a Laravel Rust application with Inertia and Vue. Its tests cover pages, forms and sessions, the shared database, fakes and swapped services, `acting_as` with several browsers, validation errors, and every browser method once passing and once failing. Use it as a starting point or to check your setup.
+[`workspaces/clients/rust/examples/laravel`](https://github.com/puth-io/puth/tree/master/workspaces/clients/rust/examples/laravel) in the Puth repository is a Laravel Rust application with Inertia and Vue. Its tests cover pages, forms and sessions, the shared database, fakes and swapped services, `acting_as` with several browsers, validation errors, and every browser method once passing and once failing. Use it as a starting point or to check your setup.

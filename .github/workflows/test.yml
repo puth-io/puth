@@ -108,14 +108,14 @@ jobs:
               java-version: '21'
               distribution: zulu
             - name: java-spring | JDK 17
-              client_dir: workspaces/clients/java/workspaces/spring
+              client_dir: workspaces/clients/java/examples/spring
               java-version: '17'
               distribution: temurin
               # The example depends on the artifacts from this checkout.
               install_client: true
             # The newest Java that Spring Boot 4.1 supports and an LTS line.
             - name: java-spring | JDK 25
-              client_dir: workspaces/clients/java/workspaces/spring
+              client_dir: workspaces/clients/java/examples/spring
               java-version: '25'
               distribution: temurin
               install_client: true
@@ -129,7 +129,7 @@ jobs:
               toolchain: stable
             # The example needs a newer Rust than the crate, for Laravel Rust.
             - name: rust-laravel | stable
-              dir: workspaces/clients/rust/workspaces/laravel
+              dir: workspaces/clients/rust/examples/laravel
               toolchain: stable
               assets: true
               pull_request: true
@@ -143,7 +143,7 @@ jobs:
               go-version: stable
             # The integration and its example need a newer Go than the client, for Laravel Go.
             - name: go-laravel | stable
-              dir: workspaces/clients/go/workspaces/laravel
+              dir: workspaces/clients/go/examples/laravel
               go-version: stable
               assets: true
               pull_request: true
@@ -540,7 +540,7 @@ jobs:
           tools: composer:v2
           coverage: none
       - name: composer install
-        working-directory: workspaces/clients/php/workspaces/laravel
+        working-directory: workspaces/clients/php/examples/laravel
         run: |
           composer require "laravel/framework:${{ matrix.laravel }}" --no-interaction --no-update
           composer require "phpunit/phpunit:${{ matrix.phpunit }}.*" --no-interaction --no-update --dev
@@ -564,7 +564,7 @@ jobs:
         run: |
           node dev/fixtures/server.mjs &
           npm -w puth run ci:server &
-          cd workspaces/clients/php/workspaces/laravel
+          cd workspaces/clients/php/examples/laravel
           cp .env.example .env
           php artisan serve > storage/logs/server.log 2>&1 &
           timeout 10 bash -c 'until $(curl --output /dev/null --silent --fail http://127.0.0.1:7345); do printf "." && sleep 1; done'
@@ -578,7 +578,7 @@ jobs:
         with:
           name: laravel-${{ matrix.php }}-${{ matrix.laravel }}-${{ matrix.phpunit }}-${{ matrix.collision }}
           path: |
-            workspaces/clients/php/workspaces/laravel/storage/logs/server.log
-            workspaces/clients/php/workspaces/laravel/storage/logs/laravel.log
+            workspaces/clients/php/examples/laravel/storage/logs/server.log
+            workspaces/clients/php/examples/laravel/storage/logs/laravel.log
             workspaces/puth/puth.log
             workspaces/puth/puth.cdp.log

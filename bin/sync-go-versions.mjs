@@ -16,7 +16,7 @@ if (version !== integration) {
 
 const requirements = {
     'laravel/go.mod': ['go.puth.io'],
-    'workspaces/laravel/go.mod': ['go.puth.io', 'go.puth.io/laravel'],
+    'examples/laravel/go.mod': ['go.puth.io', 'go.puth.io/laravel'],
 };
 
 for (const [file, modules] of Object.entries(requirements)) {

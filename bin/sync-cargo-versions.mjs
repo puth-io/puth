@@ -11,7 +11,7 @@ const crates = [
     { name: 'puth', dir: 'client' },
     { name: 'puth-macros', dir: 'macros' },
 ];
-const lockfiles = ['client/Cargo.lock', 'workspaces/laravel/Cargo.lock'];
+const lockfiles = ['client/Cargo.lock', 'examples/laravel/Cargo.lock'];
 
 const read = (path) => fs.readFileSync(new URL(path, root), 'utf8');
 const write = (path, from, to) => {

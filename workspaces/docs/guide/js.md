@@ -231,4 +231,4 @@ With the Vitest fixture, `await puth.session()` returns the session of the test.
 
 ## Example application
 
-`workspaces/clients/js/workspaces/app` in the Puth repository is a small application behind the portal, without a framework, with tests that call every method of the browser. Use it as a starting point or to check your setup.
+`workspaces/clients/js/examples/app` in the Puth repository is a small application behind the portal, without a framework, with tests that call every method of the browser. Use it as a starting point or to check your setup.

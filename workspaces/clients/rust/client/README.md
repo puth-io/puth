@@ -148,7 +148,7 @@ async fn the_dashboard_greets_the_user(_app: Application, browser: Browser) -> l
 
 This is not a login in the session, so the logout of the application does not end it. `browser.guest()` does.
 
-The [example application](https://github.com/puth-io/puth/tree/master/workspaces/clients/rust/workspaces/laravel) has
+The [example application](https://github.com/puth-io/puth/tree/master/workspaces/clients/rust/examples/laravel) has
 tests for the database, logins, validation and Inertia pages.
 
 ## Other applications

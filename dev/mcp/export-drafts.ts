@@ -8,7 +8,7 @@ const root = path.resolve(import.meta.dirname, '../..');
 const fixtures = process.env.PUTH_FIXTURE_URL ?? 'http://127.0.0.1:8081';
 
 const targets = {
-    laravel: 'workspaces/clients/php/workspaces/laravel/tests/Browser',
+    laravel: 'workspaces/clients/php/examples/laravel/tests/Browser',
     php: 'workspaces/clients/php/client/tests/Feature',
 };
 

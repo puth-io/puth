@@ -3,7 +3,7 @@ set -eu
 
 cd "$(dirname "$0")/../.."
 
-laravel=workspaces/clients/php/workspaces/laravel/tests/Browser
+laravel=workspaces/clients/php/examples/laravel/tests/Browser
 php=workspaces/clients/php/client/tests/Feature
 
 cleanup() {

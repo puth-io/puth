@@ -184,4 +184,4 @@ Start from `client.NewBrowser()`. A test client keeps the cookies of its respons
 
 ## Example application
 
-[`workspaces/clients/go/workspaces/laravel`](https://github.com/puth-io/puth/tree/master/workspaces/clients/go/workspaces/laravel) in the Puth repository is a Laravel Go application with Inertia and Vue. Its tests cover pages, forms and sessions, the shared database, fakes and swapped services, `ActingAs` with several browsers, validation errors, and every browser method once passing and once failing. Use it as a starting point or to check your setup.
+[`workspaces/clients/go/examples/laravel`](https://github.com/puth-io/puth/tree/master/workspaces/clients/go/examples/laravel) in the Puth repository is a Laravel Go application with Inertia and Vue. Its tests cover pages, forms and sessions, the shared database, fakes and swapped services, `ActingAs` with several browsers, validation errors, and every browser method once passing and once failing. Use it as a starting point or to check your setup.
