@@ -27,6 +27,8 @@ puth start
 
 On startup, Puth downloads and caches the required Chrome installation if needed. Follow the prompt to choose its location.
 
+Without a terminal to answer the prompt, as in a container or in CI, `puth start` stops with an error instead. Install Chrome beforehand with `puth browser install home` or `puth browser install cwd`.
+
 Puth checks `~/.cache/puth` and `.cache/puppeteer` relative to the server's working directory. Using the home directory cache avoids downloading separate copies for each project.
 
 ### Docker

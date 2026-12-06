@@ -26,6 +26,11 @@ Commands
     --port     -p     Port to use (default to 7345)
     --disable-cors    Disables all CORS policies
     --json-logger     Formats logs to json
+
+  $ puth browser install [home|cwd]
+
+    Downloads chrome into ~/.cache/puth (home) or .cache/puppeteer (cwd),
+    asks for the location when none is given
 `,
     {
         importMeta: import.meta,
@@ -138,6 +143,15 @@ function version() {
 async function ensureChromeInstallation() {
     if (usableBrowserInstallations.length !== 0) {
         return; // applicable browser found
+    }
+
+    // Without a terminal the prompt cannot be answered, e.g. in Docker or CI.
+    if (!process.stdin.isTTY) {
+        logger.error(
+            `No chrome installation found. Install chrome (${buildId} (${platform})) with "puth browser install home" ` +
+                `into ${path.join(homedir(), '.cache/puth')} or "puth browser install cwd" into ${path.join(cwd, '.cache/puppeteer')}.`,
+        );
+        process.exit(1);
     }
 
     if (
