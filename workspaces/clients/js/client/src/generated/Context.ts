@@ -16,11 +16,11 @@ export class Context extends ContextBase {
     }
 
     handoff(browser: Browser, options: Record<string, any> = {}): Promise<string> {
-        return this.callFunc('handoff', [browser, options]);
+        return this.callValue('handoff', [browser, options]);
     }
 
     getSnapshotsByType(type: any): Promise<any[]> {
-        return this.callFunc('getSnapshotsByType', [type]);
+        return this.callValue('getSnapshotsByType', [type]);
     }
 
     testFailed(): Promise<void> {
@@ -36,6 +36,6 @@ export class Context extends ContextBase {
     }
 
     saveTemporaryFile(name: any, content: any): Promise<string> {
-        return this.callFunc('saveTemporaryFile', [name, content]);
+        return this.callValue('saveTemporaryFile', [name, content]);
     }
 }

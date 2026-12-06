@@ -3,7 +3,7 @@ import {RemoteObject, type Chain, type RemoteHandle} from '../RemoteObject';
 
 export class Browser extends RemoteObject {
     openPages(): Promise<any[]> {
-        return this.callFunc('openPages', []);
+        return this.callValue('openPages', []);
     }
 
     onPage(index: number): Chain<Browser> {
@@ -103,7 +103,7 @@ export class Browser extends RemoteObject {
     }
 
     bounds(): Promise<Record<string, any>> {
-        return this.callFunc('bounds', []);
+        return this.callValue('bounds', []);
     }
 
     setBounds(bounds: any): Chain<this> {
@@ -123,7 +123,7 @@ export class Browser extends RemoteObject {
     }
 
     clickablePoint(selector: string, offset?: any): Promise<Record<string, any>> {
-        return this.callFunc('clickablePoint', [selector, offset]);
+        return this.callValue('clickablePoint', [selector, offset]);
     }
 
     scrollTo(selector: string): Chain<this> {
@@ -131,7 +131,7 @@ export class Browser extends RemoteObject {
     }
 
     evaluate(pageFunction: string[]|string, args: any[] = []): Promise<any[]|any> {
-        return this.callFunc('evaluate', [pageFunction, args]);
+        return this.callValue('evaluate', [pageFunction, args]);
     }
 
     pause(milliseconds: number): Chain<this> {
@@ -143,39 +143,39 @@ export class Browser extends RemoteObject {
     }
 
     url(): Promise<string> {
-        return this.callFunc('url', []);
+        return this.callValue('url', []);
     }
 
     scheme(): Promise<string> {
-        return this.callFunc('scheme', []);
+        return this.callValue('scheme', []);
     }
 
     host(): Promise<string> {
-        return this.callFunc('host', []);
+        return this.callValue('host', []);
     }
 
     path(): Promise<string> {
-        return this.callFunc('path', []);
+        return this.callValue('path', []);
     }
 
     port(): Promise<string> {
-        return this.callFunc('port', []);
+        return this.callValue('port', []);
     }
 
     title(): Promise<string> {
-        return this.callFunc('title', []);
+        return this.callValue('title', []);
     }
 
     content(): Promise<string> {
-        return this.callFunc('content', []);
+        return this.callValue('content', []);
     }
 
     viewport(): Promise<Record<string, any>> {
-        return this.callFunc('viewport', []);
+        return this.callValue('viewport', []);
     }
 
     getCookieByName(name: string): Promise<any> {
-        return this.callFunc('getCookieByName', [name]);
+        return this.callValue('getCookieByName', [name]);
     }
 
     setCookie(cookies: any[]): Chain<this> {
@@ -187,7 +187,7 @@ export class Browser extends RemoteObject {
     }
 
     screenshot(options: any = {}): Promise<Uint8Array> {
-        return this.callFunc('screenshot', [options]);
+        return this.callValue('screenshot', [options]);
     }
 
     fitContent(): Chain<this> {
@@ -203,15 +203,15 @@ export class Browser extends RemoteObject {
     }
 
     value(selector: string, value: any = null): Promise<this|string> {
-        return this.callFunc('value', [selector, value]);
+        return this.callValue('value', [selector, value]);
     }
 
     text(selector: string): Promise<string> {
-        return this.callFunc('text', [selector]);
+        return this.callValue('text', [selector]);
     }
 
     attribute(selector: string, attribute: string): Promise<string> {
-        return this.callFunc('attribute', [selector, attribute]);
+        return this.callValue('attribute', [selector, attribute]);
     }
 
     _type(selector: string, value: string, options: any = {}): Chain<this> {
@@ -287,7 +287,7 @@ export class Browser extends RemoteObject {
     }
 
     _waitFor(selector: string[]|string, options?: Record<string, any>): Promise<RemoteHandle|null> {
-        return this.callFunc('_waitFor', [selector, options]);
+        return this.callValue('_waitFor', [selector, options]);
     }
 
     waitFor(selector: string, timeout: number|null = null): Chain<this> {
@@ -351,19 +351,19 @@ export class Browser extends RemoteObject {
     }
 
     find(selector: string, options: Record<string, any> = {}): Promise<RemoteHandle|null> {
-        return this.callFunc('find', [selector, options]);
+        return this.callValue('find', [selector, options]);
     }
 
     findAll(selector: string[]|string, options: Record<string, any> = {}): Promise<RemoteHandle[]> {
-        return this.callFunc('findAll', [selector, options]);
+        return this.callValue('findAll', [selector, options]);
     }
 
     findOrFail(selector: string[]|string, options: Record<string, any> = {}): Promise<RemoteHandle[]> {
-        return this.callFunc('findOrFail', [selector, options]);
+        return this.callValue('findOrFail', [selector, options]);
     }
 
     firstOrFail(selector: string[]|string, options: Record<string, any> = {}): Promise<RemoteHandle> {
-        return this.callFunc('firstOrFail', [selector, options]);
+        return this.callValue('firstOrFail', [selector, options]);
     }
 
     press(button: string): Chain<this> {
@@ -479,11 +479,11 @@ export class Browser extends RemoteObject {
     }
 
     resolveForButtonPress(field: string): Promise<RemoteHandle> {
-        return this.callFunc('resolveForButtonPress', [field]);
+        return this.callValue('resolveForButtonPress', [field]);
     }
 
     inputValue(field: any): Promise<string> {
-        return this.callFunc('inputValue', [field]);
+        return this.callValue('inputValue', [field]);
     }
 
     assertInputPresent(field: string, timeout: number|null = null): Chain<this> {
@@ -631,7 +631,7 @@ export class Browser extends RemoteObject {
     }
 
     vueAttribute(componentSelector: string|null, key: string): Promise<any> {
-        return this.callFunc('vueAttribute', [componentSelector, key]);
+        return this.callValue('vueAttribute', [componentSelector, key]);
     }
 
     assertUrlIs(url: string, options: Record<string, any> = {}): Chain<this> {
@@ -711,7 +711,7 @@ export class Browser extends RemoteObject {
     }
 
     resolver(selector: string[]|string|null): Promise<string> {
-        return this.callFunc('resolver', [selector]);
+        return this.callValue('resolver', [selector]);
     }
 
     waitForDialog(): Chain<this> {

@@ -11,7 +11,7 @@
  */
 import {type GenericRepresentation} from './Remote';
 import {chain, type Chain, type RemoteCaller} from './RemoteObject';
-import {RemotePuthClient} from './RemotePuthClient';
+import {InstanceUnreachableError, RemotePuthClient} from './RemotePuthClient';
 import {Portal, type PortalHandler} from './Portal';
 import {Browser, Context} from './generated';
 
@@ -102,7 +102,7 @@ async function supports(instance: string, capabilities: string[]) {
     try {
         health = await (await fetch(`${instance}/health`)).json();
     } catch (error) {
-        throw new Error(`Could not reach the Puth instance at ${instance}.`, {cause: error});
+        throw new InstanceUnreachableError(instance, error);
     }
 
     const missing = capabilities.filter(capability => ! health?.capabilities?.includes(capability));
@@ -168,7 +168,7 @@ export class Session {
         return chain(this.context.createBrowserShim(launch, shim).then((browser: Browser) => {
             const handler = merged.portal ?? this.options.portal?.[1];
             if (this.portal !== undefined && handler !== undefined) {
-                this.portal.handle(browser.getRepresentation().id, handler);
+                this.portal.handle(browser.id, handler);
             }
 
             return browser;

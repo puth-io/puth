@@ -38,7 +38,7 @@ type PortalRequest = {
 
 const BROWSER_IDS = new WeakMap<Request, string>();
 
-/** The id of the browser that sent a request of the portal, which is `browser.getRepresentation().id`. */
+/** The id of the browser that sent a request of the portal, which is the `id` of the browser that the session started. */
 export function browserId(request: Request): string | undefined {
     return BROWSER_IDS.get(request);
 }

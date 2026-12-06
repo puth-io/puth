@@ -1,4 +1,4 @@
-import { ExpectationFailedError } from '@puth/client';
+import { ExpectationFailedError, InstanceUnreachableError } from '@puth/client';
 
 export type ErrorCode =
     | 'ACTION_FAILED'
@@ -38,7 +38,7 @@ export function toToolError(error: any, instance: Instance, expectationCode: Err
 
     const message = String(error?.message ?? error);
 
-    if (message.includes('fetch failed') || error?.cause?.code === 'ECONNREFUSED') {
+    if (error instanceof InstanceUnreachableError || message.includes('fetch failed') || error?.cause?.code === 'ECONNREFUSED') {
         return instanceUnavailable(instance);
     }
     if (message.includes('ContextNotFound')) {

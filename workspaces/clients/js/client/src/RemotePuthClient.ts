@@ -16,6 +16,14 @@ function body(response: Response): Promise<unknown> {
     return response.json();
 }
 
+/** No Puth instance answers at the URL. */
+export class InstanceUnreachableError extends Error {
+    constructor(readonly instance: string, cause: unknown) {
+        super(`Could not reach the Puth instance at ${instance}.`, {cause});
+        this.name = 'InstanceUnreachableError';
+    }
+}
+
 export class RemotePuthClient {
     private readonly externalUri: string;
     private options: any;
@@ -81,7 +89,7 @@ export class RemotePuthClient {
             },
         })
             .catch((error) => {
-                throw new Error(`Could not reach the Puth instance at ${this.externalUri}.`, {cause: error});
+                throw new InstanceUnreachableError(this.externalUri, error);
             })
             .then(async response => {
                 if (! response.ok) {

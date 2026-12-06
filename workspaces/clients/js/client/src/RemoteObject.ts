@@ -77,6 +77,11 @@ export abstract class RemoteObject {
         this.representation = representation;
     }
 
+    /** The id of the object on the instance. For a browser that a session started, `browserId(request)` returns it. */
+    get id(): string {
+        return this.representation.id;
+    }
+
     getRepresentation(): GenericRepresentation {
         return this.representation;
     }
@@ -86,11 +91,17 @@ export abstract class RemoteObject {
         return this.representation;
     }
 
-    protected callFunc(func: string, parameters: any[] = []): Chain<any> {
+    // A call that returns a value. When the server has nothing to return, it is null and not the object itself,
+    // which a call that chains returns.
+    protected callValue(func: string, parameters: any[] = []): Chain<any> {
+        return this.callFunc(func, parameters, true);
+    }
+
+    protected callFunc(func: string, parameters: any[] = [], value = false): Chain<any> {
         return chain(
             Promise.resolve()
                 .then(() => this.context.call(this.representation, func, parameters))
-                .then(response => resolveResponse(this, this.context, response))
+                .then(response => value && response?.type === 'GenericUndefined' ? null : resolveResponse(this, this.context, response))
                 .catch((error) => {
                     // The step as the test called it, for whoever reports the error.
                     if (error instanceof ExpectationFailedError || error instanceof PuthError) {

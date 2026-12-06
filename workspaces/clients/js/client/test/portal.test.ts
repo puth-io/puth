@@ -72,7 +72,7 @@ describe('Portal', () => {
         await browser.visit('/hello?from=test')
             .assertSee('Host app.test')
             .assertSee('Path /hello?from=test')
-            .assertSee(`Browser ${browser.getRepresentation().id}`)
+            .assertSee(`Browser ${browser.id}`)
             // A form with a body, a redirect and two cookies of one response.
             .type('name', 'Taylor')
             .press('Save')
@@ -85,7 +85,7 @@ describe('Portal', () => {
         const second = await session.browser();
 
         await first.visit('/').type('name', 'Taylor').press('Save').assertSee('Hello Taylor');
-        await second.visit('/').assertSee('Hello nobody').assertSee(`Browser ${second.getRepresentation().id}`);
+        await second.visit('/').assertSee('Hello nobody').assertSee(`Browser ${second.id}`);
     }));
 
     it('answers every browser with its own handler', () => during({portal: [app, () => new Response('First')]}, async (session) => {

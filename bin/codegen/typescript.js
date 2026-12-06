@@ -85,7 +85,7 @@ function emitMethod({name, parameters, returns}) {
 
     return [
         `    ${name}(${signature}): ${wrapper}<${returnType}> {`,
-        `        return this.callFunc('${name}', [${args}]);`,
+        `        return this.${wrapper === 'Chain' || returnType === 'void' ? 'callFunc' : 'callValue'}('${name}', [${args}]);`,
         '    }',
     ].join('\n');
 }

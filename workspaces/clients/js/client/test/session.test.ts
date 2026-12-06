@@ -1,5 +1,5 @@
 import {assert, describe, expect, it} from 'vitest';
-import {ExpectationFailedError, PuthError, type Session, start} from '../src';
+import {ExpectationFailedError, InstanceUnreachableError, PuthError, type Session, start} from '../src';
 import {form, listed} from './helper';
 
 // The session without a test runner, as any runner can use it.
@@ -90,6 +90,9 @@ describe('Session', () => {
     }));
 
     it('says that the instance could not be reached', async () => {
-        await expect(start({instance: 'http://127.0.0.1:1'})).rejects.toThrow('Could not reach the Puth instance at http://127.0.0.1:1');
+        const unreachable = await start({instance: 'http://127.0.0.1:1'}).catch(error => error);
+
+        assert.instanceOf(unreachable, InstanceUnreachableError);
+        assert.strictEqual(unreachable.message, 'Could not reach the Puth instance at http://127.0.0.1:1.');
     });
 });
