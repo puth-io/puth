@@ -96,6 +96,30 @@ public class AllMethodsTest extends BaseTest {
         assertTrue(val.toString().length() > 0);
     }
 
+    /** The instance answers a list as an array of values, as a JSON array of objects, or as an empty JSON array. */
+    @Test
+    void test_lists_are_arrays() {
+        browser.setContent(SELECT_PAGE);
+
+        assertArrayEquals(new String[]{"", "apple", "orange"}, browser.resolveSelectOptions("#actions-select"));
+        assertArrayEquals(new Object[]{Map.of("index", 0, "url", "about:blank", "title", "")}, browser.openPages());
+        assertArrayEquals(new Object[]{Map.of("sum", 2)}, browser.evaluate(new String[]{"({sum: 1 + 1})"}));
+        assertArrayEquals(new Object[]{}, browser.evaluate(new String[]{}));
+    }
+
+    /** A property of an element is not always a string. */
+    @Test
+    void test_attribute_and_is_page() {
+        browser.setContent(SELECT_PAGE);
+
+        assertEquals(true, browser.attribute("#actions-select-multiple", "multiple"));
+        assertEquals("actions-select", browser.attribute("#actions-select", "id"));
+        // The server answers undefined for these, which is not the browser.
+        assertNull(browser.attribute("#actions-select", "unknown"));
+        assertNull(browser.evaluate("undefined"));
+        assertTrue(browser.isPage());
+    }
+
     @Test
     void test_navigation() {
         String next = alt();

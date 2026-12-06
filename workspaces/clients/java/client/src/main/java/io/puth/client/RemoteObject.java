@@ -6,6 +6,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import java.lang.reflect.Array;
 import java.lang.reflect.Constructor;
 import java.net.http.HttpResponse;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -44,6 +45,39 @@ public class RemoteObject {
      */
     protected Object callFunc(String function, Object[] parameters) {
         return context.call(this, function, parameters);
+    }
+
+    /**
+     * Calls a function that returns a value. The instance answers one that returned nothing like one that returned
+     * its object, which is null here.
+     */
+    protected Object callFuncValue(String function, Object[] parameters) {
+        Object returned = callFunc(function, parameters);
+
+        return returned == this ? null : returned;
+    }
+
+    /**
+     * Calls a function that returns a list, as an array of the given type. The instance answers a list of values
+     * that are not all scalars, and an empty one, as a JSON array, which is a List here and not an array.
+     */
+    protected <T> T[] callFuncArray(Class<T> type, String function, Object[] parameters) {
+        Object returned = callFunc(function, parameters);
+        List<?> values;
+        if (returned instanceof List) {
+            values = (List<?>) returned;
+        } else if (returned instanceof Object[]) {
+            values = Arrays.asList((Object[]) returned);
+        } else {
+            throw new PuthException(function + " returned " + returned + " instead of a list.");
+        }
+
+        T[] array = typedArray(type, values.size());
+        for (int i = 0; i < array.length; i++) {
+            array[i] = type.cast(values.get(i));
+        }
+
+        return array;
     }
 
     protected Object getProperty(String property) {

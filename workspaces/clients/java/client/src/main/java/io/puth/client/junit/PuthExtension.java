@@ -79,9 +79,9 @@ public class PuthExtension implements ParameterResolver, AfterEachCallback {
         return this;
     }
 
-    /** The options that every browser starts with. */
+    /** Options that every browser starts with, after the ones that were set before. */
     public PuthExtension browser(BrowserOptions options) {
-        browser = options;
+        browser = browser.with(options);
         return this;
     }
 
@@ -95,8 +95,17 @@ public class PuthExtension implements ParameterResolver, AfterEachCallback {
     protected SessionOptions options(ExtensionContext context) {
         return options.copy()
                 .browser(browser)
-                .name(context.getDisplayName())
+                .name(name(context))
                 .group(context.getRequiredTestClass().getName());
+    }
+
+    // The display name of a test that has none of its own is its method with the types of its parameters, which
+    // say nothing about the test.
+    private static String name(ExtensionContext context) {
+        String name = context.getDisplayName();
+        String method = context.getTestMethod().map(java.lang.reflect.Method::getName).orElse(null);
+
+        return method != null && name.startsWith(method + "(") && name.endsWith(")") ? method : name;
     }
 
     @Override

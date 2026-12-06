@@ -20,7 +20,7 @@ public class Context extends RemoteObject {
     }
 
     public Browser createBrowserShim(Map<String, Object> options, Map<String, Object> shimOptions) {
-        return (Browser) this.callFunc("createBrowserShim", new Object[]{options, shimOptions});
+        return (Browser) this.callFuncValue("createBrowserShim", new Object[]{options, shimOptions});
     }
 
     public boolean destroy() {
@@ -28,7 +28,7 @@ public class Context extends RemoteObject {
     }
 
     public boolean destroy(Object options) {
-        return (boolean) this.callFunc("destroy", new Object[]{options});
+        return (boolean) this.callFuncValue("destroy", new Object[]{options});
     }
 
     public void enableFrames() {
@@ -44,11 +44,11 @@ public class Context extends RemoteObject {
     }
 
     public String handoff(Browser browser, Map<String, Object> options) {
-        return (String) this.callFunc("handoff", new Object[]{browser, options});
+        return (String) this.callFuncValue("handoff", new Object[]{browser, options});
     }
 
     public Object[] getSnapshotsByType(Object type) {
-        return (Object[]) this.callFunc("getSnapshotsByType", new Object[]{type});
+        return this.callFuncArray(Object.class, "getSnapshotsByType", new Object[]{type});
     }
 
     public void testFailed() {
@@ -64,7 +64,7 @@ public class Context extends RemoteObject {
     }
 
     public String saveTemporaryFile(Object name, Object content) {
-        return (String) this.callFunc("saveTemporaryFile", new Object[]{name, content});
+        return (String) this.callFuncValue("saveTemporaryFile", new Object[]{name, content});
     }
 
 }

@@ -117,7 +117,7 @@ export const NAME_TRANSLATION = {
             Browser: {
                 appendMethods: [
                     '    public Object value(String selector) {',
-                    '        return this.callFunc("value", new Object[]{selector});',
+                    '        return this.callFuncValue("value", new Object[]{selector});',
                     '    }',
                     '',
                     '    public Browser value(String selector, Object value) {',
@@ -133,7 +133,7 @@ export const NAME_TRANSLATION = {
                     '   }',
                     '',
                     '   public Object evaluate(String pageFunction, Object[] args) {',
-                    '       return (Object) this.callFunc("evaluate", new Object[]{pageFunction, args});',
+                    '       return this.callFuncValue("evaluate", new Object[]{pageFunction, args});',
                     '   }',
                     '',
                     '   public Object[] evaluate(String[] pageFunction) {',
@@ -141,7 +141,7 @@ export const NAME_TRANSLATION = {
                     '   }',
                     '',
                     '   public Object[] evaluate(String[] pageFunction, Object[] args) {',
-                    '       return (Object[]) this.callFunc("evaluate", new Object[]{pageFunction, args});',
+                    '       return this.callFuncArray(Object.class, "evaluate", new Object[]{pageFunction, args});',
                     '   }',
                 ],
             },

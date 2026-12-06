@@ -7,6 +7,31 @@ const OUT_BASE = path.join(import.meta.dirname, '../../workspaces/clients/java/c
 const NS_INTERNAL = 'io.puth.client.remote';
 const NS_EXTERNAL = 'io.puth.client.remote.external';
 
+// What the methods without a declared return type return. An element is a RemoteObject.
+const UNDECLARED = {
+    Browser: {
+        waitUntil: 'this',
+        waitUntilAttribute: 'this',
+        isPage: 'boolean',
+        resolveSelectOptions: 'string[]',
+        resolveForTyping: 'RemoteObject',
+        resolveForChecking: 'RemoteObject',
+        resolveForRadioSelection: 'RemoteObject',
+        resolveForSelection: 'RemoteObject',
+        resolveForField: 'RemoteObject',
+    },
+};
+
+// Where the server declares less than it returns. `attribute` reads a property, which can be a boolean or missing.
+const RETURNS = {
+    Browser: {
+        attribute: 'any',
+    },
+};
+
+// A scalar parameter that may be null.
+const BOXED = {string: 'String', int: 'Integer', boolean: 'Boolean'};
+
 export function generate() {
     classes.forEach(cls => generateClass(cls));
 }
@@ -69,6 +94,11 @@ function generateMethod(className, method, optionalIdx = null) {
     if (NAME_TRANSLATION.java?.ignore?.includes(name)) {
         return null;
     }
+    if (RETURNS[className]?.[name]) {
+        returns = [RETURNS[className][name]];
+    } else if (!method.returnsDeclared && UNDECLARED[className]?.[name]) {
+        returns = [UNDECLARED[className][name]];
+    }
     
     let extra = null;
     if (optionalIdx == null) {
@@ -106,7 +136,14 @@ function generateMethod(className, method, optionalIdx = null) {
     
     const params = parameters.map(p => `${mapType(p.type, className)} ${p.name}`).join(', ');
     let argArray = `, new Object[]{${parameters.map(p => `${p.name}`).join(', ')}}`;
-    let callLine = `${rtn === 'void' ? '' : `return (${rtn}) `}this.callFunc("${name}"${argArray});`;
+    // A method that returns a value has nothing to return when the server answers undefined, where one that
+    // returns its object gets the object.
+    const call = rtn === 'void' || returns.every(type => type === 'this') ? 'callFunc' : 'callFuncValue';
+    let callLine = `${rtn === 'void' ? '' : `return (${rtn}) `}this.${call}("${name}"${argArray});`;
+    // The instance answers a list in more than one form, which callFuncArray turns into the array.
+    if (rtn.endsWith('[]') && rtn !== 'byte[]') {
+        callLine = `return this.callFuncArray(${rtn.slice(0, -2)}.class, "${name}"${argArray});`;
+    }
     
     let nameTranslated = NAME_TRANSLATION?.java?.default?.[className]?.[name] ?? name;
     
@@ -156,6 +193,15 @@ function mapType(type, className) {
     }
     if (type === 'any') {
         return 'Object';
+    }
+    if (type === 'Uint8Array') {
+        return 'byte[]';
+    }
+    
+    const parts = type.split('|').map(part => part.trim());
+    const given = parts.filter(part => part !== 'null');
+    if (given.length === 1 && parts.length === 2 && BOXED[given[0]]) {
+        return BOXED[given[0]];
     }
     
     const base = normalizeTypeName(resolveAliasName(type));

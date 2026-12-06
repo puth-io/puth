@@ -12,11 +12,11 @@ public class Browser extends RemoteObject {
     }
 
     public Object[] openPages() {
-        return (Object[]) this.callFunc("openPages", new Object[]{});
+        return this.callFuncArray(Object.class, "openPages", new Object[]{});
     }
 
     public Browser onPage(int index) {
-        return (Browser) this.callFunc("onPage", new Object[]{index});
+        return (Browser) this.callFuncValue("onPage", new Object[]{index});
     }
 
     public Browser clone() {
@@ -28,7 +28,7 @@ public class Browser extends RemoteObject {
     }
 
     public Browser clone(Object site, Map<String, Object> options) {
-        return (Browser) this.callFunc("clone", new Object[]{site, options});
+        return (Browser) this.callFuncValue("clone", new Object[]{site, options});
     }
 
     public Browser setTimeout(int timeout) {
@@ -48,7 +48,7 @@ public class Browser extends RemoteObject {
     }
 
     public Browser withinIframe(String selector) {
-        return (Browser) this.callFunc("withinIframe", new Object[]{selector});
+        return (Browser) this.callFuncValue("withinIframe", new Object[]{selector});
     }
 
     public Browser visit(String url) {
@@ -59,11 +59,11 @@ public class Browser extends RemoteObject {
         return this.click(null, Map.of());
     }
 
-    public Browser click(Object selector) {
+    public Browser click(String selector) {
         return this.click(selector, Map.of());
     }
 
-    public Browser click(Object selector, Object options) {
+    public Browser click(String selector, Object options) {
         return (Browser) this.callFunc("click", new Object[]{selector, options});
     }
 
@@ -87,7 +87,7 @@ public class Browser extends RemoteObject {
         return this.clickAndHold(null);
     }
 
-    public Browser clickAndHold(Object selector) {
+    public Browser clickAndHold(String selector) {
         return (Browser) this.callFunc("clickAndHold", new Object[]{selector});
     }
 
@@ -95,7 +95,7 @@ public class Browser extends RemoteObject {
         return this.doubleClick(null);
     }
 
-    public Browser doubleClick(Object selector) {
+    public Browser doubleClick(String selector) {
         return (Browser) this.callFunc("doubleClick", new Object[]{selector});
     }
 
@@ -103,7 +103,7 @@ public class Browser extends RemoteObject {
         return this.rightClick(null);
     }
 
-    public Browser rightClick(Object selector) {
+    public Browser rightClick(String selector) {
         return (Browser) this.callFunc("rightClick", new Object[]{selector});
     }
 
@@ -111,7 +111,7 @@ public class Browser extends RemoteObject {
         return this.controlClick(null);
     }
 
-    public Browser controlClick(Object selector) {
+    public Browser controlClick(String selector) {
         return (Browser) this.callFunc("controlClick", new Object[]{selector});
     }
 
@@ -164,7 +164,7 @@ public class Browser extends RemoteObject {
     }
 
     public Map<String, Object> bounds() {
-        return (Map<String, Object>) this.callFunc("bounds", new Object[]{});
+        return (Map<String, Object>) this.callFuncValue("bounds", new Object[]{});
     }
 
     public Browser setBounds(Object bounds) {
@@ -188,7 +188,7 @@ public class Browser extends RemoteObject {
     }
 
     public Map<String, Object> clickablePoint(String selector, Object offset) {
-        return (Map<String, Object>) this.callFunc("clickablePoint", new Object[]{selector, offset});
+        return (Map<String, Object>) this.callFuncValue("clickablePoint", new Object[]{selector, offset});
     }
 
     public Browser scrollTo(String selector) {
@@ -204,39 +204,39 @@ public class Browser extends RemoteObject {
     }
 
     public String url() {
-        return (String) this.callFunc("url", new Object[]{});
+        return (String) this.callFuncValue("url", new Object[]{});
     }
 
     public String scheme() {
-        return (String) this.callFunc("scheme", new Object[]{});
+        return (String) this.callFuncValue("scheme", new Object[]{});
     }
 
     public String host() {
-        return (String) this.callFunc("host", new Object[]{});
+        return (String) this.callFuncValue("host", new Object[]{});
     }
 
     public String path() {
-        return (String) this.callFunc("path", new Object[]{});
+        return (String) this.callFuncValue("path", new Object[]{});
     }
 
     public String port() {
-        return (String) this.callFunc("port", new Object[]{});
+        return (String) this.callFuncValue("port", new Object[]{});
     }
 
     public String title() {
-        return (String) this.callFunc("title", new Object[]{});
+        return (String) this.callFuncValue("title", new Object[]{});
     }
 
     public String content() {
-        return (String) this.callFunc("content", new Object[]{});
+        return (String) this.callFuncValue("content", new Object[]{});
     }
 
     public Map<String, Object> viewport() {
-        return (Map<String, Object>) this.callFunc("viewport", new Object[]{});
+        return (Map<String, Object>) this.callFuncValue("viewport", new Object[]{});
     }
 
     public Object getCookieByName(String name) {
-        return (Object) this.callFunc("getCookieByName", new Object[]{name});
+        return (Object) this.callFuncValue("getCookieByName", new Object[]{name});
     }
 
     public Browser setCookie(Object[] cookies) {
@@ -247,12 +247,12 @@ public class Browser extends RemoteObject {
         return (Browser) this.callFunc("deleteCookie", new Object[]{cookies});
     }
 
-    public Object screenshot() {
+    public byte[] screenshot() {
         return this.screenshot(Map.of());
     }
 
-    public Object screenshot(Object options) {
-        return (Object) this.callFunc("screenshot", new Object[]{options});
+    public byte[] screenshot(Object options) {
+        return (byte[]) this.callFuncValue("screenshot", new Object[]{options});
     }
 
     public Browser fitContent() {
@@ -268,11 +268,11 @@ public class Browser extends RemoteObject {
     }
 
     public String text(String selector) {
-        return (String) this.callFunc("text", new Object[]{selector});
+        return (String) this.callFuncValue("text", new Object[]{selector});
     }
 
-    public String attribute(String selector, String attribute) {
-        return (String) this.callFunc("attribute", new Object[]{selector, attribute});
+    public Object attribute(String selector, String attribute) {
+        return (Object) this.callFuncValue("attribute", new Object[]{selector, attribute});
     }
 
     public Browser _type(String selector, String value) {
@@ -335,7 +335,7 @@ public class Browser extends RemoteObject {
         return this._check(shouldBeChecked, selector, null);
     }
 
-    public Browser _check(boolean shouldBeChecked, String selector, Object value) {
+    public Browser _check(boolean shouldBeChecked, String selector, String value) {
         return (Browser) this.callFunc("_check", new Object[]{shouldBeChecked, selector, value});
     }
 
@@ -343,7 +343,7 @@ public class Browser extends RemoteObject {
         return this.check(selector, null);
     }
 
-    public Browser check(String selector, Object value) {
+    public Browser check(String selector, String value) {
         return (Browser) this.callFunc("check", new Object[]{selector, value});
     }
 
@@ -351,7 +351,7 @@ public class Browser extends RemoteObject {
         return this.uncheck(selector, null);
     }
 
-    public Browser uncheck(String selector, Object value) {
+    public Browser uncheck(String selector, String value) {
         return (Browser) this.callFunc("uncheck", new Object[]{selector, value});
     }
 
@@ -384,14 +384,14 @@ public class Browser extends RemoteObject {
     }
 
     public Object _waitFor(Object selector, Map<String, Object> options) {
-        return (Object) this.callFunc("_waitFor", new Object[]{selector, options});
+        return (Object) this.callFuncValue("_waitFor", new Object[]{selector, options});
     }
 
     public Browser waitFor(String selector) {
         return this.waitFor(selector, null);
     }
 
-    public Browser waitFor(String selector, Object timeout) {
+    public Browser waitFor(String selector, Integer timeout) {
         return (Browser) this.callFunc("waitFor", new Object[]{selector, timeout});
     }
 
@@ -399,7 +399,7 @@ public class Browser extends RemoteObject {
         return this.waitUntilMissing(selector, null);
     }
 
-    public Browser waitUntilMissing(String selector, Object timeout) {
+    public Browser waitUntilMissing(String selector, Integer timeout) {
         return (Browser) this.callFunc("waitUntilMissing", new Object[]{selector, timeout});
     }
 
@@ -407,7 +407,7 @@ public class Browser extends RemoteObject {
         return this.waitForLink(link, null);
     }
 
-    public Browser waitForLink(String link, Object timeout) {
+    public Browser waitForLink(String link, Integer timeout) {
         return (Browser) this.callFunc("waitForLink", new Object[]{link, timeout});
     }
 
@@ -415,7 +415,7 @@ public class Browser extends RemoteObject {
         return this.waitForInput(selector, null);
     }
 
-    public Browser waitForInput(String selector, Object timeout) {
+    public Browser waitForInput(String selector, Integer timeout) {
         return (Browser) this.callFunc("waitForInput", new Object[]{selector, timeout});
     }
 
@@ -423,7 +423,7 @@ public class Browser extends RemoteObject {
         return this.waitForLocation(selector, null);
     }
 
-    public Browser waitForLocation(String selector, Object timeout) {
+    public Browser waitForLocation(String selector, Integer timeout) {
         return (Browser) this.callFunc("waitForLocation", new Object[]{selector, timeout});
     }
 
@@ -435,7 +435,7 @@ public class Browser extends RemoteObject {
         return this.waitForEvent(type, target, null);
     }
 
-    public Browser waitForEvent(String type, String target, Object timeout) {
+    public Browser waitForEvent(String type, String target, Integer timeout) {
         return (Browser) this.callFunc("waitForEvent", new Object[]{type, target, timeout});
     }
 
@@ -451,11 +451,11 @@ public class Browser extends RemoteObject {
         return this.waitForText(text, null, false);
     }
 
-    public Browser waitForText(Object text, Object timeout) {
+    public Browser waitForText(Object text, Integer timeout) {
         return this.waitForText(text, timeout, false);
     }
 
-    public Browser waitForText(Object text, Object timeout, boolean ignoreCase) {
+    public Browser waitForText(Object text, Integer timeout, boolean ignoreCase) {
         return (Browser) this.callFunc("waitForText", new Object[]{text, timeout, ignoreCase});
     }
 
@@ -463,11 +463,11 @@ public class Browser extends RemoteObject {
         return this.waitUntilMissingText(text, null, false);
     }
 
-    public Browser waitUntilMissingText(Object text, Object timeout) {
+    public Browser waitUntilMissingText(Object text, Integer timeout) {
         return this.waitUntilMissingText(text, timeout, false);
     }
 
-    public Browser waitUntilMissingText(Object text, Object timeout, boolean ignoreCase) {
+    public Browser waitUntilMissingText(Object text, Integer timeout, boolean ignoreCase) {
         return (Browser) this.callFunc("waitUntilMissingText", new Object[]{text, timeout, ignoreCase});
     }
 
@@ -475,11 +475,11 @@ public class Browser extends RemoteObject {
         return this.waitForTextIn(selector, text, null, false);
     }
 
-    public Browser waitForTextIn(String selector, Object text, Object timeout) {
+    public Browser waitForTextIn(String selector, Object text, Integer timeout) {
         return this.waitForTextIn(selector, text, timeout, false);
     }
 
-    public Browser waitForTextIn(String selector, Object text, Object timeout, boolean ignoreCase) {
+    public Browser waitForTextIn(String selector, Object text, Integer timeout, boolean ignoreCase) {
         return (Browser) this.callFunc("waitForTextIn", new Object[]{selector, text, timeout, ignoreCase});
     }
 
@@ -487,36 +487,36 @@ public class Browser extends RemoteObject {
         return this.waitUntilMissingTextIn(selector, text, null, false);
     }
 
-    public Browser waitUntilMissingTextIn(String selector, Object text, Object timeout) {
+    public Browser waitUntilMissingTextIn(String selector, Object text, Integer timeout) {
         return this.waitUntilMissingTextIn(selector, text, timeout, false);
     }
 
-    public Browser waitUntilMissingTextIn(String selector, Object text, Object timeout, boolean ignoreCase) {
+    public Browser waitUntilMissingTextIn(String selector, Object text, Integer timeout, boolean ignoreCase) {
         return (Browser) this.callFunc("waitUntilMissingTextIn", new Object[]{selector, text, timeout, ignoreCase});
     }
 
-    public void waitUntil(Object pageFunction) {
-        this.waitUntil(pageFunction, new Object[]{}, null, Map.of());
+    public Browser waitUntil(Object pageFunction) {
+        return this.waitUntil(pageFunction, new Object[]{}, null, Map.of());
     }
 
-    public void waitUntil(Object pageFunction, Object[] args) {
-        this.waitUntil(pageFunction, args, null, Map.of());
+    public Browser waitUntil(Object pageFunction, Object[] args) {
+        return this.waitUntil(pageFunction, args, null, Map.of());
     }
 
-    public void waitUntil(Object pageFunction, Object[] args, Object message) {
-        this.waitUntil(pageFunction, args, message, Map.of());
+    public Browser waitUntil(Object pageFunction, Object[] args, String message) {
+        return this.waitUntil(pageFunction, args, message, Map.of());
     }
 
-    public void waitUntil(Object pageFunction, Object[] args, Object message, Map<String, Object> options) {
-        this.callFunc("waitUntil", new Object[]{pageFunction, args, message, options});
+    public Browser waitUntil(Object pageFunction, Object[] args, String message, Map<String, Object> options) {
+        return (Browser) this.callFunc("waitUntil", new Object[]{pageFunction, args, message, options});
     }
 
-    public void waitUntilAttribute(String selector, String attribute, Object value, String message) {
-        this.waitUntilAttribute(selector, attribute, value, message, Map.of());
+    public Browser waitUntilAttribute(String selector, String attribute, Object value, String message) {
+        return this.waitUntilAttribute(selector, attribute, value, message, Map.of());
     }
 
-    public void waitUntilAttribute(String selector, String attribute, Object value, String message, Map<String, Object> options) {
-        this.callFunc("waitUntilAttribute", new Object[]{selector, attribute, value, message, options});
+    public Browser waitUntilAttribute(String selector, String attribute, Object value, String message, Map<String, Object> options) {
+        return (Browser) this.callFunc("waitUntilAttribute", new Object[]{selector, attribute, value, message, options});
     }
 
     public Browser waitUntilEnabled(String selector) {
@@ -540,7 +540,7 @@ public class Browser extends RemoteObject {
     }
 
     public Object find(String selector, Map<String, Object> options) {
-        return (Object) this.callFunc("find", new Object[]{selector, options});
+        return (Object) this.callFuncValue("find", new Object[]{selector, options});
     }
 
     public RemoteObject[] findAll(Object selector) {
@@ -548,7 +548,7 @@ public class Browser extends RemoteObject {
     }
 
     public RemoteObject[] findAll(Object selector, Map<String, Object> options) {
-        return (RemoteObject[]) this.callFunc("findAll", new Object[]{selector, options});
+        return this.callFuncArray(RemoteObject.class, "findAll", new Object[]{selector, options});
     }
 
     public RemoteObject[] findOrFail(Object selector) {
@@ -556,7 +556,7 @@ public class Browser extends RemoteObject {
     }
 
     public RemoteObject[] findOrFail(Object selector, Map<String, Object> options) {
-        return (RemoteObject[]) this.callFunc("findOrFail", new Object[]{selector, options});
+        return this.callFuncArray(RemoteObject.class, "findOrFail", new Object[]{selector, options});
     }
 
     public RemoteObject firstOrFail(Object selector) {
@@ -564,7 +564,7 @@ public class Browser extends RemoteObject {
     }
 
     public RemoteObject firstOrFail(Object selector, Map<String, Object> options) {
-        return (RemoteObject) this.callFunc("firstOrFail", new Object[]{selector, options});
+        return (RemoteObject) this.callFuncValue("firstOrFail", new Object[]{selector, options});
     }
 
     public Browser press(String button) {
@@ -691,51 +691,51 @@ public class Browser extends RemoteObject {
         return (Browser) this.callFunc("assertInputValueIsNot", new Object[]{field, value});
     }
 
-    public void resolveForTyping(String selector) {
-        this.callFunc("resolveForTyping", new Object[]{selector});
+    public RemoteObject resolveForTyping(String selector) {
+        return (RemoteObject) this.callFuncValue("resolveForTyping", new Object[]{selector});
     }
 
-    public void resolveForChecking(Object field) {
-        this.resolveForChecking(field, null);
+    public RemoteObject resolveForChecking(String field) {
+        return this.resolveForChecking(field, null);
     }
 
-    public void resolveForChecking(Object field, Object value) {
-        this.callFunc("resolveForChecking", new Object[]{field, value});
+    public RemoteObject resolveForChecking(String field, String value) {
+        return (RemoteObject) this.callFuncValue("resolveForChecking", new Object[]{field, value});
     }
 
-    public void resolveForRadioSelection(Object field) {
-        this.resolveForRadioSelection(field, null);
+    public RemoteObject resolveForRadioSelection(String field) {
+        return this.resolveForRadioSelection(field, null);
     }
 
-    public void resolveForRadioSelection(Object field, Object value) {
-        this.callFunc("resolveForRadioSelection", new Object[]{field, value});
+    public RemoteObject resolveForRadioSelection(String field, String value) {
+        return (RemoteObject) this.callFuncValue("resolveForRadioSelection", new Object[]{field, value});
     }
 
-    public void resolveForSelection(String field) {
-        this.callFunc("resolveForSelection", new Object[]{field});
+    public RemoteObject resolveForSelection(String field) {
+        return (RemoteObject) this.callFuncValue("resolveForSelection", new Object[]{field});
     }
 
-    public void resolveSelectOptions(String field) {
-        this.callFunc("resolveSelectOptions", new Object[]{field});
+    public String[] resolveSelectOptions(String field) {
+        return this.callFuncArray(String.class, "resolveSelectOptions", new Object[]{field});
     }
 
-    public void resolveForField(String field) {
-        this.callFunc("resolveForField", new Object[]{field});
+    public RemoteObject resolveForField(String field) {
+        return (RemoteObject) this.callFuncValue("resolveForField", new Object[]{field});
     }
 
     public Object resolveForButtonPress(String field) {
-        return (Object) this.callFunc("resolveForButtonPress", new Object[]{field});
+        return (Object) this.callFuncValue("resolveForButtonPress", new Object[]{field});
     }
 
     public String inputValue(Object field) {
-        return (String) this.callFunc("inputValue", new Object[]{field});
+        return (String) this.callFuncValue("inputValue", new Object[]{field});
     }
 
     public Browser assertInputPresent(String field) {
         return this.assertInputPresent(field, null);
     }
 
-    public Browser assertInputPresent(String field, Object timeout) {
+    public Browser assertInputPresent(String field, Integer timeout) {
         return (Browser) this.callFunc("assertInputPresent", new Object[]{field, timeout});
     }
 
@@ -743,7 +743,7 @@ public class Browser extends RemoteObject {
         return this.assertInputMissing(field, null);
     }
 
-    public Browser assertInputMissing(String field, Object timeout) {
+    public Browser assertInputMissing(String field, Integer timeout) {
         return (Browser) this.callFunc("assertInputMissing", new Object[]{field, timeout});
     }
 
@@ -751,7 +751,7 @@ public class Browser extends RemoteObject {
         return this.assertChecked(field, null);
     }
 
-    public Browser assertChecked(String field, Object value) {
+    public Browser assertChecked(String field, String value) {
         return (Browser) this.callFunc("assertChecked", new Object[]{field, value});
     }
 
@@ -759,7 +759,7 @@ public class Browser extends RemoteObject {
         return this.assertNotChecked(field, null);
     }
 
-    public Browser assertNotChecked(String field, Object value) {
+    public Browser assertNotChecked(String field, String value) {
         return (Browser) this.callFunc("assertNotChecked", new Object[]{field, value});
     }
 
@@ -767,7 +767,7 @@ public class Browser extends RemoteObject {
         return this.assertIndeterminate(field, null);
     }
 
-    public Browser assertIndeterminate(String field, Object value) {
+    public Browser assertIndeterminate(String field, String value) {
         return (Browser) this.callFunc("assertIndeterminate", new Object[]{field, value});
     }
 
@@ -779,7 +779,7 @@ public class Browser extends RemoteObject {
         return this.assertRadioNotSelected(field, null);
     }
 
-    public Browser assertRadioNotSelected(String field, Object value) {
+    public Browser assertRadioNotSelected(String field, String value) {
         return (Browser) this.callFunc("assertRadioNotSelected", new Object[]{field, value});
     }
 
@@ -899,7 +899,7 @@ public class Browser extends RemoteObject {
         return this.assertVue(key, value, null);
     }
 
-    public Browser assertVue(String key, Object value, Object componentSelector) {
+    public Browser assertVue(String key, Object value, String componentSelector) {
         return (Browser) this.callFunc("assertVue", new Object[]{key, value, componentSelector});
     }
 
@@ -907,7 +907,7 @@ public class Browser extends RemoteObject {
         return this.assertVueIsNot(key, value, null);
     }
 
-    public Browser assertVueIsNot(String key, Object value, Object componentSelector) {
+    public Browser assertVueIsNot(String key, Object value, String componentSelector) {
         return (Browser) this.callFunc("assertVueIsNot", new Object[]{key, value, componentSelector});
     }
 
@@ -915,7 +915,7 @@ public class Browser extends RemoteObject {
         return this.assertVueContains(key, value, null);
     }
 
-    public Browser assertVueContains(String key, Object value, Object componentSelector) {
+    public Browser assertVueContains(String key, Object value, String componentSelector) {
         return (Browser) this.callFunc("assertVueContains", new Object[]{key, value, componentSelector});
     }
 
@@ -923,7 +923,7 @@ public class Browser extends RemoteObject {
         return this.assertVueDoesntContain(key, value, null);
     }
 
-    public Browser assertVueDoesntContain(String key, Object value, Object componentSelector) {
+    public Browser assertVueDoesntContain(String key, Object value, String componentSelector) {
         return (Browser) this.callFunc("assertVueDoesntContain", new Object[]{key, value, componentSelector});
     }
 
@@ -931,12 +931,12 @@ public class Browser extends RemoteObject {
         return this.assertVueDoesNotContain(key, value, null);
     }
 
-    public Browser assertVueDoesNotContain(String key, Object value, Object componentSelector) {
+    public Browser assertVueDoesNotContain(String key, Object value, String componentSelector) {
         return (Browser) this.callFunc("assertVueDoesNotContain", new Object[]{key, value, componentSelector});
     }
 
-    public Object vueAttribute(Object componentSelector, String key) {
-        return (Object) this.callFunc("vueAttribute", new Object[]{componentSelector, key});
+    public Object vueAttribute(String componentSelector, String key) {
+        return (Object) this.callFuncValue("vueAttribute", new Object[]{componentSelector, key});
     }
 
     public Browser assertUrlIs(String url) {
@@ -1007,11 +1007,11 @@ public class Browser extends RemoteObject {
         this._assertQueryStringParameter(name, null, true);
     }
 
-    public void _assertQueryStringParameter(String name, Object value) {
+    public void _assertQueryStringParameter(String name, String value) {
         this._assertQueryStringParameter(name, value, true);
     }
 
-    public void _assertQueryStringParameter(String name, Object value, boolean matches) {
+    public void _assertQueryStringParameter(String name, String value, boolean matches) {
         this.callFunc("_assertQueryStringParameter", new Object[]{name, value, matches});
     }
 
@@ -1019,7 +1019,7 @@ public class Browser extends RemoteObject {
         return this.assertQueryStringHas(name, null);
     }
 
-    public Browser assertQueryStringHas(String name, Object value) {
+    public Browser assertQueryStringHas(String name, String value) {
         return (Browser) this.callFunc("assertQueryStringHas", new Object[]{name, value});
     }
 
@@ -1040,7 +1040,7 @@ public class Browser extends RemoteObject {
     }
 
     public String resolver(Object selector) {
-        return (String) this.callFunc("resolver", new Object[]{selector});
+        return (String) this.callFuncValue("resolver", new Object[]{selector});
     }
 
     public Browser waitForDialog() {
@@ -1059,7 +1059,7 @@ public class Browser extends RemoteObject {
         return this.acceptDialog(null);
     }
 
-    public Browser acceptDialog(Object value) {
+    public Browser acceptDialog(String value) {
         return (Browser) this.callFunc("acceptDialog", new Object[]{value});
     }
 
@@ -1071,12 +1071,12 @@ public class Browser extends RemoteObject {
         return (Browser) this.callFunc("mouseover", new Object[]{selector});
     }
 
-    public void isPage() {
-        this.callFunc("isPage", new Object[]{});
+    public boolean isPage() {
+        return (boolean) this.callFuncValue("isPage", new Object[]{});
     }
 
     public Object value(String selector) {
-        return this.callFunc("value", new Object[]{selector});
+        return this.callFuncValue("value", new Object[]{selector});
     }
 
     public Browser value(String selector, Object value) {
@@ -1092,7 +1092,7 @@ public class Browser extends RemoteObject {
    }
 
    public Object evaluate(String pageFunction, Object[] args) {
-       return (Object) this.callFunc("evaluate", new Object[]{pageFunction, args});
+       return this.callFuncValue("evaluate", new Object[]{pageFunction, args});
    }
 
    public Object[] evaluate(String[] pageFunction) {
@@ -1100,6 +1100,6 @@ public class Browser extends RemoteObject {
    }
 
    public Object[] evaluate(String[] pageFunction, Object[] args) {
-       return (Object[]) this.callFunc("evaluate", new Object[]{pageFunction, args});
+       return this.callFuncArray(Object.class, "evaluate", new Object[]{pageFunction, args});
    }
 }

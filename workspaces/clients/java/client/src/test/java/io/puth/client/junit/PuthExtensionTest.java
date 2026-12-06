@@ -55,7 +55,7 @@ class PuthExtensionTest {
         assertEquals(1, summary.getTestsFailedCount());
 
         Map<String, Object> passed = listed("passes");
-        assertEquals("passes(Browser, TestInfo)", passed.get("name"));
+        assertEquals("passes", passed.get("name"));
         assertEquals(Cases.class.getName(), passed.get("group"));
         assertNotEquals("failed", passed.get("status"));
 
@@ -79,7 +79,8 @@ class PuthExtensionTest {
         @RegisterExtension
         PuthExtension puth = PuthExtension.create()
                 .viewport(500, 600)
-                .timeout(200)
+                // Added to the options before it.
+                .browser(new BrowserOptions().timeout(200))
                 .portal("http://app.test", request -> PortalResponse.html("<p>You asked for " + request.path() + "</p>"));
 
         @Test

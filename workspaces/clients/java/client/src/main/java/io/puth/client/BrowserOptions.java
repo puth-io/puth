@@ -67,8 +67,8 @@ public final class BrowserOptions {
         return this;
     }
 
-    /** These options, with those of the other set after them. */
-    BrowserOptions with(BrowserOptions other) {
+    /** A copy of these options, with those of the other set after them. */
+    public BrowserOptions with(BrowserOptions other) {
         BrowserOptions merged = new BrowserOptions();
         merged.launch.putAll(launch);
         merged.shim.putAll(shim);
