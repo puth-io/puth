@@ -1,5 +1,11 @@
 # @puth/client-php
 
+## 0.13.1
+
+### Patch Changes
+
+- b89a621: The clients are licensed under MIT, so they can be added to a project like any other test dependency. The server, the GUI, the core and the MCP server state the licence they already had, FSL-1.1-MIT, in their package and ship its text.
+
 ## 0.13.0
 
 ### Minor Changes
