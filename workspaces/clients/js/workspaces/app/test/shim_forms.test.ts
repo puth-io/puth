@@ -26,6 +26,7 @@ test('text is typed', async ({browser}) => {
     // With a value, the value of the element is set, and the browser is returned.
     assert.strictEqual(await browser.value('#name', 'Set'), browser);
     assert.strictEqual(await browser.value('#name'), 'Set');
+    await browser.value('#name', 'Chained').assertInputValue('name', 'Chained').value('#name', 'Set');
 
     await fails(browser.type('locked', 'Text'), 'Element [locked] is not actionable');
     await fails(browser.type('missing', 'Text'), 'for selector [');
@@ -116,7 +117,7 @@ test('options are selected', async ({browser}) => {
         .assertSelectMissingOption('size', 'xs');
 
     const sizes = ['s', 'm', 'l', 'xl'];
-    assert.deepEqual<unknown>(await browser.resolveSelectOptions('size'), sizes);
+    assert.deepEqual(await browser.resolveSelectOptions('size'), sizes);
     // Without a value, one of the options is selected.
     assert.include(sizes, await browser.select('size').value('select[name=size]'));
 

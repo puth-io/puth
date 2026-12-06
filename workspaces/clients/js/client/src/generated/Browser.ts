@@ -202,7 +202,9 @@ export class Browser extends RemoteObject {
         return this.callFunc('enableFitOnFailure', []);
     }
 
-    value(selector: string, value: any = null): Promise<this|string> {
+    value(selector: string): Promise<string>;
+    value(selector: string, value: any): Chain<this>;
+    value(selector: string, value: any = null): any {
         return this.callValue('value', [selector, value]);
     }
 
@@ -210,7 +212,7 @@ export class Browser extends RemoteObject {
         return this.callValue('text', [selector]);
     }
 
-    attribute(selector: string, attribute: string): Promise<string> {
+    attribute(selector: string, attribute: string): Promise<any> {
         return this.callValue('attribute', [selector, attribute]);
     }
 
@@ -334,11 +336,11 @@ export class Browser extends RemoteObject {
         return this.callFunc('waitUntilMissingTextIn', [selector, text, timeout, ignoreCase]);
     }
 
-    waitUntil(pageFunction: any, args: any[] = [], message: string|null = null, options: Record<string, any> = {}): Promise<void> {
+    waitUntil(pageFunction: any, args: any[] = [], message: string|null = null, options: Record<string, any> = {}): Chain<this> {
         return this.callFunc('waitUntil', [pageFunction, args, message, options]);
     }
 
-    waitUntilAttribute(selector: string, attribute: string, value: any, message: string, options: Record<string, any> = {}): Promise<void> {
+    waitUntilAttribute(selector: string, attribute: string, value: any, message: string, options: Record<string, any> = {}): Chain<this> {
         return this.callFunc('waitUntilAttribute', [selector, attribute, value, message, options]);
     }
 
@@ -454,28 +456,28 @@ export class Browser extends RemoteObject {
         return this.callFunc('assertInputValueIsNot', [field, value]);
     }
 
-    resolveForTyping(selector: string): Promise<void> {
-        return this.callFunc('resolveForTyping', [selector]);
+    resolveForTyping(selector: string): Promise<RemoteHandle> {
+        return this.callValue('resolveForTyping', [selector]);
     }
 
-    resolveForChecking(field: string|null, value: string|null = null): Promise<void> {
-        return this.callFunc('resolveForChecking', [field, value]);
+    resolveForChecking(field: string|null, value: string|null = null): Promise<RemoteHandle> {
+        return this.callValue('resolveForChecking', [field, value]);
     }
 
-    resolveForRadioSelection(field: string|null, value: string|null = null): Promise<void> {
-        return this.callFunc('resolveForRadioSelection', [field, value]);
+    resolveForRadioSelection(field: string|null, value: string|null = null): Promise<RemoteHandle> {
+        return this.callValue('resolveForRadioSelection', [field, value]);
     }
 
-    resolveForSelection(field: string): Promise<void> {
-        return this.callFunc('resolveForSelection', [field]);
+    resolveForSelection(field: string): Promise<RemoteHandle> {
+        return this.callValue('resolveForSelection', [field]);
     }
 
-    resolveSelectOptions(field: string): Promise<void> {
-        return this.callFunc('resolveSelectOptions', [field]);
+    resolveSelectOptions(field: string): Promise<string[]> {
+        return this.callValue('resolveSelectOptions', [field]);
     }
 
-    resolveForField(field: string): Promise<void> {
-        return this.callFunc('resolveForField', [field]);
+    resolveForField(field: string): Promise<RemoteHandle> {
+        return this.callValue('resolveForField', [field]);
     }
 
     resolveForButtonPress(field: string): Promise<RemoteHandle> {
@@ -738,7 +740,7 @@ export class Browser extends RemoteObject {
         return this.callFunc('mouseover', [selector]);
     }
 
-    isPage(): Promise<void> {
-        return this.callFunc('isPage', []);
+    isPage(): Promise<boolean> {
+        return this.callValue('isPage', []);
     }
 }

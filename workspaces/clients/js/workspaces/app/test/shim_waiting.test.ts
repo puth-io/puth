@@ -78,10 +78,10 @@ test('events are waited for', async ({browser}) => {
 test('conditions are waited for', async ({browser}) => {
     const page = waitingPage(browser);
 
-    await page(true).waitUntil('window.ready === true');
+    await page(true).waitUntil('window.ready === true').assertSeeIn('#status', 'Done');
     await browser.assertSee('Arrived');
     await page(true).waitUntil("(state) => document.querySelector('#status').dataset.state === state", ['done'], 'never done', {timeout: 700});
-    await page(true).waitUntilAttribute('#status', 'innerText', 'Done', 'the status is never done');
+    await page(true).waitUntilAttribute('#status', 'innerText', 'Done', 'the status is never done').assertSeeIn('#status', 'Done');
     await page(true).waitUntilAttribute('#status', 'innerText', ['Done', 'Finished'], 'never', {timeout: 700});
     await page(true).waitUntilEnabled('#slow').assertEnabled('#slow');
     await page(true).waitUntilEnabled('#slow', {timeout: 700});

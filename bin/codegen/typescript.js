@@ -26,6 +26,39 @@ const TYPES = {
     RemoteObject: 'RemoteHandle',
 };
 
+// What the methods without a declared return type return, as in the other generators.
+const UNDECLARED = {
+    Browser: {
+        waitUntil: 'this',
+        waitUntilAttribute: 'this',
+        isPage: 'boolean',
+        resolveSelectOptions: 'string[]',
+        resolveForTyping: 'ElementHandle',
+        resolveForChecking: 'ElementHandle',
+        resolveForRadioSelection: 'ElementHandle',
+        resolveForSelection: 'ElementHandle',
+        resolveForField: 'ElementHandle',
+    },
+};
+
+// Where the server declares less than it returns. `attribute` reads a property, which can be a boolean or missing.
+const RETURNS = {
+    Browser: {
+        attribute: 'any',
+    },
+};
+
+// Signatures in front of the generated one, for a method whose return type depends on its parameters. `value` reads
+// with one parameter and writes with two, and only the write returns the browser.
+const OVERLOADS = {
+    Browser: {
+        value: [
+            'value(selector: string): Promise<string>;',
+            'value(selector: string, value: any): Chain<this>;',
+        ],
+    },
+};
+
 function mapType(type) {
     return type
         .split('|')
@@ -76,15 +109,23 @@ function isChainable(type) {
     return type === 'this' || classes.some(({name}) => name === type);
 }
 
-function emitMethod({name, parameters, returns}) {
+function emitMethod(className, {name, parameters, returns, returnsDeclared}) {
+    if (RETURNS[className]?.[name]) {
+        returns = [RETURNS[className][name]];
+    } else if (! returnsDeclared && UNDECLARED[className]?.[name]) {
+        returns = [UNDECLARED[className][name]];
+    }
+
     const types = [...new Set(returns.map(mapType))];
     const returnType = types.join('|') || 'void';
     const wrapper = types.length === 1 && isChainable(types[0]) ? 'Chain' : 'Promise';
     const signature = parameters.map(emitParameter).join(', ');
     const args = parameters.map(parameter => parameter.name).join(', ');
+    const overloads = OVERLOADS[className]?.[name] ?? [];
 
     return [
-        `    ${name}(${signature}): ${wrapper}<${returnType}> {`,
+        ...overloads.map(overload => `    ${overload}`),
+        `    ${name}(${signature}): ${overloads.length ? 'any' : `${wrapper}<${returnType}>`} {`,
         `        return this.${wrapper === 'Chain' || returnType === 'void' ? 'callFunc' : 'callValue'}('${name}', [${args}]);`,
         '    }',
     ].join('\n');
@@ -104,7 +145,7 @@ function emitClass(cls) {
         ...references.map(name => `import {type ${name}} from './${name}';`),
         '',
         `export class ${cls.name} extends ${base} {`,
-        methods.map(emitMethod).join('\n\n'),
+        methods.map(method => emitMethod(cls.name, method)).join('\n\n'),
         '}',
         '',
     ].join('\n');

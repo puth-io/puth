@@ -8,9 +8,9 @@ test('text and attributes are read', async ({browser}) => {
 
     assert.strictEqual(await browser.text('#greeting'), 'Hello World');
     assert.strictEqual(await browser.attribute('#box', 'title'), 'A box');
-    assert.strictEqual<unknown>(await browser.attribute('#box', 'hidden'), false);
+    assert.strictEqual(await browser.attribute('#box', 'hidden'), false);
     // The instance has no value for an attribute that the element lacks.
-    assert.strictEqual<unknown>(await browser.attribute('#box', 'unknown'), null);
+    assert.strictEqual(await browser.attribute('#box', 'unknown'), null);
 
     await fails(browser.text('#missing'), 'for selector [body #missing]');
     await fails(browser.attribute('#missing', 'title'), 'for selector [body #missing]');
