@@ -22,8 +22,8 @@ effect of other work (their READMEs say how).
 
 Use `compose.yml` for the complete test environment. npm tests may run directly on
 the host when a compatible Node and the dependencies are available; browser tests
-also need a usable Chrome. Do not install PHP, Maven, or Chrome system libraries on
-the host; Docker with Compose is sufficient.
+also need a usable Chrome. Ask before installing PHP, Maven, or Chrome system
+libraries on the host; Docker with Compose is sufficient.
 
 - Full active test suites: `./docker/dev/test.sh`.
 - Setup or restart: `docker compose up --build --wait puth laravel`.
@@ -31,8 +31,8 @@ the host; Docker with Compose is sufficient.
 - Direct npm tests: `npm -w puth run test -- test/utils/cy.test.ts`.
 - [dev/TESTING.md](dev/TESTING.md) has suite names, filters, logs and cleanup; keep
   it and Compose in sync.
-- If container setup fails, fix the Compose environment instead of installing host
-  tools. Report network-policy blockers without weakening TLS verification.
+- If container setup fails, fix the Compose environment, and ask before installing
+  host tools instead. Report network-policy blockers without weakening TLS verification.
 
 ## Puth MCP
 
