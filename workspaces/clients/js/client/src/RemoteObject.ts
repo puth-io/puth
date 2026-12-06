@@ -1,4 +1,4 @@
-import {type GenericRepresentation, resolveResponse} from './Remote';
+import {ExpectationFailedError, type GenericRepresentation, PuthError, resolveResponse} from './Remote';
 import {RemotePuthClient} from './RemotePuthClient';
 
 // A puppeteer object on the server. These are not generated, so calls on them are forwarded as they are.
@@ -19,6 +19,21 @@ export type RemoteCaller = {
 export type Chain<T> = 0 extends 1 & T ? any : Promise<T> & {
     [K in keyof T as T[K] extends (...args: any[]) => PromiseLike<any> ? K : never]: T[K];
 };
+
+// A call as the test wrote it, with long parameters like HTML cut off.
+function label(func: string, parameters: any[]): string {
+    const shown = parameters.map((parameter) => {
+        const encoded = JSON.stringify(parameter) ?? 'undefined';
+
+        return encoded.length > 80 ? `${encoded.slice(0, 80)}…` : encoded;
+    });
+    // Parameters that were left out are sent as their defaults, which the test did not write.
+    while (shown.length > 0 && ['null', '{}', 'undefined'].includes(shown[shown.length - 1])) {
+        shown.pop();
+    }
+
+    return `${func}(${shown.join(', ')})`;
+}
 
 const PROMISE_MEMBERS = new Set<PropertyKey>(Object.getOwnPropertyNames(Promise.prototype));
 
@@ -75,7 +90,14 @@ export abstract class RemoteObject {
         return chain(
             Promise.resolve()
                 .then(() => this.context.call(this.representation, func, parameters))
-                .then(response => resolveResponse(this, this.context, response)),
+                .then(response => resolveResponse(this, this.context, response))
+                .catch((error) => {
+                    // The step as the test called it, for whoever reports the error.
+                    if (error instanceof ExpectationFailedError || error instanceof PuthError) {
+                        error.step ??= label(func, parameters);
+                    }
+                    throw error;
+                }),
         );
     }
 }

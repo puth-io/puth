@@ -80,6 +80,9 @@ export class RemotePuthClient {
                 'Content-Type': 'application/json',
             },
         })
+            .catch((error) => {
+                throw new Error(`Could not reach the Puth instance at ${this.externalUri}.`, {cause: error});
+            })
             .then(async response => {
                 if (! response.ok) {
                     console.error(method, url, data);

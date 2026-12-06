@@ -14,21 +14,45 @@
   "module": "./dist/index.mjs",
   "types": "./dist/index.d.cts",
   "exports": {
-    "require": {
-      "types": "./dist/index.d.cts",
-      "default": "./dist/index.cjs"
+    ".": {
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      },
+      "import": {
+        "types": "./dist/index.d.mts",
+        "default": "./dist/index.mjs"
+      }
     },
-    "import": {
-      "types": "./dist/index.d.mts",
-      "default": "./dist/index.mjs"
+    "./vitest": {
+      "types": "./dist/vitest.d.mts",
+      "default": "./dist/vitest.mjs"
     }
   },
   "scripts": {
     "build": "pkgroll --clean-dist",
+    "test": "vitest run",
     "prepublishOnly": "node ../../../../bin/check-dist.mjs"
   },
   "files": [
-    "dist/"
+    "dist/",
+    "README.md"
   ],
-  "license": "MIT"
+  "license": "MIT",
+  "engines": {
+    "node": ">=22"
+  },
+  "peerDependencies": {
+    "vitest": ">=3.2"
+  },
+  "peerDependenciesMeta": {
+    "vitest": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "vitest": "^5.1.0"
+  },
+  "homepage": "https://puth.io",
+  "description": "Browser tests for JavaScript and TypeScript with Puth."
 }

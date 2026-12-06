@@ -4,12 +4,28 @@ import {createRemoteObject} from './RemoteObject';
 export class ExpectationFailedError extends Error {
     readonly expected: unknown;
     readonly actual: unknown;
+    /** The call that failed, as the test wrote it: `assertSee("Welcome")`. */
+    step: string | undefined;
     
     constructor({message, expected, actual}: {message: string, expected?: unknown, actual?: unknown}) {
         super(message);
         this.name = 'ExpectationFailedError';
         this.expected = expected;
         this.actual = actual;
+    }
+}
+
+/** The instance could not run a call, for example because an element was not found. */
+export class PuthError extends Error {
+    /** The code of the instance for what went wrong, if it has one. */
+    readonly code: string | undefined;
+    /** The call that failed, as the test wrote it: `click("#save")`. */
+    step: string | undefined;
+
+    constructor({message, code}: {message: string, code?: string}) {
+        super(code ? `${code}: ${message}` : message);
+        this.name = 'PuthError';
+        this.code = code;
     }
 }
 
@@ -232,7 +248,7 @@ export function resolveResponse(on, context, response) {
     } else if (response?.type === 'ExpectationFailed') {
         throw new ExpectationFailedError(response.value);
     } else if (response?.type === 'error') {
-        throw new Error(response.code + ': ' + response.message);
+        throw new PuthError(response);
     }
     
     return on;
