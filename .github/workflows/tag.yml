@@ -6,6 +6,7 @@ on:
       - 'puth@*'
       - '@puth/client-php@*'
       - '@puth/client-rust@*'
+      - '@puth/client-go@*'
 
 jobs:
   # PUTH ###############################################################################################################
@@ -124,3 +125,52 @@ jobs:
           # The macros have no Cargo.lock of their own.
           cargo publish --manifest-path workspaces/clients/rust/macros/Cargo.toml
           cargo publish --locked --manifest-path workspaces/clients/rust/client/Cargo.toml
+
+  # GO #################################################################################################################
+  # go.puth.io and go.puth.io/laravel share a version (a fixed group of Changesets), so the tag of the client releases
+  # both. The pattern of the tag does not match @puth/client-go-laravel@*. The Changeset workflow ran the tests before
+  # it pushed the tag. A Go module is released by a tag that starts with its directory, there is no registry to
+  # publish to. go.puth.io names the repository and the directories, see the repository puth-io/go.puth.io.
+  release-client-go:
+    if: startsWith(github.ref, 'refs/tags/@puth/client-go@')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: check version
+        run: |
+          version="${GITHUB_REF_NAME#@puth/client-go@}"
+          echo "VERSION=v$version" >> "$GITHUB_ENV"
+          for package in workspaces/clients/go/package.json workspaces/clients/go/laravel/package.json; do
+            [ "$(jq -r .version "$package")" = "$version" ] || { echo "$package is not at $version"; exit 1; }
+          done
+          # Users of the integration get the client that it requires, the replace next to it does not count for them.
+          grep -qxF "$(printf '\tgo.puth.io v%s' "$version")" workspaces/clients/go/laravel/go.mod \
+            || { echo "laravel/go.mod does not require go.puth.io v$version"; exit 1; }
+      # Pushing a tag again that is already there at the same commit succeeds, so the job can run again.
+      - name: push tags
+        run: |
+          git tag "workspaces/clients/go/$VERSION"
+          git tag "workspaces/clients/go/laravel/$VERSION"
+          git push origin "refs/tags/workspaces/clients/go/$VERSION" "refs/tags/workspaces/clients/go/laravel/$VERSION"
+      - uses: actions/setup-go@v5
+        with:
+          go-version: stable
+          cache: false
+      # First from the repository itself, then through the proxy that users get the modules from. Asking the proxy
+      # also makes it store the version, which it does only once: a released version cannot be changed.
+      - name: resolve the modules
+        working-directory: ${{ runner.temp }}
+        run: |
+          for module in go.puth.io go.puth.io/laravel; do
+            GOPROXY=direct go list -m "$module@$VERSION"
+          done
+          for module in go.puth.io go.puth.io/laravel; do
+            for attempt in 1 2 3 4 5 6; do
+              GOPROXY=https://proxy.golang.org go list -m "$module@$VERSION" && continue 2
+              sleep 30
+            done
+            echo "proxy.golang.org does not serve $module@$VERSION"
+            exit 1
+          done

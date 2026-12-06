@@ -57,8 +57,10 @@ The Go modules `go.puth.io` (`workspaces/clients/go`) and `go.puth.io/laravel`
 (`workspaces/clients/go/laravel`) are the private npm packages `@puth/client-go` and
 `@puth/client-go-laravel`, also a fixed group. `version-packages` writes their version
 into the `go.mod` of the integration, which requires the client at the same version;
-the `replace` next to it only counts inside this repository. Publishing them is not set
-up yet, see `dev/specs/go-client.md`.
+the `replace` next to it only counts inside this repository. The tag of
+`@puth/client-go` pushes the tags that release both modules (`tag.yml`); the repository
+`puth-io/go.puth.io` is the site that tells Go where they are. `dev/specs/go-client.md`
+lists what is left before the first release.
 
 ## Client code generation
 
