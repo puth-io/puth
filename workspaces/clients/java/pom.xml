@@ -114,11 +114,11 @@
                         <extensions>true</extensions>
                         <configuration>
                             <publishingServerId>central</publishingServerId>
-                            <!-- The upload is validated and then waits on central.sonatype.com (Deployments) to
-                                 be published by hand, as a version on Maven Central cannot be changed or removed.
-                                 Once a release went well, set autoPublish to true and waitUntil to published. -->
-                            <autoPublish>false</autoPublish>
-                            <waitUntil>validated</waitUntil>
+                            <!-- A version on Maven Central cannot be changed or removed. To look at an upload
+                                 before it is published, set autoPublish to false and waitUntil to validated: it
+                                 then waits on central.sonatype.com (Deployments). -->
+                            <autoPublish>true</autoPublish>
+                            <waitUntil>published</waitUntil>
                         </configuration>
                     </plugin>
                 </plugins>

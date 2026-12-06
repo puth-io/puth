@@ -69,9 +69,9 @@ The Java artifacts `io.puth:puth` (`workspaces/clients/java/client`) and `io.put
 `@puth/client-java-spring`, a fixed group too. `version-packages` writes their version into
 the parent pom, the poms of both modules, the one of the Spring example and the
 dependency snippets of the readme and the documentation. The tag of `@puth/client-java`
-uploads them to Maven Central (`tag.yml`), while the repository variable
-`MAVEN_CENTRAL_PUBLISH` is true. The upload is then published by hand on
-central.sonatype.com (Deployments), until `autoPublish` is set in the parent pom.
+publishes them to Maven Central (`tag.yml`), while the repository variable
+`MAVEN_CENTRAL_PUBLISH` is true. A version there cannot be changed or removed;
+`autoPublish` in the parent pom decides whether an upload waits to be published by hand.
 
 ## Client code generation
 
