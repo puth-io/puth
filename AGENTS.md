@@ -62,7 +62,7 @@ into the one of the example;
 the `replace` next to it only counts inside this repository. The tag of
 `@puth/client-go` pushes the tags that release both modules (`tag.yml`); the repository
 `puth-io/go.puth.io` is the site that tells Go where they are. `dev/specs/go-client.md`
-lists what is left before the first release.
+lists what is still open.
 
 The Java artifacts `io.puth:puth` (`workspaces/clients/java/client`) and `io.puth:puth-spring`
 (`workspaces/clients/java/spring`) are the private npm packages `@puth/client-java` and

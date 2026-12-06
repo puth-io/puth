@@ -9,9 +9,9 @@ Every phase has a benchmark gate: a phase is only merged when its numbers meet t
 budgets below. If the recorder can't meet them, it stays off by default.
 
 
-## Status (2026-11-14)
+## Status (2026-12-06)
 
-Implemented on `feat/dom-snapshots`, not merged yet; the next steps continue on that branch:
+Merged on `master`, with `@puth/zstd-encoder` and `@puth/zstd-decoder` released:
 
 - Recorder in an isolated world of every frame: keyframes, children, attributes, text, form values (also multiple
   selects), CSSOM rules of `<style>` elements (fingerprint: rule count, first and last rule), scroll (elements
@@ -40,20 +40,17 @@ Measured (400 commands): +0.3 to 0.6 ms per command at p50, p95 within noise. DO
 page, 0.35 MiB with 10,000 nodes, 1.06 MiB with 4 contexts of 10,000 nodes. zstd: the demo recording without frames
 goes from 129 KB to 20 KB.
 
-### Next, in this order
+### Added before the merge
 
 1. [x] Shadow roots and `adoptedStyleSheets`, and the top layer (2026-11-15): open roots in their host's props and
    observed like the document, `SHADOW` for roots attached later (found on custom elements and on elements that
    changed), adopted sheets sent once per sheet (`SHEET`, `ADOPT`), `TOP_LAYER` for modal dialogs and open popovers.
    Not recorded: closed roots, and roots a built-in element attaches later without any other change.
-2. [x] Highlight the command's target and click point in the replay (2026-11-15, branch `feat/dom-target-highlight`):
+2. [x] Highlight the command's target and click point in the replay (2026-11-15):
    `dom.target` of a command is `{doc, node, point}`, looked up in `actionable()` before the action dispatches
    (`backendNodeId`, `DOM.resolveNode` in the recorder's world, `idOf`). The GUI draws the element's box and the press
    point over the replay frame, also for targets in nested frames. The cost per action is
    unclear, see `dev/specs/command-performance.md`.
-3. [ ] Before the PR: the user publishes `@puth/zstd-encoder` 0.0.0 (the decoder too, if not done yet), so installing
-   the released packages works; then `./docker/dev/test.sh` in full and the PR to `master`.
-
 Later:
 
 - [ ] Undo log for stepping back, Web Worker decoding, two frames for Before/After

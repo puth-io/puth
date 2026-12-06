@@ -44,10 +44,7 @@
     "vitest": "^5.1.0"
   },
   "files": [
-    "bin/",
-    "browser/",
-    "dist/",
-    "static/"
+    "dist/"
   ],
   "scripts": {
     "benchmark": "node --expose-gc --import tsx ../../dev/benchmarks/recording.ts",
