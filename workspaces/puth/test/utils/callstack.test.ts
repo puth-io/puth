@@ -25,6 +25,7 @@ function makeStack(overrides: Record<string, unknown> = {}) {
         isDetourEnabled: false,
         portalTimeout: 120000,
         portalSafeUniqueRequestId: () => '1',
+        portalBrowserId: () => undefined,
         setPsuriHandler(psuri, handler) {
             this.psuriCache.get(psuri).handler = handler;
         },

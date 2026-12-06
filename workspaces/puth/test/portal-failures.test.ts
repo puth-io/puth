@@ -89,7 +89,7 @@ describe('Portal failures over HTTP', () => {
         puth.on('context:created', (event) => { context = event.context; });
         await puth.contextCreate({ portal: true, detour: true });
 
-        const page = {} as any;
+        const page = { browserContext: () => ({}) } as any;
         const stack = new CallStack(context, page);
         context.callStacks.set(page, stack);
         const call = new Call({ function: 'click' }, Promise.withResolvers(), {});

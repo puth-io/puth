@@ -29,7 +29,7 @@ describe('portal detour HTTP responses', () => {
                 puth.on('context:created', event => { context = event.context; });
                 await puth.contextCreate({ portal: true, detour: true });
 
-                const stack = new CallStack(context, {} as any);
+                const stack = new CallStack(context, { browserContext: () => ({}) } as any);
                 context.callStacks.set(stack.page, stack);
         context.callStacks.set(stack.page, stack);
                 const call = new Call({ function: 'click' }, Promise.withResolvers(), {});
@@ -97,7 +97,7 @@ describe('portal detour HTTP responses', () => {
 
     it('preserves response bytes for direct CDP fulfillment', async () => {
         const context = new Context({ logger: { debug() {} } } as any, { detour: false });
-        const stack = new CallStack(context, {} as any);
+        const stack = new CallStack(context, { browserContext: () => ({}) } as any);
         context.callStacks.set(stack.page, stack);
         stack.activeCall = new Call({ function: 'click' }, Promise.withResolvers(), {});
         const commands: [string, any][] = [];

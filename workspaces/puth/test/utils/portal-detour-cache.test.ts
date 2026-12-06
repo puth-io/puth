@@ -35,7 +35,7 @@ describe('detour browser cache', () => {
             await cdp.send('Fetch.enable', { patterns: [{ urlPattern: `${base}original/*` }] });
             cdp.on('Fetch.requestPaused', async event => {
                 await context.portalRequestDetourToCatcher(
-                    event.requestId, event, portalPath ?? new URL(event.request.url).pathname, cdp,
+                    event.requestId, event, portalPath ?? new URL(event.request.url).pathname, cdp, page,
                 );
             });
             for (const path of ['original/a', 'original/b']) {
