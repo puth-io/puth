@@ -668,19 +668,19 @@ func (b *Browser) WaitForInputWith(selector string, timeout any) *Browser {
 	return b.step("WaitForInputWith", "waitForInput", selector, timeout)
 }
 
-func (b *Browser) WaitForLocation(selector string) *Browser {
+func (b *Browser) WaitForLocation(url string) *Browser {
 	b.s.t.Helper()
 
-	return b.step("WaitForLocation", "waitForLocation", selector)
+	return b.step("WaitForLocation", "waitForLocation", url)
 }
 
 // [Browser.WaitForLocation] with its optional parameters.
 //
 // timeout is a int, or nil for the default.
-func (b *Browser) WaitForLocationWith(selector string, timeout any) *Browser {
+func (b *Browser) WaitForLocationWith(url string, timeout any) *Browser {
 	b.s.t.Helper()
 
-	return b.step("WaitForLocationWith", "waitForLocation", selector, timeout)
+	return b.step("WaitForLocationWith", "waitForLocation", url, timeout)
 }
 
 func (b *Browser) WaitForEvent(type_ string) *Browser {
@@ -1402,16 +1402,16 @@ func (b *Browser) AssertSchemeIsNot(scheme string) *Browser {
 	return b.step("AssertSchemeIsNot", "assertSchemeIsNot", scheme)
 }
 
-func (b *Browser) AssertPathIs(scheme string) *Browser {
+func (b *Browser) AssertPathIs(path string) *Browser {
 	b.s.t.Helper()
 
-	return b.step("AssertPathIs", "assertPathIs", scheme)
+	return b.step("AssertPathIs", "assertPathIs", path)
 }
 
-func (b *Browser) AssertPathIsNot(scheme string) *Browser {
+func (b *Browser) AssertPathIsNot(path string) *Browser {
 	b.s.t.Helper()
 
-	return b.step("AssertPathIsNot", "assertPathIsNot", scheme)
+	return b.step("AssertPathIsNot", "assertPathIsNot", path)
 }
 
 func (b *Browser) AssertHostIs(host string) *Browser {

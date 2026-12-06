@@ -126,7 +126,7 @@ Timeouts use milliseconds. `$browser->waitFor()` and `$browser->waitUntilMissing
 - `$browser->waitUntilMissing(selector, timeout?)` wait for hidden.
 - `$browser->waitForLink(text, timeout?)` wait for a displayed link that contains this text.
 - `$browser->waitForInput(name, timeout?)` wait for input by name.
-- `$browser->waitForLocation(url, timeout?)` wait for URL.
+- `$browser->waitForLocation(url, timeout?)` wait for a URL or a path.
 - `$browser->waitForEvent(type, target?, timeout?)` wait for DOM event.
 - `$browser->waitForNotPresent(selector, options?)` wait for removal.
 - `$browser->waitForText(text, timeout?, ignoreCase?)` wait for text.

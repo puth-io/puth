@@ -419,12 +419,12 @@ public class Browser extends RemoteObject {
         return (Browser) this.callFunc("waitForInput", new Object[]{selector, timeout});
     }
 
-    public Browser waitForLocation(String selector) {
-        return this.waitForLocation(selector, null);
+    public Browser waitForLocation(String url) {
+        return this.waitForLocation(url, null);
     }
 
-    public Browser waitForLocation(String selector, Integer timeout) {
-        return (Browser) this.callFunc("waitForLocation", new Object[]{selector, timeout});
+    public Browser waitForLocation(String url, Integer timeout) {
+        return (Browser) this.callFunc("waitForLocation", new Object[]{url, timeout});
     }
 
     public Browser waitForEvent(String type) {
@@ -967,12 +967,12 @@ public class Browser extends RemoteObject {
         return (Browser) this.callFunc("assertSchemeIsNot", new Object[]{scheme});
     }
 
-    public Browser assertPathIs(String scheme) {
-        return (Browser) this.callFunc("assertPathIs", new Object[]{scheme});
+    public Browser assertPathIs(String path) {
+        return (Browser) this.callFunc("assertPathIs", new Object[]{path});
     }
 
-    public Browser assertPathIsNot(String scheme) {
-        return (Browser) this.callFunc("assertPathIsNot", new Object[]{scheme});
+    public Browser assertPathIsNot(String path) {
+        return (Browser) this.callFunc("assertPathIsNot", new Object[]{path});
     }
 
     public Browser assertHostIs(String host) {

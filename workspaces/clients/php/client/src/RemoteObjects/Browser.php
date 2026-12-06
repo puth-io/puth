@@ -888,15 +888,17 @@ class Browser extends RemoteObject
     }
 
     /**
+     * Waits until the location is the given URL or path.
+     * 
      * @debug-gen-original-name "waitForLocation"
      * @debug-gen-original-is-async false
      * @debug-gen-original-returns ["this"]
-     * @debug-gen-original-parameter selector {"type":"string","isOptional":false}
+     * @debug-gen-original-parameter url {"type":"string","isOptional":false}
      * @debug-gen-original-parameter timeout {"type":"int|null","isOptional":false,"initializer":{"type":"null"}}
      */
-    public function waitForLocation(string $selector, mixed $timeout = null): Browser
+    public function waitForLocation(string $url, mixed $timeout = null): Browser
     {
-        return $this->callFunc('waitForLocation', [$selector, $timeout]);
+        return $this->callFunc('waitForLocation', [$url, $timeout]);
     }
 
     /**
@@ -1938,6 +1940,9 @@ class Browser extends RemoteObject
     }
 
     /**
+     * Resolves when the property of the location matches, and rejects with the timeout of the wait otherwise. The
+     * assertions that use it give the failure its message.
+     * 
      * @debug-gen-original-name "_assertLocationProperty"
      * @debug-gen-original-is-async false
      * @debug-gen-original-returns ["void"]
@@ -1983,11 +1988,11 @@ class Browser extends RemoteObject
      * @debug-gen-original-name "assertPathIs"
      * @debug-gen-original-is-async false
      * @debug-gen-original-returns ["this"]
-     * @debug-gen-original-parameter scheme {"type":"string","isOptional":false}
+     * @debug-gen-original-parameter path {"type":"string","isOptional":false}
      */
-    public function assertPathIs(string $scheme): Browser
+    public function assertPathIs(string $path): Browser
     {
-        return $this->callFunc('assertPathIs', [$scheme]);
+        return $this->callFunc('assertPathIs', [$path]);
     }
 
     /**
@@ -1996,11 +2001,11 @@ class Browser extends RemoteObject
      * @debug-gen-original-name "assertPathIsNot"
      * @debug-gen-original-is-async false
      * @debug-gen-original-returns ["this"]
-     * @debug-gen-original-parameter scheme {"type":"string","isOptional":false}
+     * @debug-gen-original-parameter path {"type":"string","isOptional":false}
      */
-    public function assertPathIsNot(string $scheme): Browser
+    public function assertPathIsNot(string $path): Browser
     {
-        return $this->callFunc('assertPathIsNot', [$scheme]);
+        return $this->callFunc('assertPathIsNot', [$path]);
     }
 
     /**
@@ -2095,6 +2100,8 @@ class Browser extends RemoteObject
     }
 
     /**
+     * Like _assertLocationProperty, for a parameter of the query string.
+     * 
      * @debug-gen-original-name "_assertQueryStringParameter"
      * @debug-gen-original-is-async false
      * @debug-gen-original-returns ["void"]

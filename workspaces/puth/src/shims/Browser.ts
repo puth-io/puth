@@ -943,8 +943,9 @@ export class Browser {
         ).then(this.self);
     }
 
-    public waitForLocation(selector: string, timeout: int|null = null): Promise<Return<this>> {
-        return this.assertUrlIs(selector, {timeout});
+    // Waits until the location is the given URL or path.
+    public waitForLocation(url: string, timeout: int|null = null): Promise<Return<this>> {
+        return this.assertUrlIs(url, {timeout});
     }
 
     public async waitForEvent(type: string, target: string = '', timeout: int|null = null): Promise<this> {
@@ -1979,7 +1980,9 @@ export class Browser {
             .then(this.selfWithAsserts());
     }
 
-    public _assertLocationProperty(property: string, expected: string, matches: boolean = true, trimEnd: int = 0) {
+    // Resolves when the property of the location matches, and rejects with the timeout of the wait otherwise. The
+    // assertions that use it give the failure its message.
+    public _assertLocationProperty(property: string, expected: string, matches: boolean = true, trimEnd: int = 0): Promise<void> {
         return this.eW(
             {},
             (u, m, p, te) =>
@@ -1990,7 +1993,7 @@ export class Browser {
             matches,
             property,
             trimEnd,
-        );
+        ).then(() => {});
     }
 
     private _assertSchemeIs(scheme: string, matches: boolean = true): Promise<Return<this>> {
@@ -2034,13 +2037,13 @@ export class Browser {
     }
 
     // Assert that the current URL path matches the given pattern.
-    public assertPathIs(scheme: string): Promise<Return<this>> {
-        return this._assertPathIs(scheme);
+    public assertPathIs(path: string): Promise<Return<this>> {
+        return this._assertPathIs(path);
     }
 
     // Assert that the current URL path does not match the given path.
-    public assertPathIsNot(scheme: string): Promise<Return<this>> {
-        return this._assertPathIs(scheme, false);
+    public assertPathIsNot(path: string): Promise<Return<this>> {
+        return this._assertPathIs(path, false);
     }
 
     // Assert that the current host matches the given host.
@@ -2120,7 +2123,8 @@ export class Browser {
         );
     }
 
-    public _assertQueryStringParameter(name: string, value: string | null = null, matches: boolean = true) {
+    // Like _assertLocationProperty, for a parameter of the query string.
+    public _assertQueryStringParameter(name: string, value: string | null = null, matches: boolean = true): Promise<void> {
         return this._assertHasQueryStringParameter(name, matches).then((_) =>
             this.eW(
                 {},
@@ -2139,7 +2143,7 @@ export class Browser {
                 value,
                 matches,
             ),
-        );
+        ).then(() => {});
     }
 
     public assertQueryStringHas(name: string, value: string | null = null): Promise<Return<this>> {

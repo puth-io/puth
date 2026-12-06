@@ -506,14 +506,14 @@ impl Browser {
     }
 
     #[track_caller]
-    pub fn wait_for_location(&self, selector: impl Into<String>) -> Chain {
-        self.chain().wait_for_location(selector)
+    pub fn wait_for_location(&self, url: impl Into<String>) -> Chain {
+        self.chain().wait_for_location(url)
     }
 
     /// [`wait_for_location`](Self::wait_for_location) with its optional parameters.
     #[track_caller]
-    pub fn wait_for_location_with(&self, selector: impl Into<String>, timeout: Option<i64>) -> Chain {
-        self.chain().wait_for_location_with(selector, timeout)
+    pub fn wait_for_location_with(&self, url: impl Into<String>, timeout: Option<i64>) -> Chain {
+        self.chain().wait_for_location_with(url, timeout)
     }
 
     #[track_caller]
@@ -1085,13 +1085,13 @@ impl Browser {
     }
 
     #[track_caller]
-    pub fn assert_path_is(&self, scheme: impl Into<String>) -> Chain {
-        self.chain().assert_path_is(scheme)
+    pub fn assert_path_is(&self, path: impl Into<String>) -> Chain {
+        self.chain().assert_path_is(path)
     }
 
     #[track_caller]
-    pub fn assert_path_is_not(&self, scheme: impl Into<String>) -> Chain {
-        self.chain().assert_path_is_not(scheme)
+    pub fn assert_path_is_not(&self, path: impl Into<String>) -> Chain {
+        self.chain().assert_path_is_not(path)
     }
 
     #[track_caller]
@@ -1692,14 +1692,14 @@ impl Chain {
     }
 
     #[track_caller]
-    pub fn wait_for_location(self, selector: impl Into<String>) -> Self {
-        self.step("wait_for_location", "waitForLocation", vec![Value::String(selector.into())])
+    pub fn wait_for_location(self, url: impl Into<String>) -> Self {
+        self.step("wait_for_location", "waitForLocation", vec![Value::String(url.into())])
     }
 
     /// [`wait_for_location`](Self::wait_for_location) with its optional parameters.
     #[track_caller]
-    pub fn wait_for_location_with(self, selector: impl Into<String>, timeout: Option<i64>) -> Self {
-        self.step("wait_for_location_with", "waitForLocation", vec![Value::String(selector.into()), Value::from(timeout)])
+    pub fn wait_for_location_with(self, url: impl Into<String>, timeout: Option<i64>) -> Self {
+        self.step("wait_for_location_with", "waitForLocation", vec![Value::String(url.into()), Value::from(timeout)])
     }
 
     #[track_caller]
@@ -2271,13 +2271,13 @@ impl Chain {
     }
 
     #[track_caller]
-    pub fn assert_path_is(self, scheme: impl Into<String>) -> Self {
-        self.step("assert_path_is", "assertPathIs", vec![Value::String(scheme.into())])
+    pub fn assert_path_is(self, path: impl Into<String>) -> Self {
+        self.step("assert_path_is", "assertPathIs", vec![Value::String(path.into())])
     }
 
     #[track_caller]
-    pub fn assert_path_is_not(self, scheme: impl Into<String>) -> Self {
-        self.step("assert_path_is_not", "assertPathIsNot", vec![Value::String(scheme.into())])
+    pub fn assert_path_is_not(self, path: impl Into<String>) -> Self {
+        self.step("assert_path_is_not", "assertPathIsNot", vec![Value::String(path.into())])
     }
 
     #[track_caller]

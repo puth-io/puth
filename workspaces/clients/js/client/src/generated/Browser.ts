@@ -308,8 +308,8 @@ export class Browser extends RemoteObject {
         return this.callFunc('waitForInput', [selector, timeout]);
     }
 
-    waitForLocation(selector: string, timeout: number|null = null): Chain<this> {
-        return this.callFunc('waitForLocation', [selector, timeout]);
+    waitForLocation(url: string, timeout: number|null = null): Chain<this> {
+        return this.callFunc('waitForLocation', [url, timeout]);
     }
 
     waitForEvent(type: string, target: string = "", timeout: number|null = null): Chain<this> {
@@ -652,12 +652,12 @@ export class Browser extends RemoteObject {
         return this.callFunc('assertSchemeIsNot', [scheme]);
     }
 
-    assertPathIs(scheme: string): Chain<this> {
-        return this.callFunc('assertPathIs', [scheme]);
+    assertPathIs(path: string): Chain<this> {
+        return this.callFunc('assertPathIs', [path]);
     }
 
-    assertPathIsNot(scheme: string): Chain<this> {
-        return this.callFunc('assertPathIsNot', [scheme]);
+    assertPathIsNot(path: string): Chain<this> {
+        return this.callFunc('assertPathIsNot', [path]);
     }
 
     assertHostIs(host: string): Chain<this> {
