@@ -31,7 +31,7 @@ mvn -f workspaces/clients/java/pom.xml install -DskipTests
 <dependency>
     <groupId>io.puth</groupId>
     <artifactId>puth</artifactId>
-    <version>0.3.1</version>
+    <version>0.4.0</version>
     <scope>test</scope>
 </dependency>
 ```

@@ -1,5 +1,15 @@
 # puth
 
+## 0.12.1
+
+### Patch Changes
+
+- e8b83f2: The parameter of `waitForLocation` is named `url` instead of `selector`, and the one of `assertPathIs` and `assertPathIsNot` is `path` instead of `scheme`. Only a call with named arguments notices. The internal `_assertLocationProperty` and `_assertQueryStringParameter` return nothing, as their signatures say, instead of a handle of the page.
+- 7bb3b80: The readme names the Java artifacts `io.puth:puth` and `io.puth:puth-spring`, and links to the new pages of the Java and JS clients.
+- Updated dependencies [e8b83f2]
+- Updated dependencies [b87b041]
+  - @puth/client@0.4.0
+
 ## 0.12.0
 
 ### Minor Changes

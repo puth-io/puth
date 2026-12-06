@@ -7,7 +7,7 @@
     <!-- The version of the three artifacts is written by bin/sync-maven-versions.mjs, see AGENTS.md. -->
     <groupId>io.puth</groupId>
     <artifactId>puth-parent</artifactId>
-    <version>0.3.1</version>
+    <version>0.4.0</version>
     <packaging>pom</packaging>
 
     <name>Puth</name>

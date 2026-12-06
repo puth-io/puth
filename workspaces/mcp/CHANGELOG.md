@@ -1,5 +1,14 @@
 # @puth/mcp
 
+## 0.2.3
+
+### Patch Changes
+
+- b87b041: An instance that cannot be reached is recognised by the error of the client, `InstanceUnreachableError`, instead of by the text of a failed fetch.
+- Updated dependencies [e8b83f2]
+- Updated dependencies [b87b041]
+  - @puth/client@0.4.0
+
 ## 0.2.2
 
 ### Patch Changes

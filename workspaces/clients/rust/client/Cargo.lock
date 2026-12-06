@@ -2262,7 +2262,7 @@ dependencies = [
 
 [[package]]
 name = "puth"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "base64 0.22.1",
  "futures-util",
@@ -2280,7 +2280,7 @@ dependencies = [
 
 [[package]]
 name = "puth-macros"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "proc-macro2",
  "quote",
