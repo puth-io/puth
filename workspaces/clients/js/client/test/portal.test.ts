@@ -6,7 +6,7 @@ const app = 'http://app.test';
 
 // An application that keeps a name in a cookie, counts its ticks and says who asked.
 function application() {
-    const state = {ticks: 0, aborted: 0, hook: () => {}};
+    const state = {ticks: 0, waiting: 0, aborted: 0, hook: () => {}};
 
     const handler: PortalHandler = async (request) => {
         const url = new URL(request.url);
@@ -29,6 +29,7 @@ function application() {
             return new Response('The hook returned');
         }
         if (url.pathname === '/never') {
+            state.waiting++;
             return new Promise((_, reject) => request.signal.addEventListener('abort', () => {
                 state.aborted++;
                 reject(request.signal.reason);
@@ -139,7 +140,9 @@ describe('Portal', () => {
 
         const browser = await session.browser().visit('/');
         await browser.evaluate(`void fetch('/never')`);
-        await expect.poll(() => state.aborted, {timeout: 5000}).toBe(0);
+        // The request reaches the handler some time after the call that sent it returned.
+        await expect.poll(() => state.waiting, {timeout: 5000}).toBe(1);
+        assert.strictEqual(state.aborted, 0);
 
         await session.end();
         assert.strictEqual(state.aborted, 1);
