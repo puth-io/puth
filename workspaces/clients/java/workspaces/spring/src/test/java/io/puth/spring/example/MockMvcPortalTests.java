@@ -1,22 +1,12 @@
 package io.puth.spring.example;
 
-import io.puth.client.junit.PuthPortalExtension;
-import org.junit.jupiter.api.extension.RegisterExtension;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import io.puth.spring.PuthTest;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 
+/** The requests of the browser are answered by MockMvc, so no server runs. */
 @SpringBootTest
 @AutoConfigureMockMvc
+@PuthTest
 class MockMvcPortalTests extends PortalScenarios {
-    @Autowired
-    MockMvc mockMvc;
-
-    @RegisterExtension
-    PuthPortalExtension puth = PuthPortalExtension.forMockMvc(
-            () -> PUTH_INSTANCE_URL,
-            PortalScenarios::contextOptions,
-            () -> mockMvc
-    );
 }

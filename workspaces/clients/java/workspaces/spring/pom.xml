@@ -43,11 +43,11 @@
 			<artifactId>spring-boot-starter-webmvc-test</artifactId>
 			<scope>test</scope>
 		</dependency>
-		<!-- Install it first: mvn -f ../../client/pom.xml install -DskipTests -->
+		<!-- Install it first: mvn -f ../../pom.xml install -DskipTests -->
 		<dependency>
-			<groupId>io.puth.client</groupId>
-			<artifactId>client</artifactId>
-			<version>1.0-SNAPSHOT</version>
+			<groupId>io.puth</groupId>
+			<artifactId>puth-spring</artifactId>
+			<version>0.3.1</version>
 			<scope>test</scope>
 		</dependency>
 	</dependencies>
